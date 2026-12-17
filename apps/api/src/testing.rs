@@ -6,7 +6,11 @@ pub fn create() -> Application {
     configure().create()
 }
 
+/// Tests run against `colmeia_test` (never the dev database), with the four seed agents in place...
 pub fn configure() -> ApplicationBuilder {
+    let database_url = std::env::var("TEST_DATABASE_URL")
+        .unwrap_or_else(|_| "postgres://colmeia:colmeia@127.0.0.1:5432/colmeia_test".to_owned());
+
     crate::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_envs([
@@ -16,7 +20,6 @@ pub fn configure() -> ApplicationBuilder {
             ("BROADCAST_CONNECTION", "discard"),
             ("CACHE_STORE", "memory"),
             ("FEATURE_STORE", "memory"),
-            ("INERTIA_SSR", "false"),
             ("MAIL_MAILER", "log"),
             ("OTEL_SDK_DISABLED", "true"),
             ("QUEUE_CONNECTION", "sync"),
@@ -25,5 +28,7 @@ pub fn configure() -> ApplicationBuilder {
             ("SMS_SENDER", "log"),
             ("WORKFLOW_STORE", "memory"),
         ])
+        .with_env("DATABASE_URL", database_url)
         .refresh_database()
+        .seed_once(crate::seeders::agents)
 }

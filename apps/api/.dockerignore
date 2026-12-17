@@ -1,0 +1,9 @@
+target
+.env
+.env.*
+!.env.example
+.git
+.agents
+node_modules
+storage/logs/*
+*.md

@@ -19,5 +19,28 @@ services:
       timeout: 3s
       retries: 20
 
+  api:
+    build:
+      context: ./apps/api
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:?defina APP_KEY no .env da raiz}
+      APP_URL: http://localhost:8080
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: "8080"
+      DATABASE_URL: postgres://colmeia:colmeia@db:5432/colmeia
+      LLM_PROVIDER: ${LLM_PROVIDER:-scripted}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      JEV_MODEL: ${JEV_MODEL:-~typesafe/jev-latest}
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      FETCH_URL_ALLOWLIST: ${FETCH_URL_ALLOWLIST:-}
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
 volumes:
   db-data:

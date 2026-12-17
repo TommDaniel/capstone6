@@ -1,6 +1,9 @@
 use laravel::prelude::*;
-use serde_json::json;
+use laravel::routing::resource;
+
+use crate::http::handlers::{agents, runs};
 
 pub fn routes(route: &mut Router) {
-    route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
+    resource!(agents);
+    resource!(runs::{index, show});
 }

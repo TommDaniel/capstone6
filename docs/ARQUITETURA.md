@@ -74,7 +74,9 @@ queued ─► running ─┬─► succeeded
                    ├─► blocked           (guardrail barrou entrada ou saída)
                    ├─► limit_reached     (teto de iterações/tokens/tempo)
                    ├─► awaiting_approval ─► running (aprovado ou negado → segue)
+                   │                    └─► cancelled
                    └─► cancelled         (usuário cancelou)
+queued ─► cancelled   (cancelado antes de começar)
 ```
 
 As transições válidas ficam num único lugar (`RunStatus::can_transition_to`). Qualquer transição
@@ -94,7 +96,7 @@ calls. Bater em qualquer um encerra com `limit_reached` e grava **qual** limite 
 
 - `runs`: agente, input, output, status, modo, iterações, tokens in/out, custo estimado, `parent_run_id`
   (handoff), `trigger` (`manual` | `handoff` | `chain`), timestamps.
-- `run_steps` (**só inserção**): `seq`, `kind` (`llm_call`, `tool_call`, `tool_result`,
+- `run_steps` (**só inserção**, garantido também por um *trigger* no Postgres que recusa UPDATE/DELETE): `seq`, `kind` (`llm_call`, `tool_call`, `tool_result`,
   `guardrail`, `approval`, `handoff`, `memory`, `retrieval`), `payload` JSON, duração.
 
 **Por quê só inserção?** Um ledger confiável não "reescreve a história". Para corrigir algo,

@@ -1,38 +1,41 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Colmeia — API (`apps/api`)
 
-## About Laravel
+API JSON da Colmeia, escrita em **Laravel for Rust** (Axum/Tokio) sobre **PostgreSQL 17 + pgvector**.
+Porta **8080**. O painel (`apps/web`, porta 3000) consome esta API.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+## O que tem aqui (fase 1)
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+| Parte | O que é | Por quê |
+|---|---|---|
+| Migrations | `agents`, `runs`, `run_steps`, `approvals`, `memories`, `documents`, `chunks` (vector 384 + HNSW), `tickets` | o schema do harness inteiro já existe, então as fases 2 e 3 só adicionam comportamento |
+| Ledger só de inserção | um *trigger* no Postgres recusa `UPDATE`/`DELETE` em `run_steps` | o "livro-razão" não pode reescrever a história, e isso é garantido pelo banco, não só por convenção |
+| `RunStatus::can_transition_to` | máquina de estados do Run (padrão *State*) num único `match` | transições válidas ficam num lugar só e têm testes unitários |
+| Seeder | os 4 agentes semente (Maestro, Pesquisador, Operador, Revisor) | idempotente: rodar de novo atualiza o que o código controla (instruções, tools) e **preserva** o que o usuário escolheu no painel (modelo, effort, provedor, modo, limite) |
+| `GET/POST/PUT/DELETE /api/agents` | CRUD de agentes | sementes: `PUT` só altera modelo/effort/provedor/modo/limite (outros campos dão 422) e `DELETE` dá 403 (ADR 0004) |
+| `GET /api/runs`, `GET /api/runs/{id}` | lista paginada (filtros `agent`, `status`) e detalhe com steps em ordem de `seq` e runs filhos | é o que o painel usa para inspecionar o ledger |
+| CORS | só `http://localhost:3000` (e `127.0.0.1:3000`) | o navegador do painel pode chamar a API, outros sites não |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Como rodar
 
-## Learning Laravel
+```bash
+cargo run -- migrate        # cria as tabelas (o banco precisa da extensão vector disponível)
+cargo run -- db:seed        # cria/atualiza os 4 agentes semente (pode rodar quantas vezes quiser)
+cargo run                   # sobe em http://localhost:8080 (GET /up = health check)
+cargo test                  # testes unitários + HTTP contra o banco colmeia_test
+```
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+Os testes usam `TEST_DATABASE_URL` (padrão `postgres://colmeia:colmeia@127.0.0.1:5432/colmeia_test`).
+O framework cria cópias numeradas desse banco (`colmeia_test_1`, ...) para rodar em paralelo, e cada
+teste roda numa transação desfeita no fim.
 
-## Contributing
+## Docker
 
-We welcome bug reports and feature ideas as [issues](https://github.com/laravel/rust/issues). This repository doesn't accept pull requests from outside contributors. Instead, once the Laravel team approves an issue, an agent makes the change and opens the pull request. To learn what makes a good issue and what happens after you open one, check out the [contribution guide](CONTRIBUTING.md).
+```bash
+docker build -t colmeia-api .
+docker run -p 8080:8080 -e APP_KEY=base64:... -e DATABASE_URL=postgres://... colmeia-api
+```
 
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
-
-## License
-
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Imagem *multi-stage*: o estágio `builder` (rust) compila o binário em release (migrations e seeders vão
+compilados dentro dele) e o estágio final (`debian:bookworm-slim`) leva só o binário, roda como usuário
+não-root e expõe a 8080. O `docker-entrypoint.sh` roda `migrate --force` e `db:seed --force` antes de
+servir (use `SKIP_MIGRATIONS=1` para pular).

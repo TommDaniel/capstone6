@@ -12,7 +12,7 @@
 | GET | `/api/agents/{slug}` | um agente | 1 |
 | POST | `/api/agents` | cria agente dinâmico (`AgentInput`) → 201 | 1 |
 | PUT | `/api/agents/{slug}` | edita agente (sementes: só modelo/effort/provedor/limites) | 1 |
-| DELETE | `/api/agents/{slug}` | remove agente dinâmico (sementes → 403) | 1 |
+| DELETE | `/api/agents/{slug}` | remove agente dinâmico (sementes → 403; com runs no ledger → 409, para não apagar histórico) | 1 |
 | GET | `/api/runs?agent=&status=&page=` | lista runs (`Paginated<Run>`) | 1 |
 | GET | `/api/runs/{id}` | run + steps + filhos (`RunWithSteps`) | 1 |
 | POST | `/api/runs` | inicia run (`StartRunInput`) → 202 com `Run` (status `queued`) | 2 |
@@ -26,4 +26,9 @@
 | GET | `/api/knowledge/documents` | lista documentos | 3 |
 | GET | `/api/memories?agent=` | memória hard por agente | 3 |
 
-Erros: `422` com `{message, errors}` em validação, `404`, `403`. CORS liberado para `http://localhost:3000`.
+Erros: `422` com `{message, errors}` em validação, `404`, `403`, `409`.
+
+**Detalhes de comportamento (fase 1):** `PUT` é parcial (campo omitido = mantém). Em sementes, mudar
+campo controlado pelo código → 422 por campo. O slug é gerado do nome no `POST` e não muda depois; os
+slugs das sementes são reservados. `GET /api/agents` lista as sementes primeiro. `GET /api/runs` vem do
+mais novo para o mais antigo, 20 por página. CORS liberado para `http://localhost:3000`.

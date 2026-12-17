@@ -1,0 +1,6 @@
+{
+  "name": "@colmeia/e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {}
+}
