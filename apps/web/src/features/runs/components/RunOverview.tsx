@@ -1,7 +1,7 @@
 import type { Run, RunWithSteps } from "@colmeia/contracts";
 import { Link } from "react-router";
-import { ArrowUpRight, Gauge } from "lucide-react";
-import { formatCost, formatDateTime, formatDuration, formatNumber, runDurationMs } from "@/lib/format";
+import { Gauge } from "lucide-react";
+import { formatCost, formatDateTime, formatDuration, formatNumber } from "@/lib/format";
 import { CombMeter } from "@/ui/CombMeter";
 import { SectionCard } from "@/ui/Card";
 import { STATUS_META, TRIGGER_LABEL, limitLabel } from "../status";
@@ -17,10 +17,10 @@ function Metric({ label, children }: { label: string; children: React.ReactNode 
 }
 
 /** Números do run: iterações contra o limite (favo), tokens, custo e duração. */
-export function RunMetrics({ run, maxIterations }: { run: Run; maxIterations: number }) {
+export function RunMetrics({ run, maxIterations, durationMs }: { run: Run; maxIterations: number; durationMs: number | null }) {
   const meta = STATUS_META[run.status];
   return (
-    <dl className="grid grid-cols-2 gap-x-6 gap-y-5 rounded-lg border border-line bg-surface p-5 md:grid-cols-4">
+    <dl aria-label="Métricas do run" className="grid grid-cols-2 gap-x-6 gap-y-5 rounded-lg border border-line bg-surface p-5 md:grid-cols-4">
       <div className="col-span-2 md:col-span-1">
         <dt className="text-xs text-ink-faint">Iterações</dt>
         <dd className="mt-1.5 flex items-center gap-3">
@@ -34,7 +34,7 @@ export function RunMetrics({ run, maxIterations }: { run: Run; maxIterations: nu
         {formatNumber(run.tokens_in)} <span className="text-ink-faint">/</span> {formatNumber(run.tokens_out)}
       </Metric>
       <Metric label="Custo">{formatCost(run.cost_usd)}</Metric>
-      <Metric label="Duração">{formatDuration(runDurationMs(run.started_at, run.finished_at))}</Metric>
+      <Metric label="Duração">{formatDuration(durationMs)}</Metric>
     </dl>
   );
 }
@@ -97,34 +97,5 @@ function Fact({ term, children }: { term: string; children: React.ReactNode }) {
       <dt className="text-xs text-ink-faint">{term}</dt>
       <dd className="min-w-0 truncate text-right text-ink-muted">{children}</dd>
     </div>
-  );
-}
-
-/** Runs filhos: handoffs do Maestro e o Revisor em cadeia. */
-export function ChildRuns({ runs }: { runs: Run[] }) {
-  if (runs.length === 0) return null;
-  return (
-    <SectionCard heading="Runs filhos" aside={<span className="font-mono text-xs text-ink-faint">{runs.length}</span>}>
-      <ul aria-label="Runs filhos" className="flex flex-col gap-2">
-        {runs.map((child) => (
-          <li key={child.id}>
-            <Link
-              to={`/runs/${child.id}`}
-              className="flex items-center justify-between gap-3 rounded-md border border-line-soft px-3 py-2.5 text-sm transition-colors hover:border-honey/40 hover:bg-surface-2/60"
-            >
-              <span className="min-w-0">
-                <span className="font-mono text-ink-faint">#{child.id}</span>{" "}
-                <span className="font-medium text-ink">{child.agent_slug}</span>
-                <span className="block text-xs text-lavender">{TRIGGER_LABEL[child.trigger]}</span>
-              </span>
-              <span className="flex items-center gap-2">
-                <RunStatusBadge status={child.status} />
-                <ArrowUpRight aria-hidden="true" className="size-4 text-ink-faint" />
-              </span>
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </SectionCard>
   );
 }

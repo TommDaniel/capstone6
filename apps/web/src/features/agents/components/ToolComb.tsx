@@ -1,9 +1,9 @@
 import { HexCell } from "@/ui/HexCell";
-import { isSensitiveTool } from "../labels";
+import { DEFAULT_SENSITIVE_TOOLS } from "../labels";
 
 /** Uma célula por tool (assinatura do favo). Tool sensível (HITL) aparece em lavanda. */
-export function ToolComb({ tools }: { tools: string[] }) {
-  const sensitive = tools.filter(isSensitiveTool).length;
+export function ToolComb({ tools, sensitiveTools = DEFAULT_SENSITIVE_TOOLS }: { tools: string[]; sensitiveTools?: ReadonlySet<string> }) {
+  const sensitive = tools.filter((tool) => sensitiveTools.has(tool)).length;
   const summary =
     tools.length === 0 ? "sem tools" : `${tools.length} ${tools.length === 1 ? "tool" : "tools"}${sensitive ? `, ${sensitive} com aprovação` : ""}`;
   return (
@@ -15,7 +15,7 @@ export function ToolComb({ tools }: { tools: string[] }) {
           tools.map((tool) => (
             <HexCell
               key={tool}
-              tone={isSensitiveTool(tool) ? "lavender" : "borage"}
+              tone={sensitiveTools.has(tool) ? "lavender" : "borage"}
               fill="solid"
               className="h-[15px] w-[13px]"
             />

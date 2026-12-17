@@ -1,6 +1,6 @@
 import { cn } from "./cn";
 
-export type Variant = "primary" | "secondary" | "ghost";
+export type Variant = "primary" | "secondary" | "ghost" | "danger";
 export type Size = "sm" | "md";
 
 const VARIANT: Record<Variant, string> = {
@@ -8,6 +8,7 @@ const VARIANT: Record<Variant, string> = {
     "bg-honey-fill text-on-honey border-transparent hover:brightness-105 active:brightness-95 font-semibold",
   secondary: "bg-surface text-ink border-line hover:bg-surface-2 hover:border-ink-faint/50",
   ghost: "bg-transparent text-ink-muted border-transparent hover:bg-surface-2 hover:text-ink",
+  danger: "bg-ember/12 text-ember border-ember/40 hover:bg-ember/20 font-semibold",
 };
 
 const SIZE: Record<Size, string> = {

@@ -30,14 +30,11 @@ export const EFFORT_LABEL: Record<Effort, string> = {
 export const HARD_ITERATION_CAP = 12;
 
 /**
- * Tools que mudam algo fora do sistema e exigem aprovação humana (HITL).
- * Fase 2 troca esta lista por `GET /api/tools` (`ToolInfo.is_sensitive`).
+ * Tools que mudam algo fora do sistema e exigem aprovação humana (HITL). A fonte da verdade é
+ * `GET /api/tools` (`ToolInfo.is_sensitive`, via `useSensitiveTools`); esta lista é só o fallback
+ * enquanto o catálogo carrega ou se a API não responder.
  */
-const SENSITIVE_TOOLS = new Set(["create_ticket"]);
-
-export function isSensitiveTool(name: string): boolean {
-  return SENSITIVE_TOOLS.has(name);
-}
+export const DEFAULT_SENSITIVE_TOOLS: ReadonlySet<string> = new Set(["create_ticket"]);
 
 const SORT_LABEL: Record<NonNullable<ProviderPrefs["sort"]>, string> = {
   price: "menor preço",

@@ -30,6 +30,7 @@ const FALLBACK_MESSAGES: Record<number, string> = {
   0: "Não foi possível falar com a API. Ela está rodando na porta 8080?",
   403: "Esta ação não é permitida.",
   404: "Não encontramos o que você procurou.",
+  409: "Esta ação conflita com o estado atual.",
   422: "Os dados enviados não passaram na validação.",
 };
 
@@ -80,6 +81,24 @@ async function send(url: string, init: RequestInit): Promise<Response> {
 /** GET tipado: o tipo de retorno vem do contrato em `@colmeia/contracts`. */
 export async function apiGet<T>(path: string, params?: QueryParams, signal?: AbortSignal): Promise<T> {
   const response = await send(buildUrl(path, params), { headers: { Accept: "application/json" }, signal });
+  if (!response.ok) throw await toApiError(response);
+  return (await readJson(response)) as T;
+}
+
+export type SendMethod = "POST" | "PUT" | "DELETE";
+
+/**
+ * POST/PUT/DELETE tipado com corpo JSON. Respostas 204 (sem corpo) viram `null`.
+ * Por quê junto do GET: o mesmo tratamento de erro (`ApiError` com `errors` por campo do 422)
+ * vale para leitura e escrita, então os formulários mostram o erro ao lado do campo certo.
+ */
+export async function apiSend<T>(method: SendMethod, path: string, body?: unknown): Promise<T> {
+  const init: RequestInit = { method, headers: { Accept: "application/json" } };
+  if (body !== undefined) {
+    init.body = JSON.stringify(body);
+    init.headers = { Accept: "application/json", "Content-Type": "application/json" };
+  }
+  const response = await send(buildUrl(path), init);
   if (!response.ok) throw await toApiError(response);
   return (await readJson(response)) as T;
 }

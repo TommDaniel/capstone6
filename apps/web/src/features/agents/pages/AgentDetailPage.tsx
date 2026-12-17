@@ -1,4 +1,4 @@
-import { ArrowLeft, Bot, Waypoints } from "lucide-react";
+import { ArrowLeft, Bot, Pencil, Waypoints } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { ApiError } from "@/lib/api";
 import { buttonClass } from "@/ui/buttonClass";
@@ -11,8 +11,9 @@ import { TONE_CHIP } from "@/ui/tone";
 import type { Agent } from "@colmeia/contracts";
 import { AgentBadges } from "../components/AgentBadges";
 import { AgentInstructions, AgentLimits, AgentTools } from "../components/AgentDetail";
-import { RunAgentButton } from "../components/RunAgentButton";
+import { RunAgentLauncher } from "@/features/runs/components/RunAgentLauncher";
 import { useAgent } from "../hooks/useAgent";
+import { useSensitiveTools } from "../hooks/useCatalog";
 import { ROLE_META } from "../labels";
 
 const BACK = (
@@ -39,6 +40,7 @@ export function AgentDetailPage() {
 }
 
 function AgentDetailView({ agent }: { agent: Agent }) {
+  const sensitiveTools = useSensitiveTools();
   const role = ROLE_META[agent.role];
   return (
     <>
@@ -63,14 +65,18 @@ function AgentDetailView({ agent }: { agent: Agent }) {
               <Waypoints aria-hidden="true" className="size-4" strokeWidth={1.75} />
               Ver runs
             </Link>
-            <RunAgentButton agentName={agent.name} />
+            <Link to={`/agentes/${agent.slug}/editar`} className={buttonClass("secondary")}>
+              <Pencil aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              Editar
+            </Link>
+            <RunAgentLauncher agentSlug={agent.slug} agentName={agent.name} />
           </>
         }
       />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-4">
           <AgentInstructions instructions={agent.instructions} />
-          <AgentTools tools={agent.tools} />
+          <AgentTools tools={agent.tools} sensitiveTools={sensitiveTools} />
         </div>
         <AgentLimits agent={agent} />
       </div>

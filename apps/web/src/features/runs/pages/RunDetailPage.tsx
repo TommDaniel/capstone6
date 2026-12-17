@@ -1,5 +1,5 @@
 import type { RunWithSteps } from "@colmeia/contracts";
-import { ArrowLeft, Waypoints } from "lucide-react";
+import { ArrowLeft, CircleStop, Waypoints } from "lucide-react";
 import { Link, useParams } from "react-router";
 import { useAgent } from "@/features/agents/hooks/useAgent";
 import { HARD_ITERATION_CAP } from "@/features/agents/labels";
@@ -10,10 +10,17 @@ import { EmptyState } from "@/ui/EmptyState";
 import { ErrorState } from "@/ui/ErrorState";
 import { PageHeader } from "@/ui/PageHeader";
 import { LoadingRegion, Skeleton } from "@/ui/Skeleton";
-import { ChildRuns, RunFacts, RunIO, RunMetrics } from "../components/RunOverview";
+import { Button } from "@/ui/Button";
+import { RunApprovals } from "../components/RunApprovals";
+import { RunFacts, RunIO, RunMetrics } from "../components/RunOverview";
 import { RunStatusBadge } from "../components/RunStatusBadge";
+import { RunTree } from "../components/RunTree";
 import { StepTimeline } from "../components/StepTimeline";
+import { StreamIndicator } from "../components/StreamIndicator";
+import { useCancelRun } from "../hooks/useCancelRun";
+import { useElapsed } from "../hooks/useElapsed";
 import { useRun } from "../hooks/useRun";
+import { useRunStream, type StreamState } from "../hooks/useRunStream";
 import { parseRunId } from "../params";
 import { STATUS_META, TRIGGER_LABEL } from "../status";
 
@@ -27,6 +34,8 @@ const BACK = (
 export function RunDetailPage() {
   const id = parseRunId(useParams().id);
   const query = useRun(id);
+  // SSE só enquanto o run pode mudar; terminado, o GET já tem tudo (ADR 0006).
+  const stream = useRunStream(id, { enabled: STATUS_META[query.data?.status ?? "succeeded"].active });
   if (id === undefined) return <RunNotFound />;
   if (query.isPending) return <RunDetailSkeleton />;
   if (query.isError) {
@@ -38,26 +47,34 @@ export function RunDetailPage() {
       </>
     );
   }
-  return <RunDetailView run={query.data} />;
+  return <RunDetailView run={query.data} stream={stream} />;
 }
 
-function RunDetailView({ run }: { run: RunWithSteps }) {
+function RunDetailView({ run, stream }: { run: RunWithSteps; stream: StreamState }) {
   const agent = useAgent(run.agent_slug);
   const maxIterations = agent.data?.max_iterations ?? HARD_ITERATION_CAP;
   const live = STATUS_META[run.status].active;
+  const elapsed = useElapsed(run.started_at, run.finished_at, live);
   return (
     <>
       <PageHeader
         back={BACK}
         title={`Run #${run.id}`}
-        meta={<RunStatusBadge status={run.status} />}
+        meta={
+          <span className="flex flex-wrap items-center gap-3">
+            <RunStatusBadge status={run.status} />
+            <StreamIndicator state={stream} />
+          </span>
+        }
         description={
           <span>
             {agent.data?.name ?? run.agent_slug} · {TRIGGER_LABEL[run.trigger]} · iniciado {formatRelative(run.created_at)}
           </span>
         }
+        actions={live ? <CancelRunButton id={run.id} /> : null}
       />
-      <RunMetrics run={run} maxIterations={maxIterations} />
+      <RunApprovals run={run} />
+      <RunMetrics run={run} maxIterations={maxIterations} durationMs={elapsed} />
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-4">
           <RunIO run={run} />
@@ -70,11 +87,23 @@ function RunDetailView({ run }: { run: RunWithSteps }) {
           </SectionCard>
         </div>
         <div className="flex flex-col gap-4">
+          <RunTree run={run} />
           <RunFacts run={run} />
-          <ChildRuns runs={run.children} />
         </div>
       </div>
     </>
+  );
+}
+
+function CancelRunButton({ id }: { id: number }) {
+  const cancel = useCancelRun(id);
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <Button variant="ghost" onClick={() => cancel.mutate()} disabled={cancel.isPending} icon={<CircleStop aria-hidden="true" className="size-4" />}>
+        {cancel.isPending ? "Cancelando…" : "Cancelar run"}
+      </Button>
+      {cancel.error ? <p role="alert" className="text-xs text-ember">{cancel.error.message}</p> : null}
+    </div>
   );
 }
 

@@ -1,9 +1,9 @@
-import { isSensitiveTool, providerSummary } from "./labels";
+import { DEFAULT_SENSITIVE_TOOLS, providerSummary } from "./labels";
 
 describe("labels de agente", () => {
   it("marca create_ticket como tool sensível (HITL)", () => {
-    expect(isSensitiveTool("create_ticket")).toBe(true);
-    expect(isSensitiveTool("calculator")).toBe(false);
+    expect(DEFAULT_SENSITIVE_TOOLS.has("create_ticket")).toBe(true);
+    expect(DEFAULT_SENSITIVE_TOOLS.has("calculator")).toBe(false);
   });
 
   it("resume preferências de provedor", () => {

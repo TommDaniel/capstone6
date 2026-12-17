@@ -4,12 +4,12 @@ import { AgentCard } from "./AgentCard";
 
 const GRID = "grid gap-4 sm:grid-cols-2 xl:grid-cols-3";
 
-export function AgentGrid({ agents }: { agents: Agent[] }) {
+export function AgentGrid({ agents, sensitiveTools }: { agents: Agent[]; sensitiveTools?: ReadonlySet<string> }) {
   return (
     <ul aria-label="Agentes" className={GRID}>
       {agents.map((agent) => (
         <li key={agent.slug}>
-          <AgentCard agent={agent} />
+          <AgentCard agent={agent} sensitiveTools={sensitiveTools} />
         </li>
       ))}
     </ul>

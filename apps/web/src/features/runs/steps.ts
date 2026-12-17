@@ -61,8 +61,14 @@ function firstText(payload: Record<string, unknown>): string {
 /** Linha curta para a linha do tempo. O payload completo fica no JSON expansível. */
 export function summarizeStep(step: Pick<RunStep, "payload"> & Partial<Pick<RunStep, "kind">>, max = 160): string {
   const { payload } = step;
+  if (typeof payload.summary === "string" && payload.summary.trim() !== "") return truncate(payload.summary.trim(), max);
   if (step.kind === "tool_call" && typeof payload.tool === "string") {
     return truncate(formatToolCall(payload.tool, payload.arguments), max);
   }
   return truncate(firstText(payload), max);
+}
+
+/** Payload tipado da fase 2: todo payload do contrato tem `summary`. Steps antigos caem no resumo genérico. */
+export function hasTypedPayload(step: Pick<RunStep, "payload">): boolean {
+  return typeof step.payload.summary === "string";
 }

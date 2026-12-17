@@ -30,3 +30,9 @@ verdade. `calculator` e `create_ticket` são sempre reais (locais).
 
 **Por quê cenários em JSON e não mocks no código?** Ficam legíveis para o professor, servem de
 documentação viva do comportamento e são reutilizados pelos testes de regressão (snapshot dos steps).
+
+**Limitação consciente.** No modo roteirizado as respostas são **fixas por cenário**: o `#delegar` sempre
+delega `(12*7)+3` e responde 87, seja qual for o resto do texto. Por isso os textos de exemplo do painel
+descrevem exatamente o que o cenário faz. Com `LLM_PROVIDER=openrouter`, os mesmos agentes respondem ao
+pedido real. O roteirizado prova o **comportamento do harness** (passos, pausas, limites), não a
+inteligência do modelo.

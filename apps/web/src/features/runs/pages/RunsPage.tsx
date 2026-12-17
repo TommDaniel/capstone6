@@ -7,6 +7,7 @@ import { EmptyState } from "@/ui/EmptyState";
 import { ErrorState } from "@/ui/ErrorState";
 import { PageHeader } from "@/ui/PageHeader";
 import { Pagination } from "@/ui/Pagination";
+import { RunAgentLauncher } from "../components/RunAgentLauncher";
 import { RunFiltersBar } from "../components/RunFiltersBar";
 import { RunList, RunListSkeleton } from "../components/RunList";
 import { useRunFilters } from "../hooks/useRunFilters";
@@ -29,6 +30,7 @@ export function RunsPage() {
         title="Runs"
         meta={total !== undefined ? <span className="font-mono text-sm text-ink-faint tabular-nums">{total}</span> : null}
         description="Cada execução de um agente fica gravada no ledger: status, custo e cada passo do harness."
+        actions={<RunAgentLauncher />}
       />
       <RunFiltersBar filters={filters} agents={agents.data ?? []} onStatus={setStatus} onAgent={setAgent} onClear={clear} />
       <RunsBody query={runs} agentNames={agentNames} hasFilter={Boolean(filters.status || filters.agent)} onClear={clear} />
@@ -65,7 +67,7 @@ function RunsEmpty({ hasFilter, onClear }: { hasFilter: boolean; onClear: () => 
   return (
     <EmptyState icon={icon} title="O ledger ainda está vazio" action={<Link to="/agentes" className={buttonClass("secondary")}>Conhecer os agentes</Link>}>
       Quando um agente for executado, o run aparece aqui com cada passo: chamadas ao LLM, tools, guardrails e aprovações.
-      Disparar runs pelo painel chega na fase 2.
+      Use “Executar agente” e escolha um dos exemplos de demonstração.
     </EmptyState>
   );
 }

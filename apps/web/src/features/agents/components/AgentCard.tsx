@@ -9,7 +9,7 @@ import { ModelName } from "./ModelName";
 import { ToolComb } from "./ToolComb";
 
 /** Card de agente (presentational). O link no nome cobre o card inteiro (padrão "card clicável" acessível). */
-export function AgentCard({ agent }: { agent: Agent }) {
+export function AgentCard({ agent, sensitiveTools }: { agent: Agent; sensitiveTools?: ReadonlySet<string> }) {
   const role = ROLE_META[agent.role];
   return (
     <SpotlightCard className="flex h-full flex-col">
@@ -41,7 +41,7 @@ export function AgentCard({ agent }: { agent: Agent }) {
         </dl>
 
         <div className="mt-auto flex flex-col gap-3 pt-5">
-          <ToolComb tools={agent.tools} />
+          <ToolComb tools={agent.tools} sensitiveTools={sensitiveTools} />
           <AgentBadges agent={agent} />
         </div>
       </article>

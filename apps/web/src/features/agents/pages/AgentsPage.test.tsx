@@ -21,12 +21,11 @@ describe("página de agentes", () => {
     expect(within(maestro).getByRole("link", { name: "Maestro" })).toHaveAttribute("href", "/agentes/maestro");
   });
 
-  it("botão executar fica desabilitado com a dica da fase 2", async () => {
+  it("cabeçalho tem 'Novo agente' e 'Executar agente' habilitados", async () => {
     mockFetch(() => ({ body: [] }));
     renderRoute("/agentes");
-    const button = await screen.findByRole("button", { name: /executar agente/i });
-    expect(button).toHaveAttribute("aria-disabled", "true");
-    expect(button).toHaveAccessibleDescription("Disponível na fase 2");
+    expect(await screen.findByRole("button", { name: "Executar agente" })).toBeEnabled();
+    expect(screen.getByRole("link", { name: "Novo agente" })).toHaveAttribute("href", "/agentes/novo");
   });
 
   it("estado vazio explica de onde vêm os agentes", async () => {

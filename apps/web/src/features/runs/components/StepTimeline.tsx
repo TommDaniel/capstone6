@@ -7,7 +7,8 @@ import { HexCell } from "@/ui/HexCell";
 import { JsonView } from "@/ui/JsonView";
 import { cn } from "@/ui/cn";
 import { TONE_TEXT } from "@/ui/tone";
-import { STEP_META, summarizeStep } from "../steps";
+import { STEP_META, hasTypedPayload, summarizeStep } from "../steps";
+import { StepDetail } from "./steps/StepDetail";
 
 interface StepTimelineProps {
   steps: RunStep[];
@@ -20,25 +21,41 @@ interface StepTimelineProps {
  */
 export function StepTimeline({ steps, live = false }: StepTimelineProps) {
   const ordered = [...steps].sort((a, b) => a.seq - b.seq);
+  // Quantos steps já existiam ao abrir a tela: esses entram em cascata curta; os que chegam
+  // depois pelo SSE entram sozinhos, sem atraso (o olho acompanha o que acabou de acontecer).
+  const [initialCount] = useState(ordered.length);
+  const latest = ordered.at(-1);
   return (
-    <ol aria-label="Linha do tempo dos steps" className="relative">
-      {ordered.map((step, index) => (
-        <StepItem key={step.id} step={step} index={index} isLast={index === ordered.length - 1} live={live && index === ordered.length - 1} />
-      ))}
-    </ol>
+    <>
+      <ol aria-label="Linha do tempo dos steps" className="relative">
+        {ordered.map((step, index) => (
+          <StepItem
+            key={step.seq}
+            step={step}
+            delay={index < initialCount ? Math.min(index, 12) * 0.03 : 0}
+            isLast={index === ordered.length - 1}
+            live={live && index === ordered.length - 1}
+          />
+        ))}
+      </ol>
+      {/* Leitor de tela ouve cada step novo enquanto o run está vivo, sem roubar o foco. */}
+      <p aria-live="polite" className="sr-only">
+        {live && latest && ordered.length > initialCount ? `Novo step #${latest.seq}: ${STEP_META[latest.kind].label}` : ""}
+      </p>
+    </>
   );
 }
 
 interface StepItemProps {
   step: RunStep;
-  index: number;
+  delay: number;
   isLast: boolean;
   live: boolean;
 }
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-function StepItem({ step, index, isLast, live }: StepItemProps) {
+function StepItem({ step, delay, isLast, live }: StepItemProps) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const meta = STEP_META[step.kind];
@@ -48,7 +65,7 @@ function StepItem({ step, index, isLast, live }: StepItemProps) {
     <m.li
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.32, ease: EASE, delay: Math.min(index, 12) * 0.03 }}
+      transition={{ duration: 0.32, ease: EASE, delay }}
       className="relative grid grid-cols-[2rem_minmax(0,1fr)] gap-x-3 pb-5 last:pb-0"
     >
       {!isLast ? <span aria-hidden="true" className="absolute top-8 bottom-0 left-[15px] w-px bg-line" /> : null}
@@ -62,7 +79,10 @@ function StepItem({ step, index, isLast, live }: StepItemProps) {
           <h3 className={cn("text-sm font-semibold", TONE_TEXT[meta.tone])}>{meta.label}</h3>
           {step.duration_ms !== null ? <span className="font-mono text-2xs text-ink-faint tabular-nums">{formatDuration(step.duration_ms)}</span> : null}
         </div>
-        {summary ? <p className={cn("mt-1 text-sm break-words text-ink-muted", step.kind === "tool_call" && "font-mono text-xs")}>{summary}</p> : null}
+        {summary ? (
+          <p className={cn("mt-1 text-sm break-words text-ink-muted", step.kind === "tool_call" && !hasTypedPayload(step) && "font-mono text-xs")}>{summary}</p>
+        ) : null}
+        <StepDetail step={step} />
         <button
           type="button"
           aria-expanded={open}

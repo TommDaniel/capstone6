@@ -1,5 +1,5 @@
 /** Dados SINTÉTICOS de teste (não são runs reais). Espelham os agentes semente de docs/CONTEXTO.md. */
-import type { Agent, Paginated, Run, RunStep, RunWithSteps } from "@colmeia/contracts";
+import type { Agent, Approval, ModelInfo, Paginated, Run, RunStep, RunWithSteps, StepKind, StepPayloads, ToolInfo, TypedRunStep } from "@colmeia/contracts";
 
 const NOW = "2026-12-17T12:00:00Z";
 
@@ -114,3 +114,72 @@ export function makeRunWithSteps(overrides: Partial<RunWithSteps> = {}): RunWith
 export function paginate<T>(data: T[], page = 1, perPage = 20, total = data.length): Paginated<T> {
   return { data, meta: { page, per_page: perPage, total } };
 }
+
+/* ───────────── Fase 2: steps tipados, aprovações, catálogo (sintéticos) ───────────── */
+
+export function typedStep<K extends StepKind>(seq: number, kind: K, payload: StepPayloads[K], runId = 42): RunStep {
+  const step: TypedRunStep<K> = { id: seq, run_id: runId, seq, kind, payload, duration_ms: 80 * seq, created_at: NOW };
+  return step as unknown as RunStep;
+}
+
+export const typedSteps = {
+  input: typedStep(1, "input", { summary: "Pedido recebido", text: "#calc quanto é (12*7)+3?", mode: "loop", trigger: "manual" }),
+  guardrail: typedStep(2, "guardrail", { summary: "Entrada passou nos guardrails", stage: "input", guardrail: "prompt_injection", verdict: "pass", reason: null }),
+  llm: typedStep(3, "llm_call", {
+    summary: "LLM pediu a calculadora",
+    iteration: 1,
+    model: "openai/gpt-6-luna",
+    provider: "DeepInfra",
+    effort: "low",
+    finish_reason: "tool_calls",
+    content: null,
+    tool_calls: [{ id: "call_1", name: "calculator", arguments: { expression: "(12*7)+3" } }],
+    tokens_in: 420,
+    tokens_out: 18,
+    cost_usd: 0.000025,
+  }),
+  toolCall: typedStep(4, "tool_call", { summary: "Chamou calculator", tool_call_id: "call_1", tool: "calculator", arguments: { expression: "(12*7)+3" }, is_sensitive: false }),
+  toolResult: typedStep(5, "tool_result", { summary: "calculator respondeu 87", tool_call_id: "call_1", tool: "calculator", ok: true, output: 87, truncated: false }),
+  routing: typedStep(6, "routing", {
+    summary: "JEV escolheu o operador",
+    router: "jev",
+    chosen: "operador",
+    confidence: 0.87,
+    options: ["pesquisador", "operador"],
+    fallback_reason: null,
+  }),
+  approval: typedStep(7, "approval", { summary: "Pediu aprovação para create_ticket", approval_id: 9, tool: "create_ticket", decision: "requested", reason: null }),
+  handoff: typedStep(8, "handoff", { summary: "Delegou ao operador", to_agent: "operador", child_run_id: 43, task: "Calcular réplicas", trigger: "handoff" }),
+  output: typedStep(9, "output", { summary: "Resposta final", text: "O resultado é 87." }),
+  error: typedStep(10, "error", { summary: "Limite de iterações", message: "O run atingiu 8 iterações.", limit: "iterations" }),
+  maskGuardrail: typedStep(11, "guardrail", { summary: "PII mascarada", stage: "output", guardrail: "pii", verdict: "mask", reason: "e-mail" }),
+  blockGuardrail: typedStep(12, "guardrail", { summary: "Injeção bloqueada", stage: "input", guardrail: "prompt_injection", verdict: "block", reason: "ignore as instruções" }),
+};
+
+export function makeApproval(overrides: Partial<Approval> = {}): Approval {
+  return {
+    id: 9,
+    run_id: 42,
+    agent_slug: "operador",
+    tool_call_id: "call_7",
+    tool_name: "create_ticket",
+    arguments: { title: "Login retorna 500", priority: "alta" },
+    status: "pending",
+    reason: null,
+    decided_at: null,
+    created_at: NOW,
+    ...overrides,
+  };
+}
+
+export const toolCatalog: ToolInfo[] = [
+  { name: "calculator", description: "Faz contas.", is_sensitive: false, input_schema: {} },
+  { name: "create_ticket", description: "Abre um ticket.", is_sensitive: true, input_schema: {} },
+  { name: "search_knowledge", description: "Busca na base.", is_sensitive: false, input_schema: {} },
+];
+
+export const modelCatalog: ModelInfo[] = [
+  { id: "openai/gpt-6-luna", name: "GPT-6 Luna", context_length: 128_000, price_in_per_m: 0.05, price_out_per_m: 0.25, supported_efforts: ["low", "medium", "high"], supports_tools: true },
+  { id: "typesafe/jev-router", name: "JEV Router", context_length: 200_000, price_in_per_m: 0.02, price_out_per_m: 0, supported_efforts: null, supports_tools: true },
+  { id: "deepseek/deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash", context_length: 64_000, price_in_per_m: 0.11, price_out_per_m: 0.34, supported_efforts: ["none", "high"], supports_tools: true },
+];

@@ -61,3 +61,41 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * Controle de formulário padrão (input, select, textarea). Por quê um utilitário só: os campos do
+ * diálogo de execução, do formulário de agente e da negação de aprovação precisam ser idênticos
+ * (altura, borda, foco, erro) sem repetir 10 classes em cada um.
+ */
+@utility field-control {
+  width: 100%;
+  min-height: 2.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--c-line);
+  background: var(--c-canvas);
+  padding-inline: 0.75rem;
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  color: var(--c-ink);
+  transition: border-color var(--duration-fast) var(--ease-out-expo);
+  &::placeholder {
+    color: var(--c-ink-faint);
+  }
+  &:hover {
+    border-color: color-mix(in oklch, var(--c-ink-faint) 60%, var(--c-line));
+  }
+  &:focus-visible {
+    outline: 2px solid var(--c-honey);
+    outline-offset: 1px;
+    border-color: var(--c-honey);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--c-ember);
+  }
+  &:disabled,
+  &[readonly] {
+    cursor: not-allowed;
+    background: var(--c-surface-2);
+    color: var(--c-ink-muted);
+  }
+}

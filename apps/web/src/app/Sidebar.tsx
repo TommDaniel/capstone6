@@ -2,9 +2,12 @@ import { NavLink } from "react-router";
 import { cn } from "@/ui/cn";
 import { BrandMark } from "./BrandMark";
 import { NAV_ITEMS } from "./nav";
+import { usePendingCount } from "@/features/approvals/hooks/usePendingApprovals";
+import { NavCount } from "./NavCount";
 
 /** Trilho lateral (desktop). Na tela pequena vira a barra inferior (MobileNav). */
 export function Sidebar() {
+  const pending = usePendingCount();
   return (
     <aside className="hidden w-60 shrink-0 border-r border-line-soft bg-rail lg:block">
       <div className="sticky top-0 flex h-dvh flex-col px-3 py-5">
@@ -29,6 +32,7 @@ export function Sidebar() {
                   <>
                     <item.icon aria-hidden="true" strokeWidth={1.75} className={cn("size-[18px]", isActive ? "text-honey" : "text-ink-faint group-hover:text-ink-muted")} />
                     <span className="flex-1">{item.label}</span>
+                    {item.to === "/aprovacoes" ? <NavCount count={pending} /> : null}
                     {item.soon ? <span className="rounded-full border border-line px-1.5 text-2xs text-ink-faint">em breve</span> : null}
                   </>
                 )}

@@ -99,6 +99,10 @@ brilhos e spotlight**, e as expansões viram troca instantânea.
 
 `HexCell` / `CombMeter` (assinatura), `Badge`, `StatusBadge`, `Button`, `Card`, `SpotlightCard`,
 `Skeleton`, `EmptyState`, `ErrorState`, `HoneycombField`, `JsonView`, `PageHeader`.
+Fase 2: `Dialog` (`<dialog>` nativo, entrada `animate-dialog-in`), `Field`/`FieldError`, `SegmentedControl`
+(radios nativos), `Checkbox`, `TagInput` e o utilitário `field-control` (`index.css`) para todo input,
+select e textarea. Botão ganhou a variante `danger` (ember) para ações destrutivas. A confiança do JEV é
+uma barra de mel com o número ao lado (`meter`), nunca só a barra.
 Todo controle interativo tem: padrão, hover, foco visível (anel de mel 2px com offset), ativo,
 desabilitado e, quando aplica, carregando.
 

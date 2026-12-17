@@ -3,8 +3,12 @@ import { EmptyState } from "@/ui/EmptyState";
 import { ErrorState } from "@/ui/ErrorState";
 import { PageHeader } from "@/ui/PageHeader";
 import { AgentGrid, AgentGridSkeleton } from "../components/AgentGrid";
-import { RunAgentButton } from "../components/RunAgentButton";
+import { Link } from "react-router";
+import { Plus } from "lucide-react";
+import { RunAgentLauncher } from "@/features/runs/components/RunAgentLauncher";
+import { buttonClass } from "@/ui/buttonClass";
 import { useAgents } from "../hooks/useAgents";
+import { useSensitiveTools } from "../hooks/useCatalog";
 
 /** Container: busca os agentes e escolhe o estado (carregando, erro, vazio, lista). */
 export function AgentsPage() {
@@ -16,7 +20,15 @@ export function AgentsPage() {
         title="Agentes"
         meta={count !== undefined ? <span className="font-mono text-sm text-ink-faint tabular-nums">{count}</span> : null}
         description="Cada agente é uma configuração do harness: papel, instruções, modelo, tools permitidas e limites do loop."
-        actions={<RunAgentButton />}
+        actions={
+          <>
+            <Link to="/agentes/novo" className={buttonClass("secondary")}>
+              <Plus aria-hidden="true" className="size-4" strokeWidth={2} />
+              Novo agente
+            </Link>
+            <RunAgentLauncher />
+          </>
+        }
       />
       <AgentsBody query={agents} />
     </>
@@ -24,6 +36,7 @@ export function AgentsPage() {
 }
 
 function AgentsBody({ query }: { query: ReturnType<typeof useAgents> }) {
+  const sensitiveTools = useSensitiveTools();
   if (query.isPending) return <AgentGridSkeleton />;
   if (query.isError) {
     return (
@@ -43,5 +56,5 @@ function AgentsBody({ query }: { query: ReturnType<typeof useAgents> }) {
       </EmptyState>
     );
   }
-  return <AgentGrid agents={query.data} />;
+  return <AgentGrid agents={query.data} sensitiveTools={sensitiveTools} />;
 }

@@ -5,7 +5,7 @@ import { CombMeter } from "@/ui/CombMeter";
 import { SectionCard } from "@/ui/Card";
 import { HexCell } from "@/ui/HexCell";
 import { formatDateTime } from "@/lib/format";
-import { EFFORT_LABEL, HARD_ITERATION_CAP, MODE_LABEL, isSensitiveTool, providerSummary } from "../labels";
+import { DEFAULT_SENSITIVE_TOOLS, EFFORT_LABEL, HARD_ITERATION_CAP, MODE_LABEL, providerSummary } from "../labels";
 import { ModelName } from "./ModelName";
 
 export function AgentInstructions({ instructions }: { instructions: string }) {
@@ -18,7 +18,7 @@ export function AgentInstructions({ instructions }: { instructions: string }) {
   );
 }
 
-export function AgentTools({ tools }: { tools: string[] }) {
+export function AgentTools({ tools, sensitiveTools = DEFAULT_SENSITIVE_TOOLS }: { tools: string[]; sensitiveTools?: ReadonlySet<string> }) {
   return (
     <SectionCard heading="Tools" aside={<span className="font-mono text-xs text-ink-faint tabular-nums">{tools.length}</span>}>
       {tools.length === 0 ? (
@@ -28,7 +28,7 @@ export function AgentTools({ tools }: { tools: string[] }) {
       ) : (
         <ul aria-label="Tools do agente" className="flex flex-col divide-y divide-line-soft">
           {tools.map((tool) => (
-            <ToolRow key={tool} name={tool} />
+            <ToolRow key={tool} name={tool} sensitive={sensitiveTools.has(tool)} />
           ))}
         </ul>
       )}
@@ -36,8 +36,7 @@ export function AgentTools({ tools }: { tools: string[] }) {
   );
 }
 
-function ToolRow({ name }: { name: string }) {
-  const sensitive = isSensitiveTool(name);
+function ToolRow({ name, sensitive }: { name: string; sensitive: boolean }) {
   return (
     <li className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
       <HexCell tone={sensitive ? "lavender" : "borage"} className="h-[17px] w-[15px]" />
