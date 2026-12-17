@@ -15,8 +15,8 @@
 | DELETE | `/api/agents/{slug}` | remove agente dinâmico (sementes → 403; com runs no ledger → 409, para não apagar histórico) | 1 |
 | GET | `/api/runs?agent=&status=&page=` | lista runs (`Paginated<Run>`) | 1 |
 | GET | `/api/runs/{id}` | run + steps + filhos (`RunWithSteps`) | 1 |
-| POST | `/api/runs` | inicia run (`StartRunInput`) → 202 com `Run` (status `queued`) | 2 |
-| GET | `/api/runs/{id}/events` | SSE: replay dos steps + eventos ao vivo (`RunEvent`) | 2 |
+| POST | `/api/runs` | inicia run (`StartRunInput`) → 202 com `Run` (status `queued`); execução no worker (ADR 0010) | 2 |
+| GET | `/api/runs/{id}/events` | SSE: replay dos steps + eventos ao vivo (`RunEvent`); fecha após `done` | 2 |
 | POST | `/api/runs/{id}/cancel` | cancela | 2 |
 | GET | `/api/approvals?status=pending` | aprovações pendentes (`Approval[]`) | 2 |
 | POST | `/api/approvals/{id}/approve` \| `/deny` | decisão humana (`{reason?}`) | 2 |
@@ -32,3 +32,5 @@ Erros: `422` com `{message, errors}` em validação, `404`, `403`, `409`.
 campo controlado pelo código → 422 por campo. O slug é gerado do nome no `POST` e não muda depois; os
 slugs das sementes são reservados. `GET /api/agents` lista as sementes primeiro. `GET /api/runs` vem do
 mais novo para o mais antigo, 20 por página. CORS liberado para `http://localhost:3000`.
+
+**Payloads dos steps:** cada `kind` tem um formato fixo (`StepPayloads` no contrato), sempre com `summary`.
