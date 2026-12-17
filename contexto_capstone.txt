@@ -1,0 +1,214 @@
+[RESUMAO DAS AULAS]
+[00:00] E por fim, nós falamos bastante de, a nossa aplicação pode parecer que ela é simples, mas ela é
+bem complexa, nós utilizamos várias tecnologias, então por exemplo, nós utilizamos a GEV, que é o Type
+Safe AI, a GEV nós utilizamos como modelo para tomar as decisões, ele é um modelo que vai orquestrar
+e vai decidir para qual agente interno, ele vai direcionar o pedido para fazer a execução. Nós falamos da
+Laia, a Laia é uma alternativa open source da GEV, porém ela é mais complicada de você subir, de você
+configurar o Python bonitinho, não tem um serverless tão bom e tão padrão assim quanto a GEV. Falamos
+também de 3DS, a gente criou toda a parte ali de 3D, de renderização. Então, falamos da parte de MCP,
+então, Model Contract Protocol, esse MCP tem aquelas bibliotecas lá que a gente utilizava, nós utilizamos
+para Python, para Node, para Fastify, com aqueles pacotes padrões que a gente consegue instanciar novas
+aplicações, criar agentes, criar tools, expor esses tools.
+[01:01] Falamos também bastante do AISDK, então o AISDK a gente utilizou bastante para fazer aquela
+parte de streaming na parte do cliente, porque ele tem ótimos pacotes, ótimas documentações, ótimos
+hooks do React para a gente fazer streaming, por exemplo, use chat, use stream, que ele consegue criar
+aquela interface bem moderna para nós. Ele também consegue trabalhar no back-end, mas a gente acabou
+utilizando mais no front-end através desses hooks padrões do React. Utilizamos a Mastra para fazer toda
+a parte de orquestração dos nossos agentes. Então a Mastra, essa biblioteca que ela tem para a gente
+construir, criar agentes através do TypeScript é muito fácil através do SDK dela. Além disso, mencionamos
+a LangChain.
+[01:42] Então caso você não queira utilizar a Mastra, você pode utilizar a LangChain ou a LangGraph.
+Depende um tanto de granularidade, flexibilidade, customização e controle você quer ter. Falamos muito
+sobre Open... Open não é... Utilizamos a Open Code, sim. Utilizamos a Cursor bastante também. Pinecone,
+nosso banco de dados de vetores, a gente utilizou o Pinecone, mas também tem o eAV8, caso você queira
+utilizar uma versão alternativa ao Pinecone, esse eAV8 é uma modalidade de vetor muito boa também. Tem
+o pg-vector, o push, também ele é muito bom. Além disso, temos outras opções para fazer RAG, temos o
+open-RAG, o open-RAG a gente consegue fazer essa parte de RAG e o open -hands, hands também é
+uma alternativa para a gente fazer toda essa parte de RAG.
+[02:33] Além disso, caso você queira deployar, temos a LangFlow, então a LangFlow é um lugar que
+você consegue hospedar e deployar, construir todos os seus agentes e distribuir eles. Gente, onde nós
+construímos aquele agente que ele fica aprendendo com o tempo, ele vai aprendendo de forma automática,
+Hermes Agent. Ué, qual que é o site, trocaram o nome do site do Hermes? Vamos ver aqui, é, o agente
+que cresce com você, deixa eu saber aqui na minha, que era pra ser aquele org lá. Faz tanto tempo que
+eu já não uso esse Hermes, engenharia, engenharia, intergenercial, vamos procurar aqui, Hermes, olha
+lá, Hermes Agent. É, tá foda, não sei se trocaram o site, o que aconteceu, mas enfim. Temos também a
+CloudSquad, caso você queira criar um time de agentes, essa aqui é uma ferramenta bem legal, essa
+CloudSquad.
+[03:20] Além da CloudSquad, tem o HyperAgent, HyperAgent para você construir agentes. também, não é
+um time de agentes, você consegue construir agentes. E também temos a CrewAI, caso você queira criar
+ali um time de agentes para eles trabalharem para vocês. E também, por fim, construímos toda a parte de
+agentes através da Nest .js, nossa plataforma, e da Fastify para fazer aquela construção do nosso MCP.
+Veja aqui, olha o tanto de ferramenta, olha o tanto de ferramenta. Isso é mencionar as ferramentas menores
+que estão instaladas no nosso pacote, no nosso projeto. Então assim, pode parecer muito simples, mas a
+gente utilizou várias e várias ferramentas para construir essa plataforma. E hoje nós temos essa plataforma
+completa, a única coisa que poderíamos colocar por cima é um sistema de pagamento, um sistema de
+crédito, para que a gente de fato começasse a lançar e publicar como um produto real que estivesse pronto
+para ser comercializado.
+
+[ATIVIDADE]
+Capstone — Módulo 6
+ 
+Descrição
+O aluno constrói uma plataforma (ou mini-plataforma) de agentes de IA onde é possível criar, configurar, executar e acompanhar agentes com harness explícito (LLM + tools + loop + memória/conhecimento) — não um chatbot one-shot. O domínio pode ser um painel privado para developers gerirem agentes próprios, ou equivalente (ops, suporte, conteúdo, onboarding).
+
+ 
+Objetivo
+Provar domínio de harness, tool use real, loop de execução, memória e/ou RAG, coordenação multi-agente e governança básica (guardrails e/ou aprovação humana).
+
+ 
+
+Escopo (você deverá)
+Modelar ≥2 agentes com papéis/configurações distintos (dinâmicos, hard-coded ou mistos — com trade-off documentado)
+
+Implementar harness com execução registrada (Run/ledger): input → saída → status
+
+Oferecer single-shot e loop (ou justificar um modo com iteração + teto de iterações)
+
+Integrar ≥2 tools com I/O estruturado e evidência de invocação em run real
+
+Implementar memória soft + (memória hard ou RAG/ingestão + retrieval)
+
+Governança mínima: guardrails de input/output ou aprovação humana (HITL) em ação sensível
+
+Coordenação multi-agente: cadeia/trigger, orquestrador ou MCP/handoff
+
+Documentar arquitetura, como disparar runs, trade-offs e caminho para produção
+
+Não obrigatório: cena 3D, STT/TTS, deploy cloud completo, fluxo GitHub+Cursor ponta a ponta, billing
+
+ 
+
+Entrega
+Sistema funcional (código + README)
+
+Evidência de runs com tools invocadas
+
+Arquitetura do harness/agentes
+
+Exemplos de uso
+
+Notas de limitações e trade-offs
+
+ 
+
+Critérios de aceitação
+Harness: execução ponta a ponta; runs com I/O/status; loop com limite
+
+Tools: ≥2 reais invocadas; I/O coerente
+
+Memória/conhecimento: soft + (hard ou RAG com efeito observável)
+
+Multi-agente: ≥2 papéis; handoff/cadeia/orquestração
+
+Governança: guardrail ou HITL; limites explícitos
+
+Engenharia: código organizado, README claro, limitações honestas
+
+[Transcrição do que o Professor falou sobre a atividade] 
+Capstone — Módulo 6 Descrição O aluno constrói uma plataforma (ou mini-plataforma) de agentes de IA onde é possível criar, configurar, executar e acompanhar agentes com harness explícito (LLM + tools + loop + memória/conhecimento) — não um chatbot one-shot. O domínio pode ser um painel privado para developers gerirem agentes próprios, ou equivalente (ops, suporte, conteúdo, onboarding). Objetivo Provar domínio de harness, tool use real, loop de execução, memória e/ou RAG, coordenação multi-agente e governança básica (guardrails e/ou aprovação humana).
+
+Escopo (você deverá) Modelar ≥2 agentes com papéis/configurações distintos (dinâmicos, hard-coded ou mistos — com trade-off documentado) Implementar harness com execução registrada (Run/ledger): input → saída → status Oferecer single-shot e loop (ou justificar um modo com iteração + teto de iterações) Integrar ≥2 tools com I/O estruturado e evidência de invocação em run real Implementar memória soft + (memória hard ou RAG/ingestão + retrieval) Governança mínima: guardrails de input/output ou aprovação humana (HITL) em ação sensível Coordenação multi-agente: cadeia/trigger, orquestrador ou MCP/handoff Documentar arquitetura, como disparar runs, trade-offs e caminho para produção Não obrigatório: cena 3D, STT/TTS, deploy cloud completo, fluxo GitHub+Cursor ponta a ponta, billing Entrega Sistema funcional (código + README) Evidência de runs com tools invocadas Arquitetura do harness/agentes Exemplos de uso Notas de limitações e trade-offs Critérios de aceitação Harness: execução ponta a ponta; runs com I/O/status; loop com limite Tools: ≥2 reais invocadas; I/O coerente Memória/conhecimento: soft + (hard ou RAG com efeito observável) Multi-agente: ≥2 papéis; handoff/cadeia/orquestração Governança: guardrail ou HITL; limites explícitos Engenharia: código organizado, README claro, limitações honestas
+
+[referencias]
+Materiais de referência
+https://jevtypesafeai.com/
+
+https://huggingface.co/convaiinnovations/laya
+
+https://modelcontextprotocol.io/
+
+https://ai-sdk.dev/
+
+https://mastra.ai/
+
+https://www.langchain.com/
+
+https://www.langchain.com/langgraph
+
+https://opencode.ai/
+
+https://cursor.com/
+
+https://www.pinecone.io/
+
+https://weaviate.io/
+
+https://github.com/pgvector/pgvector
+
+https://www.openr.ag/
+
+https://openhands.dev/
+
+https://www.langflow.org/
+
+https://hermes-agent.nousresearch.com/
+
+https://github.com/smtg-ai/claude-squad
+
+https://www.hyperagent.com/
+
+https://www.crewai.com/
+
+https://threejs.org/
+
+https://nestjs.com/
+
+https://fastify.dev/
+
+https://openclaw.ai/
+
+https://github.com/microsoft/autogen
+
+https://www.heroku.com/
+
+https://fly.io/
+
+https://railway.app/
+
+https://vercel.com/
+
+https://cloud.google.com/functions
+
+https://aws.amazon.com/lambda/
+
+https://www.digitalocean.com/products/app-platform
+
+https://planetscale.com/
+
+https://neon.tech/
+
+https://aws.amazon.com/
+
+https://cloud.google.com/
+
+https://azure.microsoft.com/
+
+https://www.docker.com/
+
+https://kubernetes.io/
+
+https://aws.amazon.com/ecs/
+
+https://aws.amazon.com/rds/aurora/
+
+https://aws.amazon.com/dynamodb/
+
+https://kafka.apache.org/
+
+https://www.rabbitmq.com/
+
+https://flask.palletsprojects.com/
+
+https://fastapi.tiangolo.com/
+
+https://www.djangoproject.com/
+
+https://openai.com/
+
+https://www.anthropic.com/
+
+https://x.ai/news/introducing-grok-bot
+
+https://www.cloudflare.com/case-studies/home-chef/
+
+https://openai.com/index/introducing-dots/
