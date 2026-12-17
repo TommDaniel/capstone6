@@ -12,3 +12,4 @@ test-results/
 apps/video/out/
 *.log
 .DS_Store
+apps/web/screenshots/

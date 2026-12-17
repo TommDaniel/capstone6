@@ -1,0 +1,15 @@
+# Usado pelo BuildKit quando o build é feito da raiz com -f apps/web/Dockerfile.
+**/node_modules
+**/dist
+**/target
+**/.turbo
+**/coverage
+apps/web/screenshots
+apps/api/*
+!apps/api/package.json
+apps/video/*
+!apps/video/package.json
+docs
+**/.env
+**/.env.*
+.git

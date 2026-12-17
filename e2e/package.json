@@ -2,5 +2,9 @@
   "name": "@colmeia/e2e",
   "private": true,
   "type": "module",
-  "scripts": {}
+  "scripts": {},
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0"
+  }
 }

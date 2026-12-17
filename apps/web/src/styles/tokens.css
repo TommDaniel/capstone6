@@ -1,0 +1,144 @@
+/*
+ * Tokens de design da Colmeia (ver apps/web/DESIGN.md).
+ * Por quê variáveis + `@theme inline`: o Tailwind gera as classes (bg-surface, text-honey…) e o
+ * tema claro/escuro só troca o valor da variável, sem duplicar classes `dark:` no JSX.
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-canvas: oklch(0.165 0.012 65);
+  --c-rail: oklch(0.135 0.011 60);
+  --c-surface: oklch(0.205 0.014 65);
+  --c-surface-2: oklch(0.245 0.016 68);
+  --c-line: oklch(0.315 0.018 70);
+  --c-line-soft: oklch(0.265 0.015 68);
+  --c-ink: oklch(0.95 0.012 85);
+  --c-ink-muted: oklch(0.77 0.02 80);
+  --c-ink-faint: oklch(0.64 0.02 75);
+
+  --c-honey: oklch(0.8 0.145 75);
+  --c-honey-fill: oklch(0.8 0.145 75);
+  --c-on-honey: oklch(0.2 0.03 60);
+  --c-lavender: oklch(0.78 0.1 300);
+  --c-sage: oklch(0.79 0.1 150);
+  --c-borage: oklch(0.78 0.1 235);
+  --c-wax: oklch(0.86 0.03 85);
+  --c-marigold: oklch(0.79 0.14 55);
+  --c-ember: oklch(0.72 0.16 30);
+
+  --shadow-float-color: oklch(0.05 0.01 60 / 0.55);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --c-canvas: oklch(0.975 0.01 85);
+  --c-rail: oklch(0.94 0.018 82);
+  --c-surface: oklch(0.995 0.004 85);
+  --c-surface-2: oklch(0.955 0.014 82);
+  --c-line: oklch(0.86 0.02 80);
+  --c-line-soft: oklch(0.91 0.016 82);
+  --c-ink: oklch(0.22 0.02 60);
+  --c-ink-muted: oklch(0.42 0.02 65);
+  --c-ink-faint: oklch(0.5 0.02 65);
+
+  --c-honey: oklch(0.52 0.12 65);
+  --c-honey-fill: oklch(0.8 0.145 75);
+  --c-on-honey: oklch(0.2 0.03 60);
+  --c-lavender: oklch(0.5 0.13 300);
+  --c-sage: oklch(0.5 0.1 150);
+  --c-borage: oklch(0.5 0.11 240);
+  --c-wax: oklch(0.48 0.03 75);
+  --c-marigold: oklch(0.54 0.14 50);
+  --c-ember: oklch(0.52 0.17 30);
+
+  --shadow-float-color: oklch(0.3 0.03 60 / 0.18);
+}
+
+@theme inline {
+  --color-canvas: var(--c-canvas);
+  --color-rail: var(--c-rail);
+  --color-surface: var(--c-surface);
+  --color-surface-2: var(--c-surface-2);
+  --color-line: var(--c-line);
+  --color-line-soft: var(--c-line-soft);
+  --color-ink: var(--c-ink);
+  --color-ink-muted: var(--c-ink-muted);
+  --color-ink-faint: var(--c-ink-faint);
+  --color-honey: var(--c-honey);
+  --color-honey-fill: var(--c-honey-fill);
+  --color-on-honey: var(--c-on-honey);
+  --color-lavender: var(--c-lavender);
+  --color-sage: var(--c-sage);
+  --color-borage: var(--c-borage);
+  --color-wax: var(--c-wax);
+  --color-marigold: var(--c-marigold);
+  --color-ember: var(--c-ember);
+
+  --shadow-float: 0 12px 32px -12px var(--shadow-float-color), 0 2px 6px -2px var(--shadow-float-color);
+}
+
+@theme {
+  --font-display: "Bricolage Grotesque Variable", "Hanken Grotesk Variable", ui-sans-serif, sans-serif;
+  --font-sans: "Hanken Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.1rem;
+  --text-sm: 0.8125rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 0.9375rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.6rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.8rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.1rem;
+  --text-display: 2.25rem;
+  --text-display--line-height: 2.5rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+  --duration-slow: 320ms;
+
+  --animate-cell-pulse: cell-pulse 1.6s var(--ease-out-expo) infinite;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+  --animate-breathe: breathe 5s ease-in-out infinite;
+
+  @keyframes cell-pulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.55;
+      transform: scale(0.86);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  @keyframes breathe {
+    0%,
+    100% {
+      opacity: 0.08;
+    }
+    50% {
+      opacity: 0.32;
+    }
+  }
+}

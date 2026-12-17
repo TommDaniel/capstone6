@@ -336,3 +336,13 @@ async fn other_origins_are_not_allowed_by_cors(app: Application) {
         .await
         .assert_header_missing("access-control-allow-origin");
 }
+
+#[laravel::test]
+async fn the_panel_can_ping_the_api_health_with_cors(app: Application) {
+    app.get("/api/health")
+        .header("origin", "http://localhost:3000")
+        .await
+        .assert_ok()
+        .assert_json_path("status", "ok")
+        .assert_header("access-control-allow-origin", "http://localhost:3000");
+}
