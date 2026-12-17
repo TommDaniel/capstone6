@@ -1,0 +1,8 @@
+{
+  "name": "revisor_padrao",
+  "description": "Padrão do Revisor (disparado em cadeia): veredito curto.",
+  "agent": "revisor",
+  "turns": [
+    { "content": "Aprovada. A resposta atende ao pedido, cita a origem do número (calculadora do Operador) e não expõe dados sensíveis." }
+  ]
+}

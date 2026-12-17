@@ -1,0 +1,33 @@
+---
+source: tests/harness.rs
+expression: timeline(run.id).await?
+---
+run operador [Loop] trigger=Manual
+   1 Input       Pedido recebido: #loop-infinito
+   2 Guardrail   Guardrails de entrada: tudo certo
+   3 LlmCall     LLM (iteração 1) pediu: calculator
+   4 ToolCall    Chamando calculator
+   5 ToolResult  calculator ok: {"expression":"1+1","result":2.0}
+   6 LlmCall     LLM (iteração 2) pediu: calculator
+   7 ToolCall    Chamando calculator
+   8 ToolResult  calculator ok: {"expression":"1+1","result":2.0}
+   9 LlmCall     LLM (iteração 3) pediu: calculator
+  10 ToolCall    Chamando calculator
+  11 ToolResult  calculator ok: {"expression":"1+1","result":2.0}
+  12 LlmCall     LLM (iteração 4) pediu: calculator
+  13 ToolCall    Chamando calculator
+  14 ToolResult  calculator ok: {"expression":"1+1","result":2.0}
+  15 LlmCall     LLM (iteração 5) pediu: calculator
+  16 ToolCall    Chamando calculator
+  17 ToolResult  calculator ok: {"expression":"1+1","result":2.0}
+  18 LlmCall     LLM (iteração 6) pediu: calculator
+  19 ToolCall    Chamando calculator
+  20 ToolResult  calculator ok: {"expression":"1+1","result":2.0}
+  21 LlmCall     LLM (iteração 7) pediu: calculator
+  22 ToolCall    Chamando calculator
+  23 ToolResult  calculator ok: {"expression":"1+1","result":2.0}
+  24 LlmCall     LLM (iteração 8) pediu: calculator
+  25 ToolCall    Chamando calculator
+  26 ToolResult  calculator ok: {"expression":"1+1","result":2.0}
+  27 Error       Limite atingido (iterações): run encerrado
+  => LimitReached limit_hit=Some("iterations") iterations=8

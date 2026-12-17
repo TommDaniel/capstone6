@@ -1,0 +1,16 @@
+{
+  "name": "fetch",
+  "description": "fetch_url em domínio permitido e bloqueio de domínio fora da lista (duas tool calls na mesma resposta).",
+  "agent": "pesquisador",
+  "trigger": "#fetch",
+  "turns": [
+    {
+      "content": "Vou ler a documentação permitida e tentar uma página externa.",
+      "tool_calls": [
+        { "name": "fetch_url", "arguments": { "url": "https://docs.rs/tokio/latest/tokio/" } },
+        { "name": "fetch_url", "arguments": { "url": "https://exemplo-nao-permitido.com/segredos" } }
+      ]
+    },
+    { "content": "Segundo docs.rs, o Tokio é um runtime assíncrono para Rust (fonte: https://docs.rs/tokio/latest/tokio/). A outra página não pôde ser lida porque o domínio não está na lista permitida." }
+  ]
+}

@@ -1,0 +1,11 @@
+---
+source: tests/harness.rs
+expression: timeline(run.id).await?
+---
+run operador [Loop] trigger=Manual
+   1 Input       Pedido recebido: bom dia, tudo bem?
+   2 Guardrail   Guardrails de entrada: tudo certo
+   3 LlmCall     LLM (iteração 1) respondeu: Olá! Sou o agente operador em modo demonstração (sem chave do OpenRout…
+   4 Guardrail   Guardrails de saída: tudo certo
+   5 Output      Resposta final: Olá! Sou o agente operador em modo demonstração (sem chave do OpenRouter). Receb…
+  => Succeeded limit_hit=None iterations=1

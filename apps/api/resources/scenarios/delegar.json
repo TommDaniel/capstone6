@@ -1,0 +1,16 @@
+{
+  "name": "delegar",
+  "description": "Maestro: roteamento (AgentRouter) → handoff para o Operador → síntese → cadeia para o Revisor.",
+  "agent": "maestro",
+  "trigger": "#delegar",
+  "turns": [
+    {
+      "content": "Essa conta é trabalho do Operador. Vou delegar.",
+      "tool_calls": [{
+        "name": "delegate_to_agent",
+        "arguments": { "agent": "operador", "task": "#calc quanto é (12*7)+3?" }
+      }]
+    },
+    { "content": "Resumo: o Operador calculou (12*7)+3 com a calculadora e o resultado é 87." }
+  ]
+}

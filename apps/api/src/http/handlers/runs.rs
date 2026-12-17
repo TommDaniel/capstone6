@@ -1,7 +1,9 @@
+use laravel::model::create;
 use laravel::prelude::*;
 
-use crate::http::resources::{Paginated, RunResource, RunWithSteps};
-use crate::models::{Agent, Run, RunStatus, RunStep};
+use crate::http::resources::{Accepted, Paginated, RunResource, RunWithSteps};
+use crate::jobs::ExecuteRun;
+use crate::models::{Agent, Run, RunMode, RunStatus, RunStep};
 
 const PER_PAGE: u64 = 20;
 
@@ -10,6 +12,18 @@ const PER_PAGE: u64 = 20;
 pub struct RunFilters {
     agent: Option<String>,
     status: Option<RunStatus>,
+}
+
+/// `StartRunInput` in the contract. The input length guardrail (8k chars) runs in the harness,
+/// so a long input is recorded as `blocked` instead of being refused here...
+#[laravel::input]
+#[validate(anyone)]
+pub struct StartRun {
+    #[validate(required, exists(Agent::slug))]
+    pub agent_slug: String,
+    #[validate(required, max_length(50000))]
+    pub input: String,
+    pub mode: Option<RunMode>,
 }
 
 pub async fn index(Query(filters): Query<RunFilters>) -> laravel::Result<Json<Paginated<RunResource>>> {
@@ -46,4 +60,25 @@ pub async fn show(mut run: Run) -> laravel::Result<Json<RunWithSteps>> {
         steps,
         children: children.into_iter().map(RunResource::from).collect(),
     }))
+}
+
+/// Records the run as `queued`, queues `ExecuteRun` and answers 202 at once (ADR 0010).
+pub async fn store(Valid(input): Valid<StartRun>) -> laravel::Result<Accepted<RunResource>> {
+    let agent = Agent::query()
+        .filter(Agent::slug.eq(&input.agent_slug))
+        .first_or_fail()
+        .await?;
+
+    let mut run = create!(Run {
+        agent: &agent,
+        mode: input.mode.unwrap_or(agent.mode),
+        input: &input.input,
+    })
+    .await?;
+
+    ExecuteRun { run_id: run.id }.dispatch().await?;
+
+    run.load(Run::agent).await?;
+
+    Ok(Accepted(run.into()))
 }

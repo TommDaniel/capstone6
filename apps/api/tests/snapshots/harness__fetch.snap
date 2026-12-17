@@ -1,0 +1,16 @@
+---
+source: tests/harness.rs
+expression: timeline(run.id).await?
+---
+run pesquisador [Loop] trigger=Manual
+   1 Input       Pedido recebido: #fetch o que é o tokio?
+   2 Guardrail   Guardrails de entrada: tudo certo
+   3 LlmCall     LLM (iteração 1) pediu: fetch_url, fetch_url
+   4 ToolCall    Chamando fetch_url
+   5 ToolResult  fetch_url ok: {"url":"https://docs.rs/tokio/latest/tokio/","title":"tokio - Rust","t…
+   6 ToolCall    Chamando fetch_url
+   7 ToolResult  fetch_url falhou: domínio fora da lista permitida: exemplo-nao-permitido.com
+   8 LlmCall     LLM (iteração 2) respondeu: Segundo docs.rs, o Tokio é um runtime assíncrono para Rust (fonte: htt…
+   9 Guardrail   Guardrails de saída: tudo certo
+  10 Output      Resposta final: Segundo docs.rs, o Tokio é um runtime assíncrono para Rust (fonte: https://docs.…
+  => Succeeded limit_hit=None iterations=2

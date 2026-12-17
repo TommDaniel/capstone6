@@ -22,7 +22,8 @@ services:
   api:
     build:
       context: ./apps/api
-    environment:
+    image: colmeia-api:local
+    environment: &api-env
       APP_ENV: production
       APP_DEBUG: "false"
       APP_KEY: ${APP_KEY:?defina APP_KEY no .env da raiz}
@@ -30,9 +31,11 @@ services:
       SERVER_HOST: 0.0.0.0
       SERVER_PORT: "8080"
       DATABASE_URL: postgres://colmeia:colmeia@db:5432/colmeia
+      QUEUE_CONNECTION: database
       LLM_PROVIDER: ${LLM_PROVIDER:-scripted}
       OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
       OPENROUTER_BASE_URL: ${OPENROUTER_BASE_URL:-https://openrouter.ai/api/v1}
+      OPENROUTER_APP_TITLE: ${OPENROUTER_APP_TITLE:-Colmeia}
       JEV_MODEL: ${JEV_MODEL:-~typesafe/jev-latest}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       FETCH_URL_ALLOWLIST: ${FETCH_URL_ALLOWLIST:-}
@@ -40,6 +43,23 @@ services:
       - "8080:8080"
     depends_on:
       db:
+        condition: service_healthy
+
+  # Por quê um worker separado: runs levam segundos e podem pausar esperando um humano (ADR 0010).
+  # A API só enfileira (202); o worker executa o harness. Mesma imagem, outro comando.
+  worker:
+    build:
+      context: ./apps/api
+    image: colmeia-api:local
+    command: ["queue:work", "--concurrency=4", "--sleep=1"]
+    environment:
+      <<: *api-env
+      SKIP_MIGRATIONS: "1"
+    healthcheck:
+      disable: true
+    restart: unless-stopped
+    depends_on:
+      api:
         condition: service_healthy
 
   web:

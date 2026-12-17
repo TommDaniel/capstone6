@@ -8,6 +8,8 @@ COPY Cargo.toml Cargo.lock build.rs rustfmt.toml ./
 COPY .cargo ./.cargo
 COPY src ./src
 COPY database ./database
+# Scenarios and fixtures of the scripted provider are compiled in with include_str!...
+COPY resources ./resources
 
 # Cache mounts keep the crate registry and build artifacts between builds; the binary is
 # copied out because the target dir only exists inside the cache...

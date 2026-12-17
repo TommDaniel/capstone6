@@ -1,0 +1,10 @@
+{
+  "name": "loop_infinito",
+  "description": "O modelo pede tools para sempre: o teto de iterações encerra o run com limit_reached.",
+  "agent": "operador",
+  "trigger": "#loop-infinito",
+  "repeat_last": true,
+  "turns": [
+    { "tool_calls": [{ "name": "calculator", "arguments": { "expression": "1+1" } }] }
+  ]
+}

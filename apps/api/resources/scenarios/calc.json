@@ -1,0 +1,13 @@
+{
+  "name": "calc",
+  "description": "Loop com a tool calculator: 1ª iteração pede a conta, 2ª responde com o resultado.",
+  "agent": "operador",
+  "trigger": "#calc",
+  "turns": [
+    {
+      "content": "Vou usar a calculadora para não errar a conta.",
+      "tool_calls": [{ "name": "calculator", "arguments": { "expression": "(12*7)+3" } }]
+    },
+    { "content": "O resultado de (12*7)+3 é 87 (conferido com a calculadora)." }
+  ]
+}

@@ -1,0 +1,17 @@
+---
+source: tests/harness.rs
+expression: timeline(run.id).await?
+---
+run operador [Loop] trigger=Manual
+   1 Input       Pedido recebido: #args-invalidos
+   2 Guardrail   Guardrails de entrada: tudo certo
+   3 LlmCall     LLM (iteração 1) pediu: calculator
+   4 ToolCall    Chamando calculator
+   5 ToolResult  calculator falhou: argumentos inválidos: argumentos.expression: campo obrigatório; argumentos.expr:…
+   6 LlmCall     LLM (iteração 2) pediu: calculator
+   7 ToolCall    Chamando calculator
+   8 ToolResult  calculator ok: {"expression":"2+2","result":4.0}
+   9 LlmCall     LLM (iteração 3) respondeu: Na primeira tentativa errei o formato dos argumentos; corrigido, 2+2 =…
+  10 Guardrail   Guardrails de saída: tudo certo
+  11 Output      Resposta final: Na primeira tentativa errei o formato dos argumentos; corrigido, 2+2 = 4.
+  => Succeeded limit_hit=None iterations=3

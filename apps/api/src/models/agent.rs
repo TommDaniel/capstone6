@@ -9,18 +9,6 @@ use crate::models::Run;
 /// Hard ceiling for `max_iterations`, whatever an agent's config says...
 pub const MAX_ITERATIONS_CEILING: u32 = 12;
 
-/// Tool names an agent may list. The phase 2 `ToolRegistry` becomes the source of truth...
-pub const KNOWN_TOOLS: [&str; 8] = [
-    "delegate_to_agent",
-    "recall_memory",
-    "search_knowledge",
-    "fetch_url",
-    "remember_fact",
-    "calculator",
-    "github_search_issues",
-    "create_ticket",
-];
-
 #[model(route_key = "slug")]
 pub struct Agent {
     pub id: i64,

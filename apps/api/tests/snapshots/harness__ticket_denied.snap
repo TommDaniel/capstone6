@@ -1,0 +1,16 @@
+---
+source: tests/harness.rs
+expression: timeline(run.id).await?
+---
+run operador [Loop] trigger=Manual
+   1 Input       Pedido recebido: #ticket o deploy está lento
+   2 Guardrail   Guardrails de entrada: tudo certo
+   3 LlmCall     LLM (iteração 1) pediu: create_ticket
+   4 ToolCall    Chamando create_ticket (sensível: precisa de aprovação)
+   5 Approval    Aguardando aprovação humana para create_ticket
+   6 Approval    Humano negou create_ticket
+   7 ToolResult  create_ticket falhou: negado pelo humano: já existe um ticket aberto
+   8 LlmCall     LLM (iteração 2) respondeu: Entendido: o ticket não foi aberto porque a aprovação foi negada. Sugi…
+   9 Guardrail   Guardrails de saída: tudo certo
+  10 Output      Resposta final: Entendido: o ticket não foi aberto porque a aprovação foi negada. Sugiro convers…
+  => Succeeded limit_hit=None iterations=2

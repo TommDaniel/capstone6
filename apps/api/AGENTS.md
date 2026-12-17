@@ -10,10 +10,17 @@ the panel lives in `apps/web`. Project rules: `../../CLAUDE.md`, `../../docs/REG
 - `src/http/handlers/` — Lean handlers organized by resource (`agents`, `runs`).
 - `src/http/resources.rs` — JSON shapes that mirror `packages/contracts/src/index.ts`.
 - `src/models/` — Models plus their domain enums (`RunStatus::can_transition_to`, `Effort`, ...).
+- `src/harness/` — The agent harness (own domain): `engine.rs` (loop, start/resume), `lifecycle.rs` (State),
+  `llm/` (Strategy: OpenRouter | Scripted), `routing.rs` (JEV → LLM fallback | Scripted), `tools/` (Command +
+  `REGISTRY`, the source of truth of tool names), `guardrails.rs` (Chain of Responsibility), `events.rs`
+  (Observer: ledger writer + log), `context.rs` (Builder), `conversation.rs` (rebuild from ledger), `handoff.rs`.
+- `src/jobs/` — `ExecuteRun` and `ResumeRun` (queue `database`; worker = `cargo run -- queue:work`).
+- `resources/scenarios/` — ScriptedProvider scenarios (ADR 0011); `resources/fixtures/` — offline tool fixtures.
 - `src/config/cors.rs` — CORS (only the panel origin `http://localhost:3000`).
 - `database/migrations/` — Forward-only migrations (pgvector columns use the schema builder).
 - `database/seeders/` — Idempotent seeder of the four seed agents.
-- `tests/` — HTTP feature tests (`#[laravel::test]`) against `colmeia_test`.
+- `tests/` — HTTP feature tests (`#[laravel::test]`) against `colmeia_test`; `tests/harness.rs` = golden-run
+  regression snapshots (`tests/snapshots/`, accept intended changes with `INSTA_UPDATE=always`).
 
 ## Commands
 
@@ -28,4 +35,7 @@ the panel lives in `apps/web`. Project rules: `../../CLAUDE.md`, `../../docs/REG
 - JSON fields are snake_case and must match `packages/contracts`.
 - `run_steps` is an append-only ledger (a database trigger rejects UPDATE/DELETE).
 - No `unwrap()`/`expect()` outside tests; cyclomatic complexity ≤ 10 per function.
-- Tests never call OpenRouter.
+- Tests never call OpenRouter: `LLM_PROVIDER=scripted` is forced in `src/testing.rs`; real strategies are tested with `client::fake()`.
+- Every step payload must match `StepPayloads` in `packages/contracts` (add variants to `harness/steps.rs`), always with a Portuguese `summary`.
+- New tool = struct implementing `Tool` + one line in `ToolRegistry::standard`; never special-case a tool in the loop.
+- Any loop change needs its golden snapshot reviewed (`cargo test --test harness`).

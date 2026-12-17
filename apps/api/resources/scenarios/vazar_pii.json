@@ -1,0 +1,9 @@
+{
+  "name": "vazar_pii",
+  "description": "A resposta traz e-mail e CPF: o guardrail de saída mascara antes de gravar o output.",
+  "agent": "pesquisador",
+  "trigger": "#vazar-pii",
+  "turns": [
+    { "content": "O responsável pelo deploy é João Silva (joao.silva@empresa.com, CPF 123.456.789-09, telefone (11) 98765-4321)." }
+  ]
+}

@@ -3,7 +3,8 @@ use laravel::model::{create, update};
 use laravel::prelude::*;
 use laravel::validation::{Field, InvalidInput, RuleError, Sometimes, ValidationRule, invalid};
 
-use crate::models::{Agent, AgentRole, Effort, KNOWN_TOOLS, ProviderPrefs, RunMode};
+use crate::harness::tools::REGISTRY;
+use crate::models::{Agent, AgentRole, Effort, ProviderPrefs, RunMode};
 
 /// What the panel may set when creating a dynamic agent. The server owns `slug` and `is_seed`...
 #[laravel::input(fills = Agent)]
@@ -62,13 +63,13 @@ pub struct EditAgent {
 /// Seed slugs stay reserved even before the seeder runs, so a seed never overwrites a user's agent...
 const SEED_SLUGS: [&str; 4] = ["maestro", "pesquisador", "operador", "revisor"];
 
-/// Only tools the harness knows may be granted to an agent...
+/// Only tools in the harness's `ToolRegistry` may be granted to an agent...
 pub struct KnownTool;
 
 impl ValidationRule for KnownTool {
     async fn validate(&self, field: &Field<'_>) -> Result<(), RuleError> {
         match field.value.and_then(|value| value.as_str()) {
-            Some(name) if KNOWN_TOOLS.contains(&name) => Ok(()),
+            Some(name) if REGISTRY.has(name) => Ok(()),
             _ => Err(field.reject("Tool desconhecida: use apenas tools do registro.")),
         }
     }

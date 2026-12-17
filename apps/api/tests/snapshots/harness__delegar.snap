@@ -1,0 +1,34 @@
+---
+source: tests/harness.rs
+expression: timeline(run.id).await?
+---
+run maestro [Loop] trigger=Manual
+   1 Input       Pedido recebido: #delegar preciso saber quanto é (12*7)+3
+   2 Guardrail   Guardrails de entrada: tudo certo
+   3 LlmCall     LLM (iteração 1) pediu: delegate_to_agent
+   4 ToolCall    Chamando delegate_to_agent
+   5 Routing     Roteador scripted escolheu operador (confiança 90%)
+   6 Handoff     Handoff para operador: #calc quanto é (12*7)+3?
+   7 ToolResult  delegate_to_agent ok: {"agent":"operador","child_run_id…
+   8 LlmCall     LLM (iteração 2) respondeu: Resumo: o Operador calculou (12*7)+3 com a calculadora e o resultado é…
+   9 Guardrail   Guardrails de saída: tudo certo
+  10 Output      Resposta final: Resumo: o Operador calculou (12*7)+3 com a calculadora e o resultado é 87.
+  11 Handoff     Cadeia: revisor vai revisar a resposta
+  => Succeeded limit_hit=None iterations=2
+    run operador [Loop] trigger=Handoff
+       1 Input       Pedido recebido: #calc quanto é (12*7)+3?
+       2 Guardrail   Guardrails de entrada: tudo certo
+       3 LlmCall     LLM (iteração 1) pediu: calculator
+       4 ToolCall    Chamando calculator
+       5 ToolResult  calculator ok: {"expression":"(12*7)+3","result":87.0}
+       6 LlmCall     LLM (iteração 2) respondeu: O resultado de (12*7)+3 é 87 (conferido com a calculadora).
+       7 Guardrail   Guardrails de saída: tudo certo
+       8 Output      Resposta final: O resultado de (12*7)+3 é 87 (conferido com a calculadora).
+      => Succeeded limit_hit=None iterations=2
+    run revisor [SingleShot] trigger=Chain
+       1 Input       Pedido recebido: Pedido original: #delegar preciso saber quanto é (12*7)+3 Resposta a revisar: Re…
+       2 Guardrail   Guardrails de entrada: tudo certo
+       3 LlmCall     LLM (iteração 1) respondeu: Aprovada. A resposta atende ao pedido, cita a origem do número (calcul…
+       4 Guardrail   Guardrails de saída: tudo certo
+       5 Output      Resposta final: Aprovada. A resposta atende ao pedido, cita a origem do número (calculadora do O…
+      => Succeeded limit_hit=None iterations=1

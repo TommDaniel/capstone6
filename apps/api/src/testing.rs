@@ -20,6 +20,11 @@ pub fn configure() -> ApplicationBuilder {
             ("BROADCAST_CONNECTION", "discard"),
             ("CACHE_STORE", "memory"),
             ("FEATURE_STORE", "memory"),
+            (
+                "FETCH_URL_ALLOWLIST",
+                "docs.rs,developer.mozilla.org,laravel.com,github.com,openrouter.ai",
+            ),
+            ("LLM_PROVIDER", "scripted"),
             ("MAIL_MAILER", "log"),
             ("OTEL_SDK_DISABLED", "true"),
             ("QUEUE_CONNECTION", "sync"),

@@ -1,0 +1,8 @@
+{
+  "name": "maestro_padrao",
+  "description": "Padrão do Maestro: responde sem delegar.",
+  "agent": "maestro",
+  "turns": [
+    { "content": "Sou o Maestro (modo demonstração, sem chave do OpenRouter). Para ver a orquestração completa, envie um pedido com #delegar." }
+  ]
+}

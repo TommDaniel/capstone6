@@ -1,0 +1,14 @@
+---
+source: tests/harness.rs
+expression: timeline(run.id).await?
+---
+run operador [Loop] trigger=Manual
+   1 Input       Pedido recebido: #issues timeouts de fila no laravel
+   2 Guardrail   Guardrails de entrada: tudo certo
+   3 LlmCall     LLM (iteração 1) pediu: github_search_issues
+   4 ToolCall    Chamando github_search_issues
+   5 ToolResult  github_search_issues ok: {"repo":"laravel/framework","query":"queue timeout repo:laravel/framew…
+   6 LlmCall     LLM (iteração 2) respondeu: Encontrei 3 issues abertas sobre timeout de fila no laravel/framework…
+   7 Guardrail   Guardrails de saída: tudo certo
+   8 Output      Resposta final: Encontrei 3 issues abertas sobre timeout de fila no laravel/framework (fonte: Gi…
+  => Succeeded limit_hit=None iterations=2

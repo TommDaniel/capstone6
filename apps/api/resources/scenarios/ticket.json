@@ -1,0 +1,23 @@
+{
+  "name": "ticket",
+  "description": "HITL: create_ticket é sensível, o run pausa; aprovado ou negado, o agente se adapta.",
+  "agent": "operador",
+  "trigger": "#ticket",
+  "turns": [
+    {
+      "content": "Vou abrir um ticket para a equipe de plataforma investigar a lentidão do deploy.",
+      "tool_calls": [{
+        "name": "create_ticket",
+        "arguments": {
+          "title": "Deploy lento no ambiente de homologação",
+          "body": "O pipeline de deploy está levando mais de 20 minutos. Investigar cache de build.",
+          "priority": "high"
+        }
+      }]
+    },
+    {
+      "content": "Pronto: o ticket foi aberto com prioridade alta e a equipe de plataforma vai investigar.",
+      "content_if_error": "Entendido: o ticket não foi aberto porque a aprovação foi negada. Sugiro conversar com a equipe de plataforma antes de tentar de novo."
+    }
+  ]
+}

@@ -7,7 +7,7 @@ mod run_step;
 mod ticket;
 
 pub use agent::{
-    Agent, AgentRole, DataCollection, Effort, KNOWN_TOOLS, MAX_ITERATIONS_CEILING, ProviderPrefs, ProviderSort, RunMode,
+    Agent, AgentRole, DataCollection, Effort, MAX_ITERATIONS_CEILING, ProviderPrefs, ProviderSort, RunMode,
 };
 pub use approval::{Approval, ApprovalStatus};
 pub use document::{Chunk, Document};

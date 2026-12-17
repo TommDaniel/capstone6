@@ -1,0 +1,15 @@
+{
+  "name": "issues",
+  "description": "Tool github_search_issues (fixture local no modo roteirizado).",
+  "agent": "operador",
+  "trigger": "#issues",
+  "turns": [
+    {
+      "tool_calls": [{
+        "name": "github_search_issues",
+        "arguments": { "repo": "laravel/framework", "query": "queue timeout", "state": "open", "limit": 3 }
+      }]
+    },
+    { "content": "Encontrei 3 issues abertas sobre timeout de fila no laravel/framework (fonte: GitHub). A mais comentada trata de jobs que estouram o tempo limite do worker." }
+  ]
+}

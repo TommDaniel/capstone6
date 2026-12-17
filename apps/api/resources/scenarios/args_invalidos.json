@@ -1,0 +1,14 @@
+{
+  "name": "args_invalidos",
+  "description": "O modelo manda argumentos fora do schema: o servidor rejeita (tool_result ok=false) e o loop segue.",
+  "agent": "operador",
+  "trigger": "#args-invalidos",
+  "turns": [
+    { "tool_calls": [{ "name": "calculator", "arguments": { "expr": "2+2" } }] },
+    { "tool_calls": [{ "name": "calculator", "arguments": { "expression": "2+2" } }] },
+    {
+      "content": "Na primeira tentativa errei o formato dos argumentos; corrigido, 2+2 = 4.",
+      "content_if_error": "A calculadora recusou a conta."
+    }
+  ]
+}
