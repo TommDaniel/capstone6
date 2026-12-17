@@ -2,7 +2,11 @@
   "name": "@colmeia/e2e",
   "private": true,
   "type": "module",
-  "scripts": {},
+  "scripts": {
+    "e2e": "playwright test",
+    "e2e:update": "playwright test --update-snapshots",
+    "report": "playwright show-report playwright-report"
+  },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.66.0"

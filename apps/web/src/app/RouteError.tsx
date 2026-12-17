@@ -6,13 +6,15 @@ import { buttonClass } from "@/ui/buttonClass";
 /** Página "não encontrada" (rota inexistente). */
 export function NotFound() {
   return (
-    <EmptyState icon={<Compass className="size-6" strokeWidth={1.75} aria-hidden="true" />} title="Essa célula está vazia" headingLevel="h2">
+    <>
       <h1 className="sr-only">Página não encontrada</h1>
-      A página que você procurou não existe no painel.
-      <div className="mt-6">
-        <Link to="/agentes" className={buttonClass("primary")}>Voltar para os agentes</Link>
-      </div>
-    </EmptyState>
+      <EmptyState icon={<Compass className="size-6" strokeWidth={1.75} aria-hidden="true" />} title="Essa célula está vazia" headingLevel="h2">
+        A página que você procurou não existe no painel.
+        <div className="mt-6">
+          <Link to="/agentes" className={buttonClass("primary")}>Voltar para os agentes</Link>
+        </div>
+      </EmptyState>
+    </>
   );
 }
 
@@ -22,8 +24,8 @@ export function RouteError() {
   const message = isRouteErrorResponse(error) ? `${error.status} · ${error.statusText}` : "Algo quebrou ao montar esta tela.";
   return (
     <div className="mx-auto max-w-xl p-8">
+      <h1 className="sr-only">Erro</h1>
       <EmptyState icon={<CircleExclamationPoint className="size-6" strokeWidth={1.75} aria-hidden="true" />} title="Erro inesperado">
-        <h1 className="sr-only">Erro</h1>
         {message}
         <div className="mt-6">
           <Link to="/agentes" className={buttonClass("primary")}>Recarregar o painel</Link>
