@@ -1,5 +1,6 @@
 import { test as base, expect } from "@playwright/test";
 import { API_URL, JSON_HEADERS, deleteAgentQuietly, validAgentInput, type AgentInput, type AgentJson } from "./api";
+import { cancelQuietly } from "./runs";
 
 interface Fixtures {
   /**
@@ -10,6 +11,12 @@ interface Fixtures {
   createAgent: (overrides?: Partial<AgentInput>) => Promise<AgentJson>;
   /** Registra um slug criado por fora do `createAgent` (ex.: POST testado diretamente). */
   trackAgent: (slug: string) => void;
+  /**
+   * Registra um run que pode ficar pausado (ex.: #ticket aguardando aprovação). No teardown ele é
+   * cancelado (409 = já terminou, ignorado), para não deixar aprovação pendente que mudaria o
+   * contador da navegação ou a página Aprovações de outro teste.
+   */
+  trackRun: (id: number) => void;
 }
 
 export const test = base.extend<Fixtures>({
@@ -17,6 +24,11 @@ export const test = base.extend<Fixtures>({
     const slugs: string[] = [];
     await use((slug) => slugs.push(slug));
     for (const slug of slugs) await deleteAgentQuietly(request, slug);
+  },
+  trackRun: async ({ request }, use) => {
+    const ids: number[] = [];
+    await use((id) => ids.push(id));
+    for (const id of ids) await cancelQuietly(request, id);
   },
   createAgent: async ({ request, trackAgent }, use) => {
     await use(async (overrides = {}) => {

@@ -361,6 +361,11 @@ impl Harness {
     }
 
     async fn succeed(&self, session: &mut Session, text: String) -> laravel::Result<()> {
+        if text.trim().is_empty() {
+            let message = "o modelo terminou sem resposta final (nenhum texto na última chamada)".to_owned();
+            return self.fail(&mut session.run, message).await;
+        }
+
         let outcome = self.output_guards.run(&text);
         self.record_guardrails(session.run.id, &self.output_guards, &outcome)
             .await?;

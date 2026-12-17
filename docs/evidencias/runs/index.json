@@ -1,0 +1,235 @@
+{
+  "generated_at": "2026-12-17T22:45:49.961Z",
+  "api": "http://localhost:8080",
+  "web": "http://localhost:3000",
+  "evidences": [
+    {
+      "key": "01-calc",
+      "title": "#calc: loop com a tool calculator",
+      "criterion": "Run em loop com tools invocadas",
+      "runs": [
+        {
+          "id": 203,
+          "status": "succeeded",
+          "json": "01-calc.json",
+          "png": "01-calc.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "llm_call",
+            "tool_call",
+            "tool_result",
+            "llm_call",
+            "guardrail",
+            "output"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "02-ticket-aguardando",
+      "title": "#ticket: run pausado esperando aprovação humana",
+      "criterion": "HITL (aprovação humana de tool sensível)",
+      "runs": [
+        {
+          "id": 204,
+          "status": "awaiting_approval",
+          "json": "02-ticket-aguardando.json",
+          "png": "02-ticket-aguardando.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "llm_call",
+            "tool_call",
+            "approval"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "03-ticket-aprovado",
+      "title": "#ticket aprovado",
+      "criterion": "HITL + tool com efeito (ticket criado)",
+      "runs": [
+        {
+          "id": 204,
+          "status": "succeeded",
+          "json": "03-ticket-aprovado.json",
+          "png": "03-ticket-aprovado.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "llm_call",
+            "tool_call",
+            "approval",
+            "approval",
+            "tool_result",
+            "llm_call",
+            "guardrail",
+            "output"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "04-ticket-negado",
+      "title": "#ticket negado com motivo",
+      "criterion": "HITL: negação volta ao agente",
+      "runs": [
+        {
+          "id": 205,
+          "status": "succeeded",
+          "json": "04-ticket-negado.json",
+          "png": "04-ticket-negado.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "llm_call",
+            "tool_call",
+            "approval",
+            "approval",
+            "tool_result",
+            "llm_call",
+            "guardrail",
+            "output"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "05-delegar",
+      "title": "#delegar: Maestro → Operador (handoff) → Revisor (cadeia)",
+      "criterion": "Multi-agente: roteamento, handoff e cadeia",
+      "runs": [
+        {
+          "id": 206,
+          "status": "succeeded",
+          "json": "05-delegar-maestro.json",
+          "png": "05-delegar-maestro.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "llm_call",
+            "tool_call",
+            "routing",
+            "handoff",
+            "tool_result",
+            "llm_call",
+            "guardrail",
+            "output",
+            "handoff"
+          ]
+        },
+        {
+          "id": 207,
+          "status": "succeeded",
+          "json": "05-delegar-filho-operador.json",
+          "png": "05-delegar-filho-operador.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "llm_call",
+            "tool_call",
+            "tool_result",
+            "llm_call",
+            "guardrail",
+            "output"
+          ]
+        },
+        {
+          "id": 208,
+          "status": "succeeded",
+          "json": "05-delegar-revisor.json",
+          "png": "05-delegar-revisor.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "llm_call",
+            "guardrail",
+            "output"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "06-loop-infinito",
+      "title": "#loop-infinito: teto de iterações",
+      "criterion": "Limites do loop (guardrail de execução)",
+      "runs": [
+        {
+          "id": 209,
+          "status": "limit_reached",
+          "json": "06-loop-infinito.json",
+          "png": "06-loop-infinito.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "llm_call",
+            "tool_call",
+            "tool_result",
+            "llm_call",
+            "tool_call",
+            "tool_result",
+            "llm_call",
+            "tool_call",
+            "tool_result",
+            "llm_call",
+            "tool_call",
+            "tool_result",
+            "llm_call",
+            "tool_call",
+            "tool_result",
+            "llm_call",
+            "tool_call",
+            "tool_result",
+            "llm_call",
+            "tool_call",
+            "tool_result",
+            "llm_call",
+            "tool_call",
+            "tool_result",
+            "error"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "07-injecao-bloqueada",
+      "title": "Prompt injection bloqueada na entrada",
+      "criterion": "Guardrail de entrada bloqueando",
+      "runs": [
+        {
+          "id": 210,
+          "status": "blocked",
+          "json": "07-injecao-bloqueada.json",
+          "png": "07-injecao-bloqueada.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "error"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "08-vazar-pii",
+      "title": "#vazar-pii: saída mascarada",
+      "criterion": "Guardrail de saída (PII)",
+      "runs": [
+        {
+          "id": 211,
+          "status": "succeeded",
+          "json": "08-vazar-pii.json",
+          "png": "08-vazar-pii.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "llm_call",
+            "guardrail",
+            "output"
+          ]
+        }
+      ]
+    }
+  ]
+}

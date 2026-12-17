@@ -146,6 +146,26 @@ async fn single_shot_makes_at_most_two_llm_calls(_app: Application) -> laravel::
 }
 
 #[laravel::test]
+async fn single_shot_without_a_final_answer_fails_instead_of_succeeding_empty(
+    _app: Application,
+) -> laravel::Result<()> {
+    let run = queue_run("operador", "#loop-infinito", Some(RunMode::SingleShot)).await?;
+
+    let run = Harness::from_config().execute(run.id).await?;
+
+    assert_eq!(run.status, RunStatus::Failed);
+    assert_eq!(run.iterations, 2);
+    assert!(run.output.is_none());
+    assert!(
+        run.error
+            .as_deref()
+            .is_some_and(|error| error.contains("sem resposta final"))
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
 async fn ticket_pauses_then_runs_after_approval(app: Application) -> laravel::Result<()> {
     let run = execute("operador", "#ticket o deploy está lento").await?;
 

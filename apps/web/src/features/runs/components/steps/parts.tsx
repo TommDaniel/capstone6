@@ -32,7 +32,8 @@ export function Quote({ children, className }: { children: ReactNode; className?
 /** Chamada de função em mono (`calculator(expression: 1+1)`). */
 export function CodeLine({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <code className={cn("block max-w-full overflow-x-auto rounded-sm border border-line-soft bg-canvas px-2.5 py-1.5 font-mono text-xs whitespace-pre text-ink", className)}>
+    // tabIndex: a linha rola na horizontal; sem foco, quem usa teclado não lê o fim (WCAG 2.1.1)...
+    <code tabIndex={0} className={cn("block max-w-full overflow-x-auto rounded-sm border border-line-soft bg-canvas px-2.5 py-1.5 font-mono text-xs whitespace-pre text-ink", className)}>
       {children}
     </code>
   );

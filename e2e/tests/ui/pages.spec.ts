@@ -1,8 +1,11 @@
 import { expect, test } from "@playwright/test";
-import { openPage } from "../../support/page";
+import { onlyRunsOf, openPage } from "../../support/page";
+import { onlyApprovalsOf, runScenario } from "../../support/runs";
 
-/** Telas da fase 1 que ainda não têm dados: precisam ser honestas e ensinar o que vai existir. */
+/** Estados vazios precisam ser honestos e ensinar o que vai existir. */
 test("runs: ledger vazio com filtros e convite para conhecer os agentes", async ({ page }) => {
+  // o banco de dev já tem runs: a lista é filtrada para nenhum (estado vazio determinístico)
+  await onlyRunsOf(page, () => []);
   await openPage(page, "/runs", "Runs");
   await expect(page.getByRole("search", { name: "Filtrar runs" })).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Status" })).toHaveValue("");
@@ -26,9 +29,24 @@ test("run inexistente mostra estado de não encontrado", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Run não encontrado" })).toBeVisible();
 });
 
-test("aprovações explica que chega na fase 2", async ({ page }) => {
+test("aprovações sem pendências: estado vazio e navegação sem contador", async ({ page }) => {
+  await onlyApprovalsOf(page, () => []);
   await openPage(page, "/aprovacoes", "Aprovações");
-  await expect(page.getByRole("heading", { name: "Chega na fase 2" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Nada esperando por você" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /pendentes?\)/ })).toHaveCount(0);
+});
+
+test("runs: lista mostra o run criado com agente, pedido e status, e abre o detalhe", async ({ page, request }) => {
+  const run = await runScenario(request, "calc");
+  await onlyRunsOf(page, () => [run.id]);
+  await openPage(page, "/runs", "Runs");
+  const row = page.getByRole("list", { name: "Runs" }).getByRole("listitem");
+  await expect(row).toHaveCount(1);
+  await expect(row).toContainText(`#${run.id}`);
+  await expect(row).toContainText("#calc quanto é (12*7)+3?");
+  await expect(row).toContainText("Concluído");
+  await row.getByRole("link", { name: "Operador" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: `Run #${run.id}` })).toBeVisible();
 });
 
 test("conhecimento explica que chega na fase 3", async ({ page }) => {

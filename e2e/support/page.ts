@@ -22,3 +22,19 @@ export async function openPage(page: Page, path: string, heading: string | RegEx
   await expect(page.getByRole("heading", { level: 1, name: heading })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "API on-line" })).toBeVisible();
 }
+
+/**
+ * `GET /api/runs` (lista) responde só com os runs dos ids informados (vazio = ledger vazio), a partir
+ * da resposta REAL. Por quê: o banco de dev acumula runs de outros testes e de testes manuais; a tela
+ * de lista (e o snapshot do estado vazio) precisa de dados determinísticos.
+ */
+export async function onlyRunsOf(page: Page, runIds: () => number[]): Promise<void> {
+  await page.route(/\/api\/runs(\?.*)?$/, async (route) => {
+    if (route.request().method() !== "GET") return route.continue();
+    const response = await route.fetch();
+    const body = (await response.json()) as { data: Array<{ id: number }>; meta: Record<string, number> };
+    const ids = new Set(runIds());
+    const data = body.data.filter((r) => ids.has(r.id));
+    await route.fulfill({ response, json: { data, meta: { ...body.meta, total: data.length } } });
+  });
+}

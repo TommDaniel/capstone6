@@ -22,9 +22,22 @@ test.describe("lista de agentes", () => {
     }
   });
 
-  test("Executar fica desabilitado e explica que chega na fase 2", async ({ page }) => {
-    await expect(page.getByRole("button", { name: "Executar agente" })).toBeDisabled();
-    await expect(page.getByText("Disponível na fase 2")).toBeVisible();
+  test("Executar agente abre o diálogo modal com foco no pedido; Esc fecha e devolve o foco", async ({ page }) => {
+    const trigger = page.getByRole("button", { name: "Executar agente" });
+    await trigger.click();
+    const dialog = page.getByRole("dialog", { name: "Executar agente" });
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("textbox", { name: "Pedido" })).toBeFocused();
+    await expect(dialog.getByRole("list", { name: "Exemplos de demonstração" }).getByRole("button")).toHaveCount(7);
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
+    await expect(trigger).toBeFocused();
+  });
+
+  test("Novo agente leva ao formulário", async ({ page }) => {
+    await page.getByRole("link", { name: "Novo agente" }).click();
+    await expect(page).toHaveURL(/\/agentes\/novo$/);
+    await expect(page.getByRole("form", { name: "Criar agente" })).toBeVisible();
   });
 
   test("clicar no Maestro abre o detalhe com instruções, tools e cadeia", async ({ page }) => {

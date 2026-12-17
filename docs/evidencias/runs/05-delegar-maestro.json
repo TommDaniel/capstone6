@@ -1,0 +1,259 @@
+{
+  "id": 206,
+  "agent_id": 1,
+  "agent_slug": "maestro",
+  "parent_run_id": null,
+  "trigger": "manual",
+  "mode": "loop",
+  "status": "succeeded",
+  "input": "#delegar peça ao Operador para calcular (12*7)+3 e revise a resposta",
+  "output": "Resumo: o Operador calculou (12*7)+3 com a calculadora e o resultado é 87.",
+  "error": null,
+  "limit_hit": null,
+  "iterations": 2,
+  "tokens_in": 1168,
+  "tokens_out": 52,
+  "cost_usd": 0,
+  "started_at": "2026-12-17T22:45:42.970372Z",
+  "finished_at": "2026-12-17T22:45:43.025145Z",
+  "created_at": "2026-12-17T22:45:42.834197Z",
+  "steps": [
+    {
+      "id": 1630,
+      "run_id": 206,
+      "seq": 1,
+      "kind": "input",
+      "payload": {
+        "mode": "loop",
+        "text": "#delegar peça ao Operador para calcular (12*7)+3 e revise a resposta",
+        "summary": "Pedido recebido: #delegar peça ao Operador para calcular (12*7)+3 e revise a resposta",
+        "trigger": "manual"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:42.972542Z"
+    },
+    {
+      "id": 1631,
+      "run_id": 206,
+      "seq": 2,
+      "kind": "guardrail",
+      "payload": {
+        "stage": "input",
+        "reason": null,
+        "summary": "Guardrails de entrada: tudo certo",
+        "verdict": "pass",
+        "guardrail": "max_length,secrets,prompt_injection,pii"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:42.974298Z"
+    },
+    {
+      "id": 1632,
+      "run_id": 206,
+      "seq": 3,
+      "kind": "llm_call",
+      "payload": {
+        "model": "deepseek/deepseek-v4.1-flash",
+        "effort": "medium",
+        "content": "Essa conta é trabalho do Operador. Vou delegar.",
+        "summary": "LLM (iteração 1) pediu: delegate_to_agent",
+        "cost_usd": 0,
+        "provider": "scripted",
+        "iteration": 1,
+        "tokens_in": 554,
+        "tokens_out": 29,
+        "tool_calls": [
+          {
+            "id": "call_delegar_1_1",
+            "name": "delegate_to_agent",
+            "arguments": {
+              "task": "#calc quanto é (12*7)+3?",
+              "agent": "operador"
+            }
+          }
+        ],
+        "finish_reason": "tool_calls"
+      },
+      "duration_ms": 1,
+      "created_at": "2026-12-17T22:45:42.978258Z"
+    },
+    {
+      "id": 1633,
+      "run_id": 206,
+      "seq": 4,
+      "kind": "tool_call",
+      "payload": {
+        "tool": "delegate_to_agent",
+        "summary": "Chamando delegate_to_agent",
+        "arguments": {
+          "task": "#calc quanto é (12*7)+3?",
+          "agent": "operador"
+        },
+        "is_sensitive": false,
+        "tool_call_id": "call_delegar_1_1"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:42.98015Z"
+    },
+    {
+      "id": 1634,
+      "run_id": 206,
+      "seq": 5,
+      "kind": "routing",
+      "payload": {
+        "chosen": "operador",
+        "router": "scripted",
+        "options": [
+          "pesquisador",
+          "operador"
+        ],
+        "summary": "Roteador scripted escolheu operador (confiança 90%)",
+        "confidence": 0.9,
+        "fallback_reason": null
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:42.982189Z"
+    },
+    {
+      "id": 1635,
+      "run_id": 206,
+      "seq": 6,
+      "kind": "handoff",
+      "payload": {
+        "task": "#calc quanto é (12*7)+3?",
+        "summary": "Handoff para operador: #calc quanto é (12*7)+3?",
+        "trigger": "handoff",
+        "to_agent": "operador",
+        "child_run_id": 207
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:42.986082Z"
+    },
+    {
+      "id": 1644,
+      "run_id": 206,
+      "seq": 7,
+      "kind": "tool_result",
+      "payload": {
+        "ok": true,
+        "tool": "delegate_to_agent",
+        "output": {
+          "agent": "operador",
+          "output": "O resultado de (12*7)+3 é 87 (conferido com a calculadora).",
+          "status": "succeeded",
+          "child_run_id": 207
+        },
+        "summary": "delegate_to_agent ok: {\"agent\":\"operador\",\"child_run_id\":207,\"status\":\"succeeded\",\"output\":\"…",
+        "truncated": false,
+        "tool_call_id": "call_delegar_1_1"
+      },
+      "duration_ms": 29,
+      "created_at": "2026-12-17T22:45:43.011424Z"
+    },
+    {
+      "id": 1645,
+      "run_id": 206,
+      "seq": 8,
+      "kind": "llm_call",
+      "payload": {
+        "model": "deepseek/deepseek-v4.1-flash",
+        "effort": "medium",
+        "content": "Resumo: o Operador calculou (12*7)+3 com a calculadora e o resultado é 87.",
+        "summary": "LLM (iteração 2) respondeu: Resumo: o Operador calculou (12*7)+3 com a calculadora e o resultado é…",
+        "cost_usd": 0,
+        "provider": "scripted",
+        "iteration": 2,
+        "tokens_in": 614,
+        "tokens_out": 23,
+        "tool_calls": [],
+        "finish_reason": "stop"
+      },
+      "duration_ms": 1,
+      "created_at": "2026-12-17T22:45:43.015202Z"
+    },
+    {
+      "id": 1646,
+      "run_id": 206,
+      "seq": 9,
+      "kind": "guardrail",
+      "payload": {
+        "stage": "output",
+        "reason": null,
+        "summary": "Guardrails de saída: tudo certo",
+        "verdict": "pass",
+        "guardrail": "pii,secrets,url_allowlist"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:43.016872Z"
+    },
+    {
+      "id": 1647,
+      "run_id": 206,
+      "seq": 10,
+      "kind": "output",
+      "payload": {
+        "text": "Resumo: o Operador calculou (12*7)+3 com a calculadora e o resultado é 87.",
+        "summary": "Resposta final: Resumo: o Operador calculou (12*7)+3 com a calculadora e o resultado é 87."
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:43.018506Z"
+    },
+    {
+      "id": 1648,
+      "run_id": 206,
+      "seq": 11,
+      "kind": "handoff",
+      "payload": {
+        "task": "Resumo: o Operador calculou (12*7)+3 com a calculadora e o resultado é 87.",
+        "summary": "Cadeia: revisor vai revisar a resposta",
+        "trigger": "chain",
+        "to_agent": "revisor",
+        "child_run_id": 208
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:43.021841Z"
+    }
+  ],
+  "children": [
+    {
+      "id": 207,
+      "agent_id": 3,
+      "agent_slug": "operador",
+      "parent_run_id": 206,
+      "trigger": "handoff",
+      "mode": "loop",
+      "status": "succeeded",
+      "input": "#calc quanto é (12*7)+3?",
+      "output": "O resultado de (12*7)+3 é 87 (conferido com a calculadora).",
+      "error": null,
+      "limit_hit": null,
+      "iterations": 2,
+      "tokens_in": 643,
+      "tokens_out": 48,
+      "cost_usd": 0,
+      "started_at": "2026-12-17T22:45:42.987939Z",
+      "finished_at": "2026-12-17T22:45:43.009547Z",
+      "created_at": "2026-12-17T22:45:42.984128Z"
+    },
+    {
+      "id": 208,
+      "agent_id": 4,
+      "agent_slug": "revisor",
+      "parent_run_id": 206,
+      "trigger": "chain",
+      "mode": "single_shot",
+      "status": "succeeded",
+      "input": "Pedido original:\n#delegar peça ao Operador para calcular (12*7)+3 e revise a resposta\n\nResposta a revisar:\nResumo: o Operador calculou (12*7)+3 com a calculadora e o resultado é 87.",
+      "output": "Aprovada. A resposta atende ao pedido, cita a origem do número (calculadora do Operador) e não expõe dados sensíveis.",
+      "error": null,
+      "limit_hit": null,
+      "iterations": 1,
+      "tokens_in": 299,
+      "tokens_out": 35,
+      "cost_usd": 0,
+      "started_at": "2026-12-17T22:45:43.031965Z",
+      "finished_at": "2026-12-17T22:45:43.047223Z",
+      "created_at": "2026-12-17T22:45:43.020193Z"
+    }
+  ]
+}

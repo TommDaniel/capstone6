@@ -153,10 +153,10 @@ function DemoChips({ onPick }: { onPick: (demo: DemoPrompt) => void }) {
             <button
               type="button"
               onClick={() => onPick(demo)}
-              aria-label={`Usar exemplo ${demo.trigger}: ${demo.hint}`}
               className="group inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-canvas px-3 text-xs transition-colors duration-(--duration-fast) hover:border-honey/50 hover:bg-honey/8"
             >
-              <span className="font-mono font-medium text-honey">{demo.trigger}</span>
+              <span className="sr-only">Usar exemplo</span>{" "}
+              <span className="font-mono font-medium text-honey">{demo.trigger}</span>{" "}
               <span className="text-ink-faint group-hover:text-ink-muted">{demo.hint}</span>
             </button>
           </li>

@@ -1,0 +1,100 @@
+{
+  "id": 208,
+  "agent_id": 4,
+  "agent_slug": "revisor",
+  "parent_run_id": 206,
+  "trigger": "chain",
+  "mode": "single_shot",
+  "status": "succeeded",
+  "input": "Pedido original:\n#delegar peça ao Operador para calcular (12*7)+3 e revise a resposta\n\nResposta a revisar:\nResumo: o Operador calculou (12*7)+3 com a calculadora e o resultado é 87.",
+  "output": "Aprovada. A resposta atende ao pedido, cita a origem do número (calculadora do Operador) e não expõe dados sensíveis.",
+  "error": null,
+  "limit_hit": null,
+  "iterations": 1,
+  "tokens_in": 299,
+  "tokens_out": 35,
+  "cost_usd": 0,
+  "started_at": "2026-12-17T22:45:43.031965Z",
+  "finished_at": "2026-12-17T22:45:43.047223Z",
+  "created_at": "2026-12-17T22:45:43.020193Z",
+  "steps": [
+    {
+      "id": 1649,
+      "run_id": 208,
+      "seq": 1,
+      "kind": "input",
+      "payload": {
+        "mode": "single_shot",
+        "text": "Pedido original:\n#delegar peça ao Operador para calcular (12*7)+3 e revise a resposta\n\nResposta a revisar:\nResumo: o Operador calculou (12*7)+3 com a calculadora e o resultado é 87.",
+        "summary": "Pedido recebido: Pedido original: #delegar peça ao Operador para calcular (12*7)+3 e revise a res…",
+        "trigger": "chain"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:43.034115Z"
+    },
+    {
+      "id": 1650,
+      "run_id": 208,
+      "seq": 2,
+      "kind": "guardrail",
+      "payload": {
+        "stage": "input",
+        "reason": null,
+        "summary": "Guardrails de entrada: tudo certo",
+        "verdict": "pass",
+        "guardrail": "max_length,secrets,prompt_injection,pii"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:43.03608Z"
+    },
+    {
+      "id": 1651,
+      "run_id": 208,
+      "seq": 3,
+      "kind": "llm_call",
+      "payload": {
+        "model": "anthropic/claude-haiku-5.5",
+        "effort": "low",
+        "content": "Aprovada. A resposta atende ao pedido, cita a origem do número (calculadora do Operador) e não expõe dados sensíveis.",
+        "summary": "LLM (iteração 1) respondeu: Aprovada. A resposta atende ao pedido, cita a origem do número (calcul…",
+        "cost_usd": 0,
+        "provider": "scripted",
+        "iteration": 1,
+        "tokens_in": 299,
+        "tokens_out": 35,
+        "tool_calls": [],
+        "finish_reason": "stop"
+      },
+      "duration_ms": 1,
+      "created_at": "2026-12-17T22:45:43.039909Z"
+    },
+    {
+      "id": 1652,
+      "run_id": 208,
+      "seq": 4,
+      "kind": "guardrail",
+      "payload": {
+        "stage": "output",
+        "reason": null,
+        "summary": "Guardrails de saída: tudo certo",
+        "verdict": "pass",
+        "guardrail": "pii,secrets,url_allowlist"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:43.041643Z"
+    },
+    {
+      "id": 1653,
+      "run_id": 208,
+      "seq": 5,
+      "kind": "output",
+      "payload": {
+        "text": "Aprovada. A resposta atende ao pedido, cita a origem do número (calculadora do Operador) e não expõe dados sensíveis.",
+        "summary": "Resposta final: Aprovada. A resposta atende ao pedido, cita a origem do número (calculadora do O…"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:43.043336Z"
+    }
+  ],
+  "children": []
+}

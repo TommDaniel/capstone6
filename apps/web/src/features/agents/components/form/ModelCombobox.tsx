@@ -39,6 +39,12 @@ export function ModelCombobox({ id, value, models, onChange, invalid = false, de
     setQuery("");
   }
 
+  /** Fechar sem escolher descarta a busca: ao reabrir, a lista volta completa. */
+  function close() {
+    setOpen(false);
+    setQuery("");
+  }
+
   function openList() {
     setOpen(true);
     setActive(Math.max(0, visible.findIndex((model) => model.id === value)));
@@ -49,7 +55,7 @@ export function ModelCombobox({ id, value, models, onChange, invalid = false, de
       ArrowDown: () => (open ? setActive((index) => Math.min(index + 1, visible.length - 1)) : openList()),
       ArrowUp: () => setActive((index) => Math.max(index - 1, 0)),
       Enter: () => choose(open ? visible[active] : undefined, query.trim() || undefined),
-      Escape: () => setOpen(false),
+      Escape: close,
     };
     const handler = handlers[event.key];
     if (!handler || (event.key === "Enter" && !open && query === "")) return;
@@ -81,7 +87,7 @@ export function ModelCombobox({ id, value, models, onChange, invalid = false, de
           }}
           onFocus={openList}
           onClick={openList}
-          onBlur={() => setOpen(false)}
+          onBlur={close}
           onKeyDown={handleKey}
           className="field-control pr-9 font-mono"
         />

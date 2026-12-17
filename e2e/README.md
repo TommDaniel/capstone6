@@ -62,13 +62,23 @@ mascarando flakiness. Reporter `list` (terminal) + `html` (`playwright-report/`)
 | `tests/api/agents.spec.ts` | 4 sementes com o modelo barato de cada uma (todos diferentes); Maestro em loop com cadeia para o Revisor; CRUD de agente dinâmico (201/200/204/404); validações 422 (obrigatórios, teto de iterações, tool fora do registro, cadeia/papel/effort inválidos, nome repetido); semente protegida (PUT de instruções/tools 422, DELETE 403); `/api/runs` paginado | "criar agentes", "um modelo por agente", guardrails de configuração |
 | `tests/ui/agents.spec.ts` | lista com os 4 cards (papel, modelo, selo "semente"); detalhe do Maestro com instruções, tools, medidor de iterações e link "dispara revisor ao terminar"; "Ver runs" já filtrado; agente inexistente | o developer enxerga o harness sem abrir código |
 | `tests/ui/shell.spec.ts` | selo "API on-line" e "API fora do ar"; `/` → `/agentes`; tema claro/escuro persistindo após reload; skip link como 1º Tab levando o foco ao `main`; navegação principal e `aria-current` | usabilidade e acessibilidade por teclado |
-| `tests/ui/pages.spec.ts` | runs vazio (filtros, estado que ensina), filtro na URL sobrevive ao reload, run inexistente, aprovações (fase 2), conhecimento (fase 3), 404 | telas honestas sobre o que ainda não existe |
+| `tests/ui/pages.spec.ts` | runs vazio (lista filtrada para nenhum run), filtro na URL, lista com o run criado abrindo o detalhe, run inexistente, aprovações sem pendência, conhecimento (fase 3), 404 | telas honestas e estados vazios |
 | `tests/ui/integration.spec.ts` | agente criado/editado/apagado **pela API** aparece/muda/some **no painel** | prova de integração ponta a ponta, sem mock |
-| `tests/visual/visual.spec.ts` | `toHaveScreenshot` de agentes, detalhe do Maestro e runs vazio (desktop e mobile, tema escuro) | regressão visual (ADR 0007) |
+| `tests/api/runs.spec.ts` (fase 2) | um teste por cenário do ADR 0011 via `POST /api/runs` → poll até o fim → **sequência exata de `kind`** + payloads: padrão, `#calc` (87), single_shot forçado (teto de 2 chamadas), `#issues`, `#args-invalidos`, `#fetch` (permitido e bloqueado), `#loop-infinito` (`limit_reached`/`iterations`), injeção (`blocked`), `#vazar-pii` (mascarado), `#ticket` aprovado e negado com motivo, cancelamento de run pausado, `#delegar` (routing + handoff + filho com `parent_run_id` + Revisor `chain`) | single-shot e loop, tools, HITL, guardrails, limites, multi-agente |
+| `tests/api/harness-api.spec.ts` (fase 2) | SSE: replay em ordem + `done`; replay + eventos ao vivo depois de aprovar; 404. `GET /api/tools` (8, só `create_ticket` sensível), `GET /api/models` (inclui `typesafe/jev-router`), 422 do `POST /api/runs`, 404/409 de cancelar/aprovar | streaming, registro de tools, modelo por agente |
+| `tests/ui/runs.spec.ts` (fase 2) | `#calc` pelo atalho do diálogo com os steps chegando **pelo SSE**; `#ticket` → "Ao vivo" + cartão inline → Aprovar → Concluído; `#ticket` → Negar com motivo (motivo na linha do tempo); página Aprovações + contador da navegação; `#delegar` → árvore com filho e Revisor, link do filho e volta ao pai; atalho de injeção → Bloqueado | os mesmos critérios vistos pelo usuário |
+| `tests/ui/agent-form.spec.ts` (fase 2) | criar agente pelo formulário (combobox de modelo, effort filtrado pelo modelo, provedor) → aparece na lista → executar (usa o modelo escolhido) → excluir recusado (409, tem run); criar e excluir sem runs; validação de nome; semente: campos do código somente leitura e effort salvo (restaurado no fim); bug do combobox (`test.fail`) | "criar agentes", "um modelo por agente" |
+| `tests/visual/visual.spec.ts` | `toHaveScreenshot` de agentes, detalhe do Maestro, runs vazio, **run concluído (#calc)** e **run aguardando aprovação** (desktop e mobile, tema escuro) | regressão visual (ADR 0007) |
 | `tests/a11y/a11y.spec.ts` | axe (WCAG 2.0/2.1/2.2 A+AA + best-practice) em 6 telas × 2 temas; falha em `serious`/`critical` | acessibilidade sem violações sérias (REGRAS §3) |
+| `tests/a11y/a11y-fase2.spec.ts` | axe nas telas novas × 2 temas: diálogo aberto, run `#calc` (com payload aberto), run `#delegar`, run aguardando aprovação (negação aberta), Aprovações, formulário novo (lista de modelos aberta) e editar semente | idem |
 
-Fases seguintes (run single-shot/loop, HITL, RAG, memória, handoff, guardrail bloqueando) entram
-aqui quando `POST /api/runs` existir (fase 2), com o `ScriptedProvider` para nunca chamar o OpenRouter.
+Resultado real da fase 2 (falhas de a11y que são do app, bugs com reprodução): `docs/evidencias/fase2-testes.md`.
+
+## Evidências de runs (entrega)
+
+`node scripts/evidencias.mjs` (na raiz, stack de pé) apaga e recria `docs/evidencias/runs/`: JSON completo
+(`GET /api/runs/{id}`) + screenshot de cada cenário principal e o índice `README.md` ligando cada arquivo ao
+critério do professor. Usa o Playwright deste workspace (resolvido a partir de `e2e/package.json`).
 
 ## Como os testes ficam determinísticos (e por quê)
 
@@ -81,7 +91,23 @@ aqui quando `POST /api/runs` existir (fase 2), com o `ScriptedProvider` para nun
 - **Visual:** animações desligadas (`animations: "disabled"` + `prefers-reduced-motion: reduce`),
   datas do banco mascaradas (o seed regrava `updated_at` a cada `compose up`), fuso
   `America/Sao_Paulo`, locale `pt-BR`, tema escuro, tolerância de 1% de pixels (antialiasing).
-- **Sem esperas fixas:** só `expect(...)` com auto-wait; nenhum `waitForTimeout`.
+- **Sem esperas fixas:** só `expect(...)` com auto-wait; nenhum `waitForTimeout`. Runs são esperados com
+  `expect.poll` no ledger (`waitForStatus` em `support/runs.ts`).
+- **Banco de dev compartilhado (fase 2):** nada depende de contagens absolutas. `onlyApprovalsOf` e
+  `onlyRunsOf` filtram as respostas **reais** de `GET /api/approvals` e `GET /api/runs` pelos ids que o
+  teste criou (contador "Aprovações (N pendentes)" estável). Runs que podem pausar entram na fixture
+  `trackRun`, que os cancela no teardown (nenhuma aprovação pendente "vaza" para outro teste).
+- **SSE provado sem depender de corrida:** o `#calc` termina em ~20 ms, antes da tela abrir. O teste
+  responde o primeiro `GET /api/runs/{id}` como `queued` sem steps (a partir da resposta real), então os 8
+  steps só podem ter chegado pelo `EventSource`. O "Ao vivo" é verificado no `#ticket`, que fica pausado.
+- **Sementes editadas:** desktop edita o Revisor e mobile o Pesquisador (rodam em paralelo) e o effort é
+  restaurado num `finally`; os snapshots fixam o runtime de fábrica das sementes.
+- **axe depois das animações:** com reduced motion o Motion ainda faz fade de opacidade na linha do tempo;
+  o a11y da fase 2 espera `document.getAnimations()` vazio antes de medir contraste.
+- **Radios do design system:** são `<input class="sr-only">` dentro do `<label>`; o `check()` acusa o label
+  "interceptando" o clique, então os testes marcam pelo teclado (foco + Espaço), como um usuário sem mouse.
+- **Sobra conhecida:** um agente com run no ledger não pode ser apagado (409). O teste "criar → executar"
+  deixa um agente `QA Form …` por execução. Para limpar o banco de dev: `docker compose down -v`.
 
 > Observação: no `mobile`, o screenshot `fullPage` mostra a barra de navegação fixa no ponto em que
 > ela fica na primeira tela (comportamento do `fullPage` com `position: fixed`). É determinístico,
@@ -92,8 +118,10 @@ aqui quando `POST /api/runs` existir (fase 2), com o `ScriptedProvider` para nun
 ```
 playwright.config.ts   projetos api/desktop/mobile, reporter, expect.toHaveScreenshot
 support/api.ts         URLs, sementes esperadas, gerador de AgentInput válido, limpeza
-support/fixtures.ts    test.extend com createAgent/trackAgent (teardown apaga)
-support/page.ts        onlySeedAgents (dados determinísticos) e openPage (espera shell pronto)
+support/fixtures.ts    test.extend com createAgent/trackAgent (teardown apaga) e trackRun (teardown cancela)
+support/page.ts        onlySeedAgents, onlyRunsOf (dados determinísticos) e openPage (espera shell pronto)
+support/runs.ts        cenários do ADR 0011, startRun/waitForStatus (poll), kinds/payloadsOf, aprovações,
+                       onlyApprovalsOf, cancelQuietly
 tests/api|ui|visual|a11y
 ```
 

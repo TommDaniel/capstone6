@@ -1,0 +1,117 @@
+{
+  "id": 204,
+  "agent_id": 3,
+  "agent_slug": "operador",
+  "parent_run_id": null,
+  "trigger": "manual",
+  "mode": "loop",
+  "status": "awaiting_approval",
+  "input": "#ticket abrir chamado: deploy lento em homologação",
+  "output": null,
+  "error": null,
+  "limit_hit": null,
+  "iterations": 1,
+  "tokens_in": 310,
+  "tokens_out": 37,
+  "cost_usd": 0,
+  "started_at": "2026-12-17T22:45:38.880429Z",
+  "finished_at": null,
+  "created_at": "2026-12-17T22:45:38.640685Z",
+  "steps": [
+    {
+      "id": 1610,
+      "run_id": 204,
+      "seq": 1,
+      "kind": "input",
+      "payload": {
+        "mode": "loop",
+        "text": "#ticket abrir chamado: deploy lento em homologação",
+        "summary": "Pedido recebido: #ticket abrir chamado: deploy lento em homologação",
+        "trigger": "manual"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:38.882595Z"
+    },
+    {
+      "id": 1611,
+      "run_id": 204,
+      "seq": 2,
+      "kind": "guardrail",
+      "payload": {
+        "stage": "input",
+        "reason": null,
+        "summary": "Guardrails de entrada: tudo certo",
+        "verdict": "pass",
+        "guardrail": "max_length,secrets,prompt_injection,pii"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:38.88455Z"
+    },
+    {
+      "id": 1612,
+      "run_id": 204,
+      "seq": 3,
+      "kind": "llm_call",
+      "payload": {
+        "model": "openai/gpt-6-luna",
+        "effort": "low",
+        "content": "Vou abrir um ticket para a equipe de plataforma investigar a lentidão do deploy.",
+        "summary": "LLM (iteração 1) pediu: create_ticket",
+        "cost_usd": 0,
+        "provider": "scripted",
+        "iteration": 1,
+        "tokens_in": 310,
+        "tokens_out": 37,
+        "tool_calls": [
+          {
+            "id": "call_ticket_1_1",
+            "name": "create_ticket",
+            "arguments": {
+              "body": "O pipeline de deploy está levando mais de 20 minutos. Investigar cache de build.",
+              "title": "Deploy lento no ambiente de homologação",
+              "priority": "high"
+            }
+          }
+        ],
+        "finish_reason": "tool_calls"
+      },
+      "duration_ms": 1,
+      "created_at": "2026-12-17T22:45:38.888396Z"
+    },
+    {
+      "id": 1613,
+      "run_id": 204,
+      "seq": 4,
+      "kind": "tool_call",
+      "payload": {
+        "tool": "create_ticket",
+        "summary": "Chamando create_ticket (sensível: precisa de aprovação)",
+        "arguments": {
+          "body": "O pipeline de deploy está levando mais de 20 minutos. Investigar cache de build.",
+          "title": "Deploy lento no ambiente de homologação",
+          "priority": "high"
+        },
+        "is_sensitive": true,
+        "tool_call_id": "call_ticket_1_1"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:38.890119Z"
+    },
+    {
+      "id": 1614,
+      "run_id": 204,
+      "seq": 5,
+      "kind": "approval",
+      "payload": {
+        "tool": "create_ticket",
+        "reason": null,
+        "summary": "Aguardando aprovação humana para create_ticket",
+        "decision": "requested",
+        "approval_id": 61
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-17T22:45:38.893548Z"
+    }
+  ],
+  "children": []
+}
