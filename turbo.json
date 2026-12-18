@@ -8,6 +8,8 @@
     "typecheck": { "dependsOn": ["^build"] },
     "test": { "dependsOn": ["^build"], "outputs": ["coverage/**"] },
     "complexity": { "outputs": ["complexity-report.*"] },
-    "e2e": { "cache": false, "dependsOn": ["^build"] }
+    "e2e": { "cache": false, "dependsOn": ["^build"] },
+    "capture": { "cache": false },
+    "render": { "cache": false }
   }
 }

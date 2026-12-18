@@ -1,0 +1,96 @@
+{
+  "clips": {
+    "agentes": {
+      "file": "clips/agentes.mp4",
+      "duration": 6.366667,
+      "marks": {
+        "pronto": 0.735,
+        "fim": 5.407
+      }
+    },
+    "calc": {
+      "file": "clips/calc.mp4",
+      "duration": 15.933333,
+      "marks": {
+        "inicio": 0.719,
+        "run": 5.203,
+        "loop": 8.898,
+        "resposta": 13.482,
+        "fim": 14.982
+      }
+    },
+    "ticket": {
+      "file": "clips/ticket.mp4",
+      "duration": 22.133333,
+      "marks": {
+        "inicio": 0.736,
+        "pausa": 10.592,
+        "aprovar": 14.271,
+        "concluido": 16.08,
+        "fim": 21.6
+      }
+    },
+    "delegar": {
+      "file": "clips/delegar.mp4",
+      "duration": 19.633333,
+      "marks": {
+        "inicio": 0.733,
+        "arvore": 6.569,
+        "roteador": 10.904,
+        "filho": 15.021,
+        "fim": 18.726
+      }
+    },
+    "injecao": {
+      "file": "clips/injecao.mp4",
+      "duration": 12.433333,
+      "marks": {
+        "inicio": 0.727,
+        "bloqueado": 6.666,
+        "fim": 11.541
+      }
+    },
+    "limite": {
+      "file": "clips/limite.mp4",
+      "duration": 12.466667,
+      "marks": {
+        "inicio": 0.717,
+        "limite": 6.642,
+        "fim": 11.515
+      }
+    },
+    "rag": {
+      "file": "clips/rag.mp4",
+      "duration": 37.733333,
+      "marks": {
+        "inicio": 0.717,
+        "semdoc": 8.237,
+        "conhecimento": 11.64,
+        "ingerido": 16.721,
+        "comdoc": 31.55,
+        "fim": 36.762
+      }
+    },
+    "memoria": {
+      "file": "clips/memoria.mp4",
+      "duration": 27.533333,
+      "marks": {
+        "inicio": 0.711,
+        "lembrou": 9.972,
+        "agente": 13.068,
+        "recordou": 24.014,
+        "fim": 26.614
+      }
+    },
+    "continuar": {
+      "file": "clips/continuar.mp4",
+      "duration": 13.266667,
+      "marks": {
+        "inicio": 1.975,
+        "continuacao": 7.525,
+        "fim": 12.34
+      }
+    }
+  },
+  "generated_at": "2026-12-18T01:04:13.907Z"
+}
