@@ -35,7 +35,7 @@ async fn the_four_seed_agents_are_listed(app: Application) {
               "is_delegable": false, "chain_to": "revisor", "effort": "medium",
               "model": "deepseek/deepseek-v4.1-flash", "provider_prefs": {} },
             { "slug": "pesquisador", "role": "researcher", "is_delegable": true,
-              "tools": ["search_knowledge", "fetch_url", "remember_fact"] },
+              "tools": ["search_knowledge", "fetch_url", "remember_fact", "recall_memory"] },
             { "slug": "operador", "role": "operator", "is_delegable": true,
               "tools": ["calculator", "github_search_issues", "create_ticket"] },
             { "slug": "revisor", "role": "reviewer", "mode": "single_shot", "tools": [] },

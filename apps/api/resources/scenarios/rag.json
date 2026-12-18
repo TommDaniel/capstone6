@@ -1,0 +1,17 @@
+{
+  "name": "rag",
+  "description": "RAG: search_knowledge com a pergunta; a resposta cita o trecho e a fonte do melhor resultado. Sem documento na base, a resposta muda (A/B).",
+  "agent": "pesquisador",
+  "trigger": "#rag",
+  "turns": [
+    {
+      "content": "Vou consultar a base de conhecimento interna.",
+      "tool_calls": [{ "name": "search_knowledge", "arguments": { "query": "{{query}}" } }]
+    },
+    {
+      "content": "Segundo o documento \"{{tool.hits.0.document}}\" (fonte: {{tool.hits.0.source}}): {{tool.hits.0.excerpt}}",
+      "content_if_unresolved": "Não encontrei nada sobre \"{{query}}\" na base de conhecimento interna, então não posso afirmar nada. Ingerir um documento sobre o assunto resolve.",
+      "content_if_error": "A busca na base de conhecimento falhou; não posso responder com segurança."
+    }
+  ]
+}

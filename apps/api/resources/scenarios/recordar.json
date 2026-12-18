@@ -1,0 +1,12 @@
+{
+  "name": "recordar",
+  "description": "Memória hard automática: sem chamar tools, responde com os fatos que o harness recuperou e pôs no system prompt.",
+  "agent": "*",
+  "trigger": "#recordar",
+  "turns": [
+    {
+      "content": "Pelo que aprendi em runs anteriores: {{facts}}.",
+      "content_if_unresolved": "Não tenho nenhum fato guardado na memória que ajude com \"{{query}}\"."
+    }
+  ]
+}

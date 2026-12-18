@@ -5,6 +5,7 @@ pub mod events;
 pub mod harness;
 pub mod http;
 pub mod jobs;
+pub mod knowledge;
 pub mod listeners;
 pub mod models;
 pub mod routes;

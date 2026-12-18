@@ -19,6 +19,7 @@ pub fn configure() -> ApplicationBuilder {
             ("BCRYPT_ROUNDS", "4"),
             ("BROADCAST_CONNECTION", "discard"),
             ("CACHE_STORE", "memory"),
+            ("EMBEDDER", "hashing"),
             ("FEATURE_STORE", "memory"),
             (
                 "FETCH_URL_ALLOWLIST",

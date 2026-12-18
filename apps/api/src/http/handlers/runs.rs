@@ -1,5 +1,6 @@
 use laravel::model::create;
 use laravel::prelude::*;
+use laravel::validation::invalid;
 
 use crate::http::resources::{Accepted, Paginated, RunResource, RunWithSteps};
 use crate::jobs::ExecuteRun;
@@ -24,6 +25,9 @@ pub struct StartRun {
     #[validate(required, max_length(50000))]
     pub input: String,
     pub mode: Option<RunMode>,
+    /// Continues the conversation of an earlier, finished run of the same agent (soft memory).
+    #[validate(exists(Run::id))]
+    pub previous_run_id: Option<i64>,
 }
 
 pub async fn index(Query(filters): Query<RunFilters>) -> laravel::Result<Json<Paginated<RunResource>>> {
@@ -69,10 +73,15 @@ pub async fn store(Valid(input): Valid<StartRun>) -> laravel::Result<Accepted<Ru
         .first_or_fail()
         .await?;
 
+    if let Some(previous_id) = input.previous_run_id {
+        check_previous(&agent, previous_id).await?;
+    }
+
     let mut run = create!(Run {
         agent: &agent,
         mode: input.mode.unwrap_or(agent.mode),
         input: &input.input,
+        previous_run_id: input.previous_run_id,
     })
     .await?;
 
@@ -81,4 +90,20 @@ pub async fn store(Valid(input): Valid<StartRun>) -> laravel::Result<Accepted<Ru
     run.load(Run::agent).await?;
 
     Ok(Accepted(run.into()))
+}
+
+/// A conversation continues only with the same agent and only after the earlier run finished
+/// (its ledger is then final, so the rebuilt history never changes under the new run).
+async fn check_previous(agent: &Agent, previous_id: i64) -> laravel::Result<()> {
+    let previous = Run::find_or_fail(previous_id).await?;
+
+    if previous.agent_id != agent.id {
+        invalid!(previous_run_id => "O run anterior é de outro agente: só dá para continuar a conversa com o mesmo agente.");
+    }
+
+    if !previous.status.is_terminal() {
+        invalid!(previous_run_id => "O run anterior ainda não terminou: espere ele acabar para continuar a conversa.");
+    }
+
+    Ok(())
 }

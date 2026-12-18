@@ -1,0 +1,16 @@
+---
+source: tests/harness.rs
+expression: timeline(run.id).await?
+---
+run operador [Loop] trigger=Manual
+   1 Input       Pedido recebido: #chamado-com-contato deploy quebrado
+   2 Guardrail   Guardrails de entrada: tudo certo
+   3 LlmCall     LLM (iteração 1) pediu: create_ticket
+   4 ToolCall    Chamando create_ticket (sensível: precisa de aprovação)
+   5 Approval    Aguardando aprovação humana para create_ticket
+   6 Approval    Humano aprovou create_ticket
+   7 ToolResult  create_ticket ok: {"ticket_id":#,"title":"Falha no depl…
+   8 LlmCall     LLM (iteração 2) respondeu: Pronto: o ticket foi aberto com o contato do responsável.
+   9 Guardrail   Guardrails de saída: tudo certo
+  10 Output      Resposta final: Pronto: o ticket foi aberto com o contato do responsável.
+  => Succeeded limit_hit=None iterations=2

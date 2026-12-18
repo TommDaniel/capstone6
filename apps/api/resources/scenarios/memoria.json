@@ -1,0 +1,17 @@
+{
+  "name": "memoria",
+  "description": "Tool recall_memory: o agente consulta a memória de longo prazo sob demanda e responde com o fato mais parecido.",
+  "agent": "*",
+  "trigger": "#memoria",
+  "turns": [
+    {
+      "content": "Vou consultar a minha memória de longo prazo.",
+      "tool_calls": [{ "name": "recall_memory", "arguments": { "query": "{{query}}" } }]
+    },
+    {
+      "content": "Encontrei na memória: {{tool.facts.0.content}}",
+      "content_if_unresolved": "Não achei nada na memória sobre \"{{query}}\".",
+      "content_if_error": "Não consegui consultar a memória: {{tool.error}}"
+    }
+  ]
+}

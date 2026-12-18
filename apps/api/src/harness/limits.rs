@@ -109,6 +109,8 @@ mod tests {
             max_tool_calls: 3,
             tool_output_max_chars: 100,
             input_max_chars: 100,
+            embedder: "hashing".into(),
+            soft_memory_window: 6,
         }
     }
 

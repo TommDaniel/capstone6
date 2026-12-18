@@ -1,6 +1,6 @@
 //! `ContextBuilder` (Builder): assembles what the model sees, part by part, each part testable:
-//! the agent's instructions, the platform rules, the team (for orchestrators), hard-memory facts
-//! and RAG snippets (phase 3 hooks) and the soft memory (the messages of this run).
+//! the agent's instructions, the platform rules, the team (for orchestrators), hard-memory facts,
+//! the summary of an earlier conversation, RAG snippets and the soft memory (the messages).
 
 use crate::harness::llm::ChatMessage;
 use crate::harness::routing::AgentOption;
@@ -24,6 +24,7 @@ pub struct ContextBuilder {
     instructions: String,
     team: Vec<AgentOption>,
     facts: Vec<String>,
+    summary: Option<String>,
     knowledge: Vec<KnowledgeSnippet>,
     history: Vec<ChatMessage>,
 }
@@ -42,13 +43,19 @@ impl ContextBuilder {
         self
     }
 
-    /// Phase 3 hook: hard-memory facts recalled for this agent.
+    /// Soft memory between runs: extractive summary of the messages older than the window.
+    pub fn summary(mut self, summary: Option<String>) -> Self {
+        self.summary = summary;
+        self
+    }
+
+    /// Hard-memory facts recalled for this agent (automatic recall at the start of the run).
     pub fn facts(mut self, facts: Vec<String>) -> Self {
         self.facts = facts;
         self
     }
 
-    /// Phase 3 hook: RAG snippets retrieved for this input.
+    /// RAG snippets placed straight in the prompt (unused: agents search with `search_knowledge`).
     pub fn knowledge(mut self, knowledge: Vec<KnowledgeSnippet>) -> Self {
         self.knowledge = knowledge;
         self
@@ -73,6 +80,7 @@ impl ContextBuilder {
             Some(PLATFORM_RULES.to_owned()),
             self.team_section(),
             self.facts_section(),
+            self.summary_section(),
             self.knowledge_section(),
         ];
 
@@ -104,6 +112,12 @@ impl ContextBuilder {
         let lines: Vec<String> = self.facts.iter().map(|fact| format!("- {fact}")).collect();
 
         Some(format!("## Fatos que você aprendeu antes\n{}", lines.join("\n")))
+    }
+
+    fn summary_section(&self) -> Option<String> {
+        self.summary
+            .as_ref()
+            .map(|summary| format!("## Conversa anterior (resumo)\n{summary}"))
     }
 
     fn knowledge_section(&self) -> Option<String> {
@@ -165,6 +179,16 @@ mod tests {
 
         assert!(system.contains("## Fatos que você aprendeu antes\n- o deploy é às sextas"));
         assert!(system.contains("[politica.md] deploy com aprovação"));
+        assert!(!system.contains("## Conversa anterior"));
+    }
+
+    #[test]
+    fn the_earlier_conversation_summary_is_a_section() {
+        let system = ContextBuilder::new("X")
+            .summary(Some("- Usuário: oi.".into()))
+            .system_prompt();
+
+        assert!(system.contains("## Conversa anterior (resumo)\n- Usuário: oi."));
     }
 
     #[test]

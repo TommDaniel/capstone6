@@ -24,6 +24,16 @@ pub enum StepPayload {
         verdict: VerdictKind,
         reason: Option<String>,
     },
+    Retrieval {
+        summary: String,
+        query: String,
+        hits: Vec<RetrievalHit>,
+    },
+    Memory {
+        summary: String,
+        operation: MemoryOperation,
+        items: Vec<String>,
+    },
     LlmCall {
         summary: String,
         iteration: i32,
@@ -85,26 +95,48 @@ pub enum StepPayload {
     },
 }
 
-impl StepPayload {
-    pub fn kind(&self) -> StepKind {
-        match self {
-            StepPayload::Input { .. } => StepKind::Input,
-            StepPayload::Guardrail { .. } => StepKind::Guardrail,
-            StepPayload::LlmCall { .. } => StepKind::LlmCall,
-            StepPayload::ToolCall { .. } => StepKind::ToolCall,
-            StepPayload::ToolResult { .. } => StepKind::ToolResult,
-            StepPayload::Routing { .. } => StepKind::Routing,
-            StepPayload::Approval { .. } => StepKind::Approval,
-            StepPayload::Handoff { .. } => StepKind::Handoff,
-            StepPayload::Output { .. } => StepKind::Output,
-            StepPayload::Error { .. } => StepKind::Error,
+/// `StepPayload::X { .. } => StepKind::X` for each listed variant.
+macro_rules! kind_of {
+    ($payload:expr, $($variant:ident),+ $(,)?) => {
+        match $payload {
+            $(StepPayload::$variant { .. } => StepKind::$variant,)+
         }
+    };
+}
+
+/// One hit of a `retrieval` step (a slimmer `KnowledgeHit`).
+#[derive(Clone, Debug, Serialize)]
+pub struct RetrievalHit {
+    pub document: String,
+    pub chunk_id: i64,
+    pub score: f64,
+    pub excerpt: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MemoryOperation {
+    Recall,
+    Remember,
+    SoftWindow,
+}
+
+impl StepPayload {
+    /// Every payload variant is named after its `StepKind`, so the mapping is generated (and stays
+    /// exhaustive: a new variant without a kind does not compile).
+    pub fn kind(&self) -> StepKind {
+        kind_of!(
+            self, Input, Guardrail, Retrieval, Memory, LlmCall, ToolCall, ToolResult, Routing, Approval, Handoff,
+            Output, Error
+        )
     }
 
     pub fn summary(&self) -> &str {
         match self {
             StepPayload::Input { summary, .. }
             | StepPayload::Guardrail { summary, .. }
+            | StepPayload::Retrieval { summary, .. }
+            | StepPayload::Memory { summary, .. }
             | StepPayload::LlmCall { summary, .. }
             | StepPayload::ToolCall { summary, .. }
             | StepPayload::ToolResult { summary, .. }

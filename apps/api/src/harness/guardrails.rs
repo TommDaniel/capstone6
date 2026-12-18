@@ -89,6 +89,15 @@ impl GuardrailChain {
         }
     }
 
+    /// Ingested documents are external content that reaches the model: no secrets, no attempts to
+    /// override the agents' instructions. Length is validated by the endpoint; PII is masked on output.
+    pub fn document() -> Self {
+        Self {
+            stage: Stage::Input,
+            links: vec![Box::new(Secrets { block: true }), Box::new(PromptInjection)],
+        }
+    }
+
     /// Runs every link in order; a block stops the chain (the next links never see the text).
     pub fn run(&self, text: &str) -> ChainOutcome {
         let mut outcome = ChainOutcome {
@@ -139,6 +148,23 @@ pub fn redact(text: &str) -> String {
     match (Secrets { block: false }).check(&after_pii) {
         Verdict::Mask { text, .. } => text,
         _ => after_pii,
+    }
+}
+
+/// `redact` applied to every string inside a JSON value (tool arguments recorded in the ledger).
+pub fn redact_value(value: &serde_json::Value) -> serde_json::Value {
+    use serde_json::Value;
+
+    match value {
+        Value::String(text) => Value::String(redact(text)),
+        Value::Array(items) => Value::Array(items.iter().map(redact_value).collect()),
+        Value::Object(fields) => Value::Object(
+            fields
+                .iter()
+                .map(|(key, item)| (key.clone(), redact_value(item)))
+                .collect(),
+        ),
+        other => other.clone(),
     }
 }
 
@@ -459,5 +485,15 @@ mod tests {
     #[test]
     fn redact_hides_pii_and_secrets() {
         assert_eq!(redact("a@b.com token=abcdef123456"), "[e-mail oculto] [segredo oculto]");
+    }
+
+    #[test]
+    fn redact_value_masks_strings_at_any_depth() {
+        let value = serde_json::json!({ "to": "a@b.com", "n": 3, "cc": ["c@d.org"] });
+
+        assert_eq!(
+            redact_value(&value),
+            serde_json::json!({ "to": "[e-mail oculto]", "n": 3, "cc": ["[e-mail oculto]"] })
+        );
     }
 }

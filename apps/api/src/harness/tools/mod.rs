@@ -20,7 +20,7 @@ pub use calculator::{Calculator, evaluate};
 pub use delegate::DelegateToAgent;
 pub use fetch_url::{FetchUrl, check_url, is_private};
 pub use github::GithubSearchIssues;
-pub use knowledge::{RecallMemory, RememberFact, SearchKnowledge};
+pub use knowledge::{RecallMemory, RememberFact, SearchKnowledge, recall_step};
 pub use ticket::CreateTicket;
 
 use crate::harness::Harness;

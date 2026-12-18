@@ -1,0 +1,16 @@
+---
+source: tests/harness.rs
+expression: timeline(run.id).await?
+---
+run pesquisador [Loop] trigger=Manual
+   1 Input       Pedido recebido: #memoria pgvector na base
+   2 Guardrail   Guardrails de entrada: tudo certo
+   3 Memory      Memória: 1 fato(s) lembrado(s): A base de conhecimento usa pgvector
+   4 LlmCall     LLM (iteração 1) pediu: recall_memory
+   5 ToolCall    Chamando recall_memory
+   6 Memory      Memória: 1 fato(s) lembrado(s): A base de conhecimento usa pgvector
+   7 ToolResult  recall_memory ok: {"query":"pgvector na base","facts":[…
+   8 LlmCall     LLM (iteração 2) respondeu: Encontrei na memória: A base de conhecimento usa pgvector
+   9 Guardrail   Guardrails de saída: tudo certo
+  10 Output      Resposta final: Encontrei na memória: A base de conhecimento usa pgvector
+  => Succeeded limit_hit=None iterations=2

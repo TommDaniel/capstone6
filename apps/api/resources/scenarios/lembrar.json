@@ -1,0 +1,16 @@
+{
+  "name": "lembrar",
+  "description": "Memória hard: remember_fact guarda o fato (mascarando PII/segredos e sem duplicar). Os próximos runs do agente o recebem no contexto.",
+  "agent": "*",
+  "trigger": "#lembrar",
+  "turns": [
+    {
+      "content": "Vou guardar isso na minha memória de longo prazo.",
+      "tool_calls": [{ "name": "remember_fact", "arguments": { "fact": "{{query}}" } }]
+    },
+    {
+      "content": "Anotado na memória de longo prazo: \"{{tool.fact}}\". Vou usar isso nos próximos runs.",
+      "content_if_error": "Não consegui guardar esse fato: {{tool.error}}"
+    }
+  ]
+}

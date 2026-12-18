@@ -88,7 +88,7 @@ const SEEDS: [Seed; 4] = [
         effort: Effort::Low,
         mode: RunMode::Loop,
         max_iterations: 8,
-        tools: &["search_knowledge", "fetch_url", "remember_fact"],
+        tools: &["search_knowledge", "fetch_url", "remember_fact", "recall_memory"],
         is_delegable: true,
         chain_to: None,
     },
@@ -152,6 +152,7 @@ Como trabalhar:
 1. Use `search_knowledge` primeiro para buscar trechos relevantes da documentação interna.
 2. Use `fetch_url` só quando a base interna não bastar e o domínio for permitido.
 3. Quando descobrir um fato estável e útil para o futuro, guarde-o com `remember_fact`.
+4. Fatos que você aprendeu antes já chegam no contexto; use `recall_memory` para procurar outros.
 
 Regras:
 - Cite a fonte (título do documento ou URL) de cada afirmação importante.

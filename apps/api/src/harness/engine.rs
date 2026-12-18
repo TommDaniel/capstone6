@@ -1,4 +1,4 @@
-//! The loop (ADR 0003): guardrails → context → { LLM → tools } until the model stops asking for
+//! The loop (ADR 0003): guardrails → memory (recall + soft window) → context → { LLM → tools } until the model stops asking for
 //! tools or a limit is hit → output guardrails → final status. Every step goes to the ledger.
 
 use std::time::Instant;
@@ -9,9 +9,10 @@ use serde_json::{Value, json};
 use super::Harness;
 use super::context::ContextBuilder;
 use super::conversation;
-use super::guardrails::{ChainOutcome, GuardrailChain, VerdictKind, redact};
+use super::guardrails::{ChainOutcome, GuardrailChain, VerdictKind, redact, redact_value};
 use super::limits::Budget;
 use super::llm::{ChatMessage, ChatRequest, ChatResponse, ToolCall};
+use super::recollection::Recollection;
 use super::steps::{StepPayload, shorten};
 use super::tools::{REGISTRY, Tool, ToolContext, ToolError, schema, tool_message, truncate_output};
 use crate::models::{Agent, Approval, ApprovalStatus, Run, RunMode, RunStatus, RunStep, StepKind};
@@ -40,18 +41,30 @@ impl Harness {
             return Ok(run);
         }
 
-        let agent = Agent::find_or_fail(run.agent_id).await?;
-
-        let Some(input) = self.guard_input(&mut run).await? else {
-            return Ok(run);
+        let Some(mut session) = self.start_session(run).await? else {
+            return Run::find_or_fail(run_id).await;
         };
-
-        let history = vec![ChatMessage::user(input)];
-        let mut session = self.session(run, agent, history, 0).await?;
 
         self.drive(&mut session).await?;
 
         Ok(session.run)
+    }
+
+    /// Input guardrails, then memory (recall + soft window), then the context. `None` means the
+    /// input was blocked and the run already ended.
+    async fn start_session(&self, mut run: Run) -> laravel::Result<Option<Session>> {
+        let agent = Agent::find_or_fail(run.agent_id).await?;
+
+        let Some(input) = self.guard_input(&mut run).await? else {
+            return Ok(None);
+        };
+
+        let recollection = self.recollect(&run, &agent, &input).await?;
+        let session = self
+            .session(run, agent, recollection, vec![ChatMessage::user(input)], 0)
+            .await?;
+
+        Ok(Some(session))
     }
 
     /// Continues a run after a human decided on its approval (job `ResumeRun`). The conversation
@@ -95,8 +108,9 @@ impl Harness {
         let steps = run.steps().order_by(RunStep::seq).get().await?;
         let tool_results = steps.iter().filter(|step| step.kind == StepKind::ToolResult).count() as u32;
         let agent = Agent::find_or_fail(run.agent_id).await?;
+        let recollection = self.recollect_from_ledger(&run, &steps).await?;
 
-        self.session(run, agent, conversation::from_steps(&steps), tool_results)
+        self.session(run, agent, recollection, conversation::from_steps(&steps), tool_results)
             .await
     }
 
@@ -104,7 +118,8 @@ impl Harness {
         &self,
         run: Run,
         agent: Agent,
-        history: Vec<ChatMessage>,
+        recollection: Recollection,
+        own: Vec<ChatMessage>,
         tool_calls_done: u32,
     ) -> laravel::Result<Session> {
         let team = if agent.tools.iter().any(|tool| tool == "delegate_to_agent") {
@@ -113,8 +128,13 @@ impl Harness {
             Vec::new()
         };
 
+        let mut history = recollection.earlier;
+        history.extend(own);
+
         let messages = ContextBuilder::new(&agent.instructions)
             .team(team)
+            .facts(recollection.facts)
+            .summary(recollection.summary)
             .history(history)
             .build();
 
@@ -319,6 +339,8 @@ impl Harness {
             .messages
             .push(ChatMessage::tool(&call.id, tool_message(ok, &output)));
 
+        // The model got the output as is; the ledger keeps it redacted (a ticket body, a page...).
+        let output = redact_value(&output);
         let payload = StepPayload::ToolResult {
             summary: result_summary(&call.name, ok, &output, truncated),
             tool_call_id: call.id.clone(),
@@ -354,9 +376,16 @@ impl Harness {
             return self.record_result(session, call, denied, None).await;
         }
 
-        match check_call(&session.agent, REGISTRY.get(&call.name), call) {
-            Ok(tool) => self.run_tool(session, tool, call).await,
-            Err(error) => self.record_result(session, call, Err(error), None).await,
+        // The ledger only keeps redacted arguments; the approval row keeps what the model really
+        // asked for, so the approved call runs with the original arguments.
+        let original = ToolCall {
+            arguments: approval.arguments.clone(),
+            ..call.clone()
+        };
+
+        match check_call(&session.agent, REGISTRY.get(&original.name), &original) {
+            Ok(tool) => self.run_tool(session, tool, &original).await,
+            Err(error) => self.record_result(session, &original, Err(error), None).await,
         }
     }
 
@@ -485,11 +514,24 @@ fn llm_step(session: &Session, request: &ChatRequest, response: &ChatResponse) -
         effort: request.effort,
         finish_reason: response.finish_reason.clone(),
         content,
-        tool_calls: response.tool_calls.clone(),
+        tool_calls: redacted_calls(&response.tool_calls),
         tokens_in: response.usage.tokens_in,
         tokens_out: response.usage.tokens_out,
         cost_usd: response.usage.cost_usd,
     }
+}
+
+/// Tool arguments may carry PII or secrets the model copied from the conversation: the ledger (and
+/// the panel) only get them redacted. Execution uses the in-memory originals (or, after a pause, the
+/// arguments kept in the `approvals` row).
+fn redacted_calls(calls: &[ToolCall]) -> Vec<ToolCall> {
+    calls
+        .iter()
+        .map(|call| ToolCall {
+            arguments: redact_value(&call.arguments),
+            ..call.clone()
+        })
+        .collect()
 }
 
 fn tool_call_step(call: &ToolCall, is_sensitive: bool) -> StepPayload {
@@ -503,7 +545,7 @@ fn tool_call_step(call: &ToolCall, is_sensitive: bool) -> StepPayload {
         summary,
         tool_call_id: call.id.clone(),
         tool: call.name.clone(),
-        arguments: call.arguments.clone(),
+        arguments: redact_value(&call.arguments),
         is_sensitive,
     }
 }

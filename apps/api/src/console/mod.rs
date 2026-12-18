@@ -1,3 +1,4 @@
+mod embeddings_warm;
 mod inspire;
 
 use laravel::schedule::{self, Schedule};

@@ -1,0 +1,12 @@
+---
+source: tests/harness.rs
+expression: timeline(ask.id).await?
+---
+run pesquisador [Loop] trigger=Manual
+   1 Input       Pedido recebido: #recordar quando é o deploy de produção?
+   2 Guardrail   Guardrails de entrada: tudo certo
+   3 Memory      Memória: 1 fato(s) lembrado(s): O deploy de produção acontece às sextas
+   4 LlmCall     LLM (iteração 1) respondeu: Pelo que aprendi em runs anteriores: O deploy de produção acontece às…
+   5 Guardrail   Guardrails de saída: tudo certo
+   6 Output      Resposta final: Pelo que aprendi em runs anteriores: O deploy de produção acontece às sextas.
+  => Succeeded limit_hit=None iterations=1

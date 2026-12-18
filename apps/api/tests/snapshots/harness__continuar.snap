@@ -1,0 +1,12 @@
+---
+source: tests/harness.rs
+expression: timeline(next.id).await?
+---
+run pesquisador [Loop] trigger=Manual
+   1 Input       Pedido recebido: #continuar
+   2 Guardrail   Guardrails de entrada: tudo certo
+   3 Memory      Memória curta: continuando o run # (2 mensagens: 2 na janela, 0 resumidas)
+   4 LlmCall     LLM (iteração 1) respondeu: Continuando a nossa conversa: antes você disse "qual o prazo de reembo…
+   5 Guardrail   Guardrails de saída: tudo certo
+   6 Output      Resposta final: Continuando a nossa conversa: antes você disse "qual o prazo de reembolso?" e eu…
+  => Succeeded limit_hit=None iterations=1

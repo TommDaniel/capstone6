@@ -1,18 +1,21 @@
-//! Memory and RAG tools. They are registered now (so agents can be configured with them and the
-//! panel lists them) but only come alive in phase 3; until then they answer with a structured
-//! "not available yet" result instead of failing the run.
+//! Memory and RAG tools (ARQUITETURA §4). Besides their `tool_result`, each one records what it
+//! looked up or kept as a `retrieval` or `memory` step, so the timeline shows the evidence used.
 
 use async_trait::async_trait;
 use serde_json::{Value, json};
 
 use super::{Tool, ToolContext, ToolError};
+use crate::harness::steps::{MemoryOperation, RetrievalHit, StepPayload, shorten};
+use crate::knowledge::documents::{self, KnowledgeHit};
+use crate::knowledge::memories::{self, Remembered};
 
-fn not_yet(tool: &str) -> Value {
-    json!({
-        "available": false,
-        "tool": tool,
-        "message": "Disponível na fase 3 (memória e RAG). Responda com o que você já sabe e diga que a base ainda não está ativa.",
-    })
+const DEFAULT_TOP_K: usize = 4;
+const RECALL_LIMIT: i64 = 5;
+
+fn text_argument<'a>(arguments: &'a Value, key: &str) -> Result<&'a str, ToolError> {
+    arguments[key]
+        .as_str()
+        .ok_or_else(|| ToolError::new(format!("argumento `{key}` ausente")))
 }
 
 pub struct SearchKnowledge;
@@ -39,9 +42,73 @@ impl Tool for SearchKnowledge {
         })
     }
 
-    async fn execute(&self, _arguments: &Value, _context: &ToolContext<'_>) -> Result<Value, ToolError> {
-        Ok(not_yet(self.name()))
+    async fn execute(&self, arguments: &Value, context: &ToolContext<'_>) -> Result<Value, ToolError> {
+        let query = text_argument(arguments, "query")?;
+        let top_k = arguments["top_k"]
+            .as_u64()
+            .map_or(DEFAULT_TOP_K, |value| value as usize);
+
+        let hits = documents::search(context.harness.embedder.as_ref(), query, top_k).await?;
+        context
+            .harness
+            .bus
+            .step(context.run.id, retrieval_step(query, &hits))
+            .await?;
+
+        Ok(search_output(query, hits))
     }
+}
+
+fn retrieval_step(query: &str, hits: &[KnowledgeHit]) -> StepPayload {
+    let summary = match hits.first() {
+        Some(best) => format!(
+            "RAG: {} trecho(s) para \"{}\" (melhor: {}, score {:.2})",
+            hits.len(),
+            shorten(query, 40),
+            best.document,
+            best.score
+        ),
+        None => format!("RAG: nada encontrado para \"{}\"", shorten(query, 50)),
+    };
+
+    StepPayload::Retrieval {
+        summary,
+        query: query.to_owned(),
+        hits: hits
+            .iter()
+            .map(|hit| RetrievalHit {
+                document: hit.document.clone(),
+                chunk_id: hit.chunk_id,
+                score: hit.score,
+                excerpt: shorten(&hit.excerpt, 200),
+            })
+            .collect(),
+    }
+}
+
+fn search_output(query: &str, hits: Vec<KnowledgeHit>) -> Value {
+    if hits.is_empty() {
+        return json!({
+            "query": query,
+            "hits": [],
+            "message": "Nada encontrado na base de conhecimento. Diga que a base não tem essa informação.",
+        });
+    }
+
+    let hits: Vec<Value> = hits
+        .into_iter()
+        .map(|hit| {
+            json!({
+                "document": hit.document,
+                "source": hit.source,
+                "chunk_id": hit.chunk_id,
+                "score": hit.score,
+                "excerpt": hit.excerpt,
+            })
+        })
+        .collect();
+
+    json!({ "query": query, "hits": hits })
 }
 
 pub struct RememberFact;
@@ -67,8 +134,50 @@ impl Tool for RememberFact {
         })
     }
 
-    async fn execute(&self, _arguments: &Value, _context: &ToolContext<'_>) -> Result<Value, ToolError> {
-        Ok(not_yet(self.name()))
+    async fn execute(&self, arguments: &Value, context: &ToolContext<'_>) -> Result<Value, ToolError> {
+        let fact = text_argument(arguments, "fact")?;
+
+        let outcome = memories::remember(
+            context.harness.embedder.as_ref(),
+            context.agent.id,
+            fact,
+            Some(context.run.id),
+        )
+        .await?;
+        context
+            .harness
+            .bus
+            .step(context.run.id, remember_step(&outcome))
+            .await?;
+
+        Ok(remember_output(outcome))
+    }
+}
+
+fn remember_step(outcome: &Remembered) -> StepPayload {
+    let (summary, content) = match outcome {
+        Remembered::Stored { content, .. } => (format!("Memória: fato guardado: {}", shorten(content, 70)), content),
+        Remembered::Duplicate { id, content } => {
+            (format!("Memória: fato já conhecido (#{id}), nada duplicado"), content)
+        }
+    };
+
+    StepPayload::Memory {
+        summary,
+        operation: MemoryOperation::Remember,
+        items: vec![content.clone()],
+    }
+}
+
+fn remember_output(outcome: Remembered) -> Value {
+    match outcome {
+        Remembered::Stored { id, content } => json!({ "saved": true, "memory_id": id, "fact": content }),
+        Remembered::Duplicate { id, content } => json!({
+            "saved": false,
+            "duplicate_of": id,
+            "fact": content,
+            "message": "Esse fato já estava na memória; nada foi duplicado.",
+        }),
     }
 }
 
@@ -95,7 +204,27 @@ impl Tool for RecallMemory {
         })
     }
 
-    async fn execute(&self, _arguments: &Value, _context: &ToolContext<'_>) -> Result<Value, ToolError> {
-        Ok(not_yet(self.name()))
+    async fn execute(&self, arguments: &Value, context: &ToolContext<'_>) -> Result<Value, ToolError> {
+        let query = text_argument(arguments, "query")?;
+
+        let facts = memories::recall(context.harness.embedder.as_ref(), context.agent.id, query, RECALL_LIMIT).await?;
+        let items: Vec<String> = facts.iter().map(|fact| fact.content.clone()).collect();
+        context.harness.bus.step(context.run.id, recall_step(&items)).await?;
+
+        Ok(json!({ "query": query, "facts": facts }))
+    }
+}
+
+/// The `memory/recall` step, shared by the tool and the automatic recall at the start of a run.
+pub fn recall_step(items: &[String]) -> StepPayload {
+    let summary = match items.len() {
+        0 => "Memória: nenhum fato relevante lembrado".to_owned(),
+        count => format!("Memória: {count} fato(s) lembrado(s): {}", shorten(&items[0], 60)),
+    };
+
+    StepPayload::Memory {
+        summary,
+        operation: MemoryOperation::Recall,
+        items: items.to_vec(),
     }
 }

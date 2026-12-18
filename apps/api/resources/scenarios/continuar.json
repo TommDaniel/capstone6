@@ -1,0 +1,12 @@
+{
+  "name": "continuar",
+  "description": "Memória soft entre runs: com previous_run_id, o agente vê a conversa anterior (janela + resumo) e a retoma.",
+  "agent": "*",
+  "trigger": "#continuar",
+  "turns": [
+    {
+      "content": "Continuando a nossa conversa: antes você disse \"{{previous_user}}\" e eu respondi \"{{previous_answer}}\".",
+      "content_if_unresolved": "Não há conversa anterior neste run. Envie o pedido com previous_run_id para continuar uma conversa."
+    }
+  ]
+}

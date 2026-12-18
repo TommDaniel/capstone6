@@ -1,0 +1,15 @@
+---
+source: tests/harness.rs
+expression: timeline(learn.id).await?
+---
+run pesquisador [Loop] trigger=Manual
+   1 Input       Pedido recebido: #lembrar O deploy de produção acontece às sextas
+   2 Guardrail   Guardrails de entrada: tudo certo
+   3 LlmCall     LLM (iteração 1) pediu: remember_fact
+   4 ToolCall    Chamando remember_fact
+   5 Memory      Memória: fato guardado: O deploy de produção acontece às sextas
+   6 ToolResult  remember_fact ok: {"saved":true,"memory_id":#,"fact":"O…
+   7 LlmCall     LLM (iteração 2) respondeu: Anotado na memória de longo prazo: "O deploy de produção acontece às s…
+   8 Guardrail   Guardrails de saída: tudo certo
+   9 Output      Resposta final: Anotado na memória de longo prazo: "O deploy de produção acontece às sextas". Vo…
+  => Succeeded limit_hit=None iterations=2

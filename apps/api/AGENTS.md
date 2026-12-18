@@ -13,7 +13,11 @@ the panel lives in `apps/web`. Project rules: `../../CLAUDE.md`, `../../docs/REG
 - `src/harness/` — The agent harness (own domain): `engine.rs` (loop, start/resume), `lifecycle.rs` (State),
   `llm/` (Strategy: OpenRouter | Scripted), `routing.rs` (JEV → LLM fallback | Scripted), `tools/` (Command +
   `REGISTRY`, the source of truth of tool names), `guardrails.rs` (Chain of Responsibility), `events.rs`
-  (Observer: ledger writer + log), `context.rs` (Builder), `conversation.rs` (rebuild from ledger), `handoff.rs`.
+  (Observer: ledger writer + log), `context.rs` (Builder), `conversation.rs` (rebuild from ledger), `handoff.rs`,
+  `recollection.rs` (automatic fact recall + soft memory window over `previous_run_id`), `llm/template.rs`
+  (placeholders of scripted scenarios).
+- `src/knowledge/` — Memory and RAG (ADR 0009, 0012): `Embedder` (Strategy: fastembed | hashing), chunker, hybrid
+  search, hard memory. Tests always use `EMBEDDER=hashing`; `cargo test -- --ignored fastembed` hits the real model.
 - `src/jobs/` — `ExecuteRun` and `ResumeRun` (queue `database`; worker = `cargo run -- queue:work`).
 - `resources/scenarios/` — ScriptedProvider scenarios (ADR 0011); `resources/fixtures/` — offline tool fixtures.
 - `src/config/cors.rs` — CORS (only the panel origin `http://localhost:3000`).
@@ -25,6 +29,7 @@ the panel lives in `apps/web`. Project rules: `../../CLAUDE.md`, `../../docs/REG
 ## Commands
 
 - Run tests: `cargo test` (filter by name, e.g. `cargo test agents`)
+- Embedding model: `cargo run -- embeddings:warm` downloads/loads it (`FASTEMBED_CACHE_DIR`, default `.fastembed_cache/`)
 - App commands: `cargo run -- <command>` (`migrate`, `db:seed`, `route:list`, `migrate:fresh --seed`)
 - Lint: `cargo clippy --all-targets -- -D warnings` · Format: `cargo fmt`
 - Complexity: `uvx lizard -l rust -C 10 -w src database`

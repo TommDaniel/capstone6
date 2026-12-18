@@ -7,3 +7,4 @@ target
 node_modules
 storage/logs/*
 *.md
+.fastembed_cache

@@ -3,6 +3,8 @@
   "description": "Padrão de qualquer agente: single-shot simples.",
   "agent": "*",
   "turns": [
-    { "content": "Olá! Sou o agente {{agent}} em modo demonstração (sem chave do OpenRouter). Recebi o seu pedido: \"{{input}}\". Use #calc, #ticket, #issues, #fetch, #delegar ou #vazar-pii para ver os cenários roteirizados." }
+    {
+      "content": "Olá! Sou o agente {{agent}} em modo demonstração (sem chave do OpenRouter). Recebi o seu pedido: \"{{input}}\". Use #calc, #ticket, #issues, #fetch, #delegar, #vazar-pii, #rag, #lembrar, #recordar, #memoria ou #continuar para ver os cenários roteirizados."
+    }
   ]
 }

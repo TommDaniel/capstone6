@@ -12,6 +12,7 @@
 //! | `guardrails.rs` | input/output checks | Chain of Responsibility |
 //! | `events.rs` | `EventBus` → ledger writer + log | Observer |
 //! | `context.rs` | `ContextBuilder` | Builder |
+//! | `recollection.rs` | hard-memory recall + soft memory between runs (`previous_run_id`) | — |
 
 pub mod catalog;
 pub mod context;
@@ -23,6 +24,7 @@ mod handoff;
 mod lifecycle;
 pub mod limits;
 pub mod llm;
+mod recollection;
 pub mod routing;
 pub mod settings;
 pub mod steps;
@@ -31,17 +33,20 @@ pub mod tools;
 use std::sync::Arc;
 
 pub use conversation::{from_steps as conversation_from_steps, pending_calls};
+pub use recollection::{Recollection, SoftWindow, window as soft_window};
 
 use crate::harness::events::EventBus;
 use crate::harness::guardrails::GuardrailChain;
 use crate::harness::llm::{LlmProvider, OpenRouterProvider, ScriptedProvider};
 use crate::harness::routing::{AgentRouter, JevRouter, LlmRouter, ScriptedRouter};
 use crate::harness::settings::HarnessSettings;
+use crate::knowledge::{self, Embedder};
 
 pub struct Harness {
     pub settings: HarnessSettings,
     provider: Arc<dyn LlmProvider>,
     router: Box<dyn AgentRouter>,
+    embedder: Arc<dyn Embedder>,
     bus: EventBus,
     input_guards: GuardrailChain,
     output_guards: GuardrailChain,
@@ -63,6 +68,7 @@ impl Harness {
             input_guards: GuardrailChain::input(settings.input_max_chars),
             output_guards: GuardrailChain::output(settings.allowed_domains()),
             bus: EventBus::standard(),
+            embedder: knowledge::embedder::from_name(&settings.embedder),
             provider,
             router,
             settings,

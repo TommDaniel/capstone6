@@ -1,0 +1,15 @@
+---
+source: tests/harness.rs
+expression: timeline(with.id).await?
+---
+run pesquisador [Loop] trigger=Manual
+   1 Input       Pedido recebido: #rag qual o prazo de reembolso?
+   2 Guardrail   Guardrails de entrada: tudo certo
+   3 LlmCall     LLM (iteração 1) pediu: search_knowledge
+   4 ToolCall    Chamando search_knowledge
+   5 Retrieval   RAG: 1 trecho(s) para "qual o prazo de reembolso?" (melhor: Política de reembolso, score 0.73)
+   6 ToolResult  search_knowledge ok: {"query":"qual o prazo de reembolso?","hits":[{"document":"Política de…
+   7 LlmCall     LLM (iteração 2) respondeu: Segundo o documento "Política de reembolso" (fonte: politica-reembolso…
+   8 Guardrail   Guardrails de saída: tudo certo
+   9 Output      Resposta final: Segundo o documento "Política de reembolso" (fonte: politica-reembolso.md): Polí…
+  => Succeeded limit_hit=None iterations=2

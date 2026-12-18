@@ -1,0 +1,23 @@
+{
+  "name": "chamado_contato",
+  "description": "Governança: o modelo põe e-mail e telefone nos argumentos de create_ticket. O ledger e a aprovação mostram os dados mascarados; aprovado, o ticket é aberto com os argumentos originais.",
+  "agent": "operador",
+  "trigger": "#chamado-com-contato",
+  "turns": [
+    {
+      "content": "Vou abrir um ticket com o contato do responsável.",
+      "tool_calls": [{
+        "name": "create_ticket",
+        "arguments": {
+          "title": "Falha no deploy de homologação",
+          "body": "Falar com maria.souza@empresa.com.br ou (11) 98765-4321 antes de reiniciar o pipeline.",
+          "priority": "medium"
+        }
+      }]
+    },
+    {
+      "content": "Pronto: o ticket foi aberto com o contato do responsável.",
+      "content_if_error": "O ticket não foi aberto porque a aprovação foi negada."
+    }
+  ]
+}

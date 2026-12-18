@@ -31,6 +31,12 @@ pub struct HarnessSettings {
     pub tool_output_max_chars: usize,
     #[env("INPUT_MAX_CHARS", default = 8000)]
     pub input_max_chars: usize,
+    /// `fastembed` (local MiniLM model, ADR 0009) or `hashing` (deterministic, tests/CI).
+    #[env("EMBEDDER", default = "fastembed")]
+    pub embedder: String,
+    /// Soft memory: messages of earlier runs kept verbatim; older ones become an extractive summary.
+    #[env("SOFT_MEMORY_WINDOW", default = 6)]
+    pub soft_memory_window: usize,
 }
 
 impl HarnessSettings {

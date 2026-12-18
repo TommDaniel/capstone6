@@ -11,6 +11,8 @@ pub struct Run {
     pub id: i64,
     pub agent_id: i64,
     pub parent_run_id: Option<i64>,
+    /// The earlier run whose conversation this one continues (soft memory, same agent).
+    pub previous_run_id: Option<i64>,
     #[default]
     pub trigger: RunTrigger,
     pub mode: RunMode,

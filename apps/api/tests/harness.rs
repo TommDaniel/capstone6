@@ -3,7 +3,11 @@
 //! snapshotted with `insta`. A change in the loop that alters a run breaks the snapshot.
 
 use app::harness::Harness;
-use app::models::{Agent, Approval, ApprovalStatus, Run, RunMode, RunStatus, RunStep, RunTrigger, StepKind, Ticket};
+use app::harness::tools::{REGISTRY, ToolContext};
+use app::knowledge::{HashingEmbedder, documents, memories};
+use app::models::{
+    Agent, Approval, ApprovalStatus, Memory, Run, RunMode, RunStatus, RunStep, RunTrigger, StepKind, Ticket,
+};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
@@ -78,10 +82,15 @@ async fn timeline(run_id: i64) -> laravel::Result<String> {
 /// Database ids change between test runs (and shift where a long summary is cut), so a summary
 /// with an id keeps only its stable beginning...
 fn stable(summary: &str) -> String {
-    let without_ids = regex::Regex::new(r#""(child_run_id|ticket_id|approval_id)":\d+"#)
+    let summary = regex::Regex::new(r"#\d+")
         .unwrap()
-        .replace_all(summary, "\"$1\":#")
+        .replace_all(summary, "#")
         .into_owned();
+    let without_ids =
+        regex::Regex::new(r#""(child_run_id|ticket_id|approval_id|memory_id|duplicate_of|chunk_id|id)":\d+"#)
+            .unwrap()
+            .replace_all(&summary, "\"$1\":#")
+            .into_owned();
 
     if without_ids == summary {
         return without_ids;
@@ -481,6 +490,320 @@ async fn resuming_twice_does_nothing_the_second_time(app: Application) -> larave
 
     assert_eq!(steps(run.id).await?.len(), before);
     assert_eq!(Ticket::query().count().await?, 1);
+
+    Ok(())
+}
+
+/* ───────────── Phase 3: RAG, hard memory and soft memory between runs ───────────── */
+
+const POLICY: &str = "\
+Política de reembolso da Colmeia.
+
+O prazo para pedir reembolso é de 30 dias corridos a partir da compra, pelo portal do cliente.";
+
+async fn ingest_policy() -> laravel::Result<i64> {
+    documents::ingest(
+        &HashingEmbedder,
+        "Política de reembolso",
+        "politica-reembolso.md",
+        POLICY,
+    )
+    .await
+}
+
+async fn execute_after(slug: &str, input: &str, previous: &Run) -> laravel::Result<Run> {
+    let agent = agent(slug).await?;
+    let run = create!(Run {
+        agent: &agent,
+        mode: agent.mode,
+        input,
+        previous_run_id: previous.id,
+    })
+    .await?;
+
+    Harness::from_config().execute(run.id).await
+}
+
+async fn step_of(run_id: i64, kind: StepKind) -> laravel::Result<RunStep> {
+    Ok(steps(run_id)
+        .await?
+        .into_iter()
+        .find(|step| step.kind == kind)
+        .unwrap_or_else(|| panic!("no {kind:?} step in run {run_id}")))
+}
+
+#[laravel::test]
+async fn rag_answer_cites_the_source_and_changes_without_the_document(_app: Application) -> laravel::Result<()> {
+    // A: empty knowledge base → the agent says it does not know.
+    let without = execute("pesquisador", "#rag qual o prazo de reembolso?").await?;
+    let without_output = without.output.clone().unwrap_or_default();
+    assert_eq!(without.status, RunStatus::Succeeded);
+    assert!(without_output.contains("Não encontrei"), "{without_output}");
+    insta::assert_snapshot!("rag_sem_documento", timeline(without.id).await?);
+
+    // B: same question after ingesting the policy → the answer quotes the excerpt and its source.
+    ingest_policy().await?;
+    let with = execute("pesquisador", "#rag qual o prazo de reembolso?").await?;
+    let with_output = with.output.clone().unwrap_or_default();
+    assert!(with_output.contains("fonte: politica-reembolso.md"), "{with_output}");
+    assert!(with_output.contains("30 dias corridos"), "{with_output}");
+    assert_ne!(with_output, without_output);
+
+    let retrieval = step_of(with.id, StepKind::Retrieval).await?;
+    assert_eq!(retrieval.payload["query"], "qual o prazo de reembolso?");
+    assert_eq!(retrieval.payload["hits"][0]["document"], "Política de reembolso");
+    assert!(retrieval.payload["hits"][0]["score"].as_f64().unwrap() > 0.3);
+    insta::assert_snapshot!("rag_com_documento", timeline(with.id).await?);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_remembered_fact_reaches_the_next_run_automatically(_app: Application) -> laravel::Result<()> {
+    let learn = execute("pesquisador", "#lembrar O deploy de produção acontece às sextas").await?;
+    assert_eq!(learn.status, RunStatus::Succeeded);
+    insta::assert_snapshot!("lembrar", timeline(learn.id).await?);
+
+    let memory = Memory::query().first_or_fail().await?;
+    assert_eq!(memory.content, "O deploy de produção acontece às sextas");
+    assert_eq!(memory.source_run_id, Some(learn.id));
+    let remember = step_of(learn.id, StepKind::Memory).await?;
+    assert_eq!(remember.payload["operation"], "remember");
+
+    // The next run gets the fact in its system prompt without calling any tool.
+    let ask = execute("pesquisador", "#recordar quando é o deploy de produção?").await?;
+    let output = ask.output.clone().unwrap_or_default();
+    assert!(output.contains("O deploy de produção acontece às sextas"), "{output}");
+    let recall = step_of(ask.id, StepKind::Memory).await?;
+    assert_eq!(recall.payload["operation"], "recall");
+    assert_eq!(
+        recall.payload["items"],
+        json!(["O deploy de produção acontece às sextas"])
+    );
+    assert!(recall.seq < step_of(ask.id, StepKind::LlmCall).await?.seq);
+    insta::assert_snapshot!("recordar", timeline(ask.id).await?);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn without_facts_the_answer_admits_it(_app: Application) -> laravel::Result<()> {
+    let run = execute("pesquisador", "#recordar quando é o deploy?").await?;
+
+    assert!(run.output.unwrap_or_default().contains("Não tenho nenhum fato"));
+    assert!(
+        steps(run.id).await?.iter().all(|step| step.kind != StepKind::Memory),
+        "no memory step when nothing was recalled"
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn facts_belong_to_their_agent(_app: Application) -> laravel::Result<()> {
+    execute("pesquisador", "#lembrar O deploy de produção acontece às sextas").await?;
+
+    let other = execute("operador", "#recordar quando é o deploy de produção?").await?;
+
+    assert!(other.output.unwrap_or_default().contains("Não tenho nenhum fato"));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn remembering_the_same_fact_twice_keeps_one(_app: Application) -> laravel::Result<()> {
+    execute("pesquisador", "#lembrar O deploy de produção acontece às sextas").await?;
+    let again = execute("pesquisador", "#lembrar O deploy de produção acontece às sextas").await?;
+
+    assert_eq!(Memory::query().count().await?, 1);
+    let result = step_of(again.id, StepKind::ToolResult).await?;
+    assert_eq!(result.payload["output"]["saved"], false);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn an_agent_without_remember_fact_cannot_store(_app: Application) -> laravel::Result<()> {
+    let run = execute("operador", "#lembrar O deploy de produção acontece às sextas").await?;
+
+    assert_eq!(Memory::query().count().await?, 0);
+    assert!(run.output.unwrap_or_default().contains("não tem permissão"));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn the_remember_tool_masks_pii_before_storing(_app: Application) -> laravel::Result<()> {
+    let run = queue_run("pesquisador", "teste direto da tool", None).await?;
+    let agent = agent("pesquisador").await?;
+    let harness = Harness::from_config();
+    let settings = harness.settings.clone();
+    let context = ToolContext {
+        run: &run,
+        agent: &agent,
+        settings: &settings,
+        harness: &harness,
+    };
+
+    let output = REGISTRY
+        .get("remember_fact")
+        .unwrap()
+        .execute(
+            &json!({ "fact": "O gerente é joao.silva@colmeia.dev, telefone (11) 98765-4321, senha: hunter2hunter2" }),
+            &context,
+        )
+        .await
+        .unwrap();
+
+    let stored = Memory::query().first_or_fail().await?.content;
+    for leaked in ["joao.silva@colmeia.dev", "98765-4321", "hunter2hunter2"] {
+        assert!(!stored.contains(leaked), "{stored}");
+        assert!(!output.to_string().contains(leaked));
+    }
+    assert!(stored.contains("[e-mail oculto]"));
+
+    let remember = step_of(run.id, StepKind::Memory).await?;
+    assert!(!remember.payload.to_string().contains("joao.silva"));
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn memoria_looks_facts_up_with_the_recall_tool(_app: Application) -> laravel::Result<()> {
+    execute("pesquisador", "#lembrar A base de conhecimento usa pgvector").await?;
+
+    let run = execute("pesquisador", "#memoria pgvector na base").await?;
+
+    assert!(
+        run.output
+            .unwrap_or_default()
+            .contains("Encontrei na memória: A base de conhecimento usa pgvector")
+    );
+    insta::assert_snapshot!("memoria", timeline(run.id).await?);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_run_continues_the_conversation_of_a_previous_run(_app: Application) -> laravel::Result<()> {
+    let first = execute("pesquisador", "qual o prazo de reembolso?").await?;
+
+    let next = execute_after("pesquisador", "#continuar", &first).await?;
+
+    let output = next.output.clone().unwrap_or_default();
+    assert!(
+        output.contains("antes você disse \"qual o prazo de reembolso?\""),
+        "{output}"
+    );
+    assert!(output.contains("Sou o agente pesquisador"), "{output}");
+    let window = step_of(next.id, StepKind::Memory).await?;
+    assert_eq!(window.payload["operation"], "soft_window");
+    assert_eq!(window.payload["items"].as_array().unwrap().len(), 2);
+    insta::assert_snapshot!("continuar", timeline(next.id).await?);
+
+    // Without a previous run there is nothing to continue.
+    let alone = execute("pesquisador", "#continuar").await?;
+    assert!(alone.output.unwrap_or_default().contains("Não há conversa anterior"));
+
+    Ok(())
+}
+
+fn tiny_soft_window() -> Application {
+    app::testing::configure().with_env("SOFT_MEMORY_WINDOW", "2").create()
+}
+
+#[laravel::test(app = tiny_soft_window)]
+async fn older_messages_of_a_long_conversation_are_summarized(_app: Application) -> laravel::Result<()> {
+    let mut previous = execute("pesquisador", "Primeira pergunta. Com detalhe.").await?;
+    for input in ["Segunda pergunta.", "Terceira pergunta."] {
+        previous = execute_after("pesquisador", input, &previous).await?;
+    }
+
+    let last = execute_after("pesquisador", "#continuar", &previous).await?;
+
+    let window = step_of(last.id, StepKind::Memory).await?;
+    let items: Vec<String> = serde_json::from_value(window.payload["items"].clone()).unwrap();
+    assert_eq!(items.len(), 3, "summary + 2 messages: {items:?}");
+    assert!(
+        items[0].starts_with("Resumo extrativo de 4 mensagem(ns)"),
+        "{}",
+        items[0]
+    );
+    assert!(items[0].contains("Usuário: Primeira pergunta."));
+    assert!(!items[0].contains("Com detalhe"));
+    assert!(items[1].starts_with("Usuário: Terceira pergunta."));
+    assert!(
+        last.output
+            .unwrap_or_default()
+            .contains("antes você disse \"Terceira pergunta.\""),
+        "the verbatim window is the newest exchange"
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_resumed_run_keeps_its_recalled_facts_and_history(app: Application) -> laravel::Result<()> {
+    // The operador has no `remember_fact`: its fact is stored directly.
+    let operador = agent("operador").await?;
+    memories::remember(
+        &HashingEmbedder,
+        operador.id,
+        "Tickets de deploy vão para a equipe de plataforma",
+        None,
+    )
+    .await?;
+
+    let first = execute("operador", "bom dia").await?;
+    let paused = execute_after("operador", "#ticket deploy lento", &first).await?;
+    assert_eq!(paused.status, RunStatus::AwaitingApproval);
+    let approval = pending_approval(paused.id).await?;
+
+    app.post(format!("/api/approvals/{}/approve", approval.id))
+        .json(json!({}))
+        .await
+        .assert_ok();
+
+    let resumed = Run::find_or_fail(paused.id).await?;
+    assert_eq!(resumed.status, RunStatus::Succeeded);
+    let kinds: Vec<StepKind> = steps(paused.id).await?.iter().map(|step| step.kind).collect();
+    assert_eq!(
+        kinds.iter().filter(|kind| **kind == StepKind::Memory).count(),
+        2,
+        "{kinds:?}"
+    );
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn pii_in_tool_arguments_never_reaches_the_ledger_but_the_tool_gets_it(app: Application) -> laravel::Result<()> {
+    let run = execute("operador", "#chamado-com-contato deploy quebrado").await?;
+    assert_eq!(run.status, RunStatus::AwaitingApproval);
+    let approval = pending_approval(run.id).await?;
+
+    // The human reviewing the approval sees the masked arguments.
+    let listed = app.get("/api/approvals?status=pending").await.json().to_string();
+    assert!(!listed.contains("maria.souza@empresa.com.br") && listed.contains("[e-mail oculto]"));
+
+    app.post(format!("/api/approvals/{}/approve", approval.id))
+        .json(json!({}))
+        .await
+        .assert_ok();
+
+    let run = Run::find_or_fail(run.id).await?;
+    assert_eq!(run.status, RunStatus::Succeeded);
+
+    let ledger = serde_json::to_string(&steps(run.id).await?).unwrap();
+    for leaked in ["maria.souza@empresa.com.br", "98765-4321"] {
+        assert!(!ledger.contains(leaked), "{leaked} leaked into the ledger");
+    }
+    assert!(ledger.contains("[e-mail oculto]"));
+
+    // Execution used the original arguments the model sent.
+    let ticket = Ticket::query().first_or_fail().await?;
+    assert!(ticket.body.contains("maria.souza@empresa.com.br"));
+    insta::assert_snapshot!("chamado_contato", timeline(run.id).await?);
 
     Ok(())
 }

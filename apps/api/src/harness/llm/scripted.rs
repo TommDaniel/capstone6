@@ -4,11 +4,14 @@ use async_trait::async_trait;
 use serde::Deserialize;
 use serde_json::Value;
 
+use super::template::Scope;
 use super::{ChatMessage, ChatRequest, ChatResponse, LlmError, LlmProvider, Role, ToolCall, Usage};
 
 /// A deterministic "LLM" driven by the JSON scenarios in `resources/scenarios/` (ADR 0011).
-/// It is stateless: the turn to play is the number of assistant messages already in the
-/// conversation, so a run rebuilt from the ledger after a pause continues exactly where it stopped.
+/// It is stateless: the turn to play is the number of assistant messages after the current user
+/// message, so a run rebuilt from the ledger after a pause continues exactly where it stopped, and
+/// a run that continues an earlier conversation (soft memory) starts its own scenario from turn 1.
+/// Texts and tool arguments may use placeholders filled from the request (`template.rs`).
 pub struct ScriptedProvider {
     scenarios: &'static [Scenario],
 }
@@ -34,6 +37,9 @@ pub struct Turn {
     /// Played instead of `content` when the previous tool result failed (e.g. a human denied it).
     #[serde(default)]
     pub content_if_error: Option<String>,
+    /// Played instead of `content` when one of its placeholders has no value (e.g. no RAG hit).
+    #[serde(default)]
+    pub content_if_unresolved: Option<String>,
     #[serde(default)]
     pub tool_calls: Vec<ScriptedCall>,
 }
@@ -44,7 +50,7 @@ pub struct ScriptedCall {
     pub arguments: Value,
 }
 
-const SCENARIO_FILES: [&str; 11] = [
+const SCENARIO_FILES: [&str; 17] = [
     include_str!("../../../resources/scenarios/args_invalidos.json"),
     include_str!("../../../resources/scenarios/calc.json"),
     include_str!("../../../resources/scenarios/ticket.json"),
@@ -53,6 +59,12 @@ const SCENARIO_FILES: [&str; 11] = [
     include_str!("../../../resources/scenarios/loop_infinito.json"),
     include_str!("../../../resources/scenarios/delegar.json"),
     include_str!("../../../resources/scenarios/vazar_pii.json"),
+    include_str!("../../../resources/scenarios/rag.json"),
+    include_str!("../../../resources/scenarios/lembrar.json"),
+    include_str!("../../../resources/scenarios/recordar.json"),
+    include_str!("../../../resources/scenarios/memoria.json"),
+    include_str!("../../../resources/scenarios/continuar.json"),
+    include_str!("../../../resources/scenarios/chamado_contato.json"),
     include_str!("../../../resources/scenarios/maestro_padrao.json"),
     include_str!("../../../resources/scenarios/revisor_padrao.json"),
     include_str!("../../../resources/scenarios/padrao.json"),
@@ -118,31 +130,41 @@ impl LlmProvider for ScriptedProvider {
     }
 
     async fn complete(&self, request: &ChatRequest) -> Result<ChatResponse, LlmError> {
-        let input = first_user_text(&request.messages);
+        let input = Scope::new(&request.agent_slug, None, &request.messages)
+            .input()
+            .to_owned();
         let scenario = self
             .scenario_for(&request.agent_slug, &input)
             .ok_or_else(|| LlmError::NoScenario(request.agent_slug.clone()))?;
 
-        let index = request
-            .messages
-            .iter()
-            .filter(|message| message.role == Role::Assistant)
-            .count();
+        let scope = Scope::new(&request.agent_slug, scenario.trigger.as_deref(), &request.messages);
 
-        Ok(play(scenario, index, request, &input))
+        Ok(play(scenario, turns_played(&request.messages), request, &scope))
     }
 }
 
-fn play(scenario: &Scenario, index: usize, request: &ChatRequest, input: &str) -> ChatResponse {
+/// Assistant turns after the current (last) user message.
+fn turns_played(messages: &[ChatMessage]) -> usize {
+    let current = messages
+        .iter()
+        .rposition(|message| message.role == Role::User)
+        .map_or(0, |index| index + 1);
+
+    messages[current..]
+        .iter()
+        .filter(|message| message.role == Role::Assistant)
+        .count()
+}
+
+fn play(scenario: &Scenario, index: usize, request: &ChatRequest, scope: &Scope) -> ChatResponse {
     let turn = pick_turn(scenario, index);
     let tool_calls: Vec<ToolCall> = match (turn, request.allow_tools) {
-        (Some(turn), true) => calls_of(scenario, index, turn),
+        (Some(turn), true) => calls_of(scenario, index, turn, scope),
         _ => Vec::new(),
     };
 
     let content = turn
-        .and_then(|turn| turn_text(turn, last_tool_failed(&request.messages)))
-        .map(|text| render(&text, &request.agent_slug, input))
+        .and_then(|turn| turn_text(turn, last_tool_failed(&request.messages), scope))
         .or_else(|| turn.is_none().then(|| "Fim do roteiro de demonstração.".to_owned()));
 
     ChatResponse {
@@ -163,36 +185,31 @@ fn pick_turn(scenario: &Scenario, index: usize) -> Option<&Turn> {
     }
 }
 
-fn calls_of(scenario: &Scenario, index: usize, turn: &Turn) -> Vec<ToolCall> {
+fn calls_of(scenario: &Scenario, index: usize, turn: &Turn, scope: &Scope) -> Vec<ToolCall> {
     turn.tool_calls
         .iter()
         .enumerate()
         .map(|(position, call)| ToolCall {
             id: format!("call_{}_{}_{}", scenario.name, index + 1, position + 1),
             name: call.name.clone(),
-            arguments: call.arguments.clone(),
+            arguments: scope.render_value(&call.arguments),
         })
         .collect()
 }
 
-fn turn_text(turn: &Turn, last_tool_failed: bool) -> Option<String> {
-    if last_tool_failed && turn.content_if_error.is_some() {
-        return turn.content_if_error.clone();
+/// Error text after a failed tool; otherwise `content`, or `content_if_unresolved` when a
+/// placeholder of `content` has no value.
+fn turn_text(turn: &Turn, last_tool_failed: bool, scope: &Scope) -> Option<String> {
+    if last_tool_failed && let Some(text) = &turn.content_if_error {
+        return scope.render(text).or_else(|| Some(text.clone()));
     }
 
-    turn.content.clone()
-}
+    let content = turn.content.as_deref()?;
 
-fn render(text: &str, agent: &str, input: &str) -> String {
-    text.replace("{{agent}}", agent).replace("{{input}}", input)
-}
-
-fn first_user_text(messages: &[ChatMessage]) -> String {
-    messages
-        .iter()
-        .find(|message| message.role == Role::User)
-        .and_then(|message| message.content.clone())
-        .unwrap_or_default()
+    scope.render(content).or_else(|| {
+        let fallback = turn.content_if_unresolved.as_deref().unwrap_or(content);
+        Some(scope.render(fallback).unwrap_or_else(|| fallback.to_owned()))
+    })
 }
 
 fn last_tool_failed(messages: &[ChatMessage]) -> bool {
@@ -239,6 +256,18 @@ mod tests {
             provider.scenario_for("revisor", "qualquer").unwrap().name,
             "revisor_padrao"
         );
+    }
+
+    #[test]
+    fn only_turns_after_the_current_message_count() {
+        let earlier = vec![
+            ChatMessage::user("oi"),
+            ChatMessage::assistant(Some("olá".into()), vec![]),
+            ChatMessage::user("#calc 1+1"),
+        ];
+
+        assert_eq!(turns_played(&earlier), 0);
+        assert_eq!(turns_played(&[ChatMessage::system("x")]), 0);
     }
 
     #[test]

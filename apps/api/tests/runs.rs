@@ -260,3 +260,54 @@ async fn cancelling_a_paused_run_closes_its_approval(app: Application) -> larave
 
     Ok(())
 }
+
+#[laravel::test]
+async fn a_run_can_continue_a_finished_run_of_the_same_agent(app: Application) -> laravel::Result<()> {
+    app.post("/api/runs")
+        .json(json!({ "agent_slug": "pesquisador", "input": "qual o prazo de reembolso?" }))
+        .await
+        .assert_status(202);
+    let previous = Run::query().first_or_fail().await?;
+
+    app.post("/api/runs")
+        .json(json!({ "agent_slug": "pesquisador", "input": "#continuar", "previous_run_id": previous.id }))
+        .await
+        .assert_status(202)
+        .assert_json(json!({ "previous_run_id": previous.id, "parent_run_id": null }));
+
+    let run = Run::query()
+        .filter(Run::previous_run_id.eq(previous.id))
+        .first_or_fail()
+        .await?;
+    app.get(format!("/api/runs/{}", run.id))
+        .await
+        .assert_json_path("previous_run_id", previous.id)
+        .assert_json_path("steps.2.kind", "memory")
+        .assert_json_path("steps.2.payload.operation", "soft_window")
+        .assert_json_path_where("output", |output: String| output.contains("qual o prazo de reembolso?"));
+    app.get(format!("/api/runs/{}", previous.id))
+        .await
+        .assert_json_path("previous_run_id", serde_json::Value::Null);
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn a_conversation_only_continues_with_the_same_agent_after_it_finished(app: Application) -> laravel::Result<()> {
+    let maestro = agent("maestro").await?;
+    let pesquisador = agent("pesquisador").await?;
+    let other_agent = run_for(&maestro, RunStatus::Succeeded).await?;
+    let still_running = run_for(&pesquisador, RunStatus::Running).await?;
+
+    for previous_run_id in [json!(other_agent.id), json!(still_running.id), json!(999_999_999)] {
+        app.post("/api/runs")
+            .json(json!({ "agent_slug": "pesquisador", "input": "oi", "previous_run_id": previous_run_id }))
+            .await
+            .assert_unprocessable()
+            .assert_invalid(&["previous_run_id"]);
+    }
+
+    assert_eq!(Run::query().count().await?, 2);
+
+    Ok(())
+}

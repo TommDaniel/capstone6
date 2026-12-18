@@ -39,6 +39,9 @@ services:
       JEV_MODEL: ${JEV_MODEL:-~typesafe/jev-latest}
       GITHUB_TOKEN: ${GITHUB_TOKEN:-}
       FETCH_URL_ALLOWLIST: ${FETCH_URL_ALLOWLIST:-}
+      # Embeddings locais (ADR 0009): fastembed = modelo MiniLM embutido na imagem; hashing = determinístico, sem modelo.
+      EMBEDDER: ${EMBEDDER:-fastembed}
+      SOFT_MEMORY_WINDOW: ${SOFT_MEMORY_WINDOW:-6}
     ports:
       - "8080:8080"
     depends_on:
