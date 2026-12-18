@@ -4,7 +4,7 @@ import { MODE_LABEL } from "@/features/agents/labels";
 import { truncate } from "@/lib/format";
 import { Badge } from "@/ui/Badge";
 import { limitLabel, TRIGGER_LABEL } from "../../status";
-import { CodeLine, Meta, MetaList, Quote } from "./parts";
+import { CodeLine, MarkdownQuote, Meta, MetaList, Quote } from "./parts";
 
 export function InputDetail({ payload }: { payload: StepPayloads["input"] }) {
   return (
@@ -19,7 +19,7 @@ export function InputDetail({ payload }: { payload: StepPayloads["input"] }) {
 }
 
 export function OutputDetail({ payload }: { payload: StepPayloads["output"] }) {
-  return <Quote>{truncate(payload.text, 800)}</Quote>;
+  return <MarkdownQuote>{truncate(payload.text, 800)}</MarkdownQuote>;
 }
 
 /** `error`: a mensagem e, se foi um limite do harness, qual limite. */

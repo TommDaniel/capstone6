@@ -2,6 +2,7 @@ import type { Run } from "@colmeia/contracts";
 import { ArrowUpRight, History } from "lucide-react";
 import { Link } from "react-router";
 import { truncate } from "@/lib/format";
+import { Markdown } from "@/ui/Markdown";
 import { Skeleton } from "@/ui/Skeleton";
 import { RunStatusBadge } from "./RunStatusBadge";
 
@@ -59,7 +60,9 @@ function PreviousExchange({ previous, loading, agentName }: { previous: Run | un
       </div>
       <div>
         <dt className="text-xs font-medium text-ink-faint">{agentName}</dt>
-        <dd className="mt-0.5 text-pretty whitespace-pre-line text-ink-muted">{previous.output ? truncate(previous.output, 360) : <em className="text-ink-faint">sem resposta</em>}</dd>
+        <dd className="mt-0.5 text-pretty text-ink-muted">
+          {previous.output ? <Markdown variant="compact" className="max-w-none">{truncate(previous.output, 360)}</Markdown> : <em className="text-ink-faint">sem resposta</em>}
+        </dd>
       </div>
     </dl>
   );

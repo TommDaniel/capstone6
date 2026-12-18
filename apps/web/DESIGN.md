@@ -109,6 +109,12 @@ Fase 3: `ScoreMeter` (similaridade de um trecho do RAG: barra de **sálvia** + n
 na hora, e o selo "novo"/o aviso de status continuam dizendo o que mudou). No documento, a célula de favo carrega
 o **número de trechos**; na memória, cada fato é uma célula pequena de sálvia. A conversa encadeada usa borda
 **tracejada** (o que veio antes, não é este run) ligada ao "Pedido" por um fio tracejado.
+Markdown do modelo: `Markdown` (`variant` `prose` na Resposta, `compact` nos steps e na conversa anterior), estilos
+em `.md-favo`. Herda tamanho, entrelinha e cor do contêiner; `strong` sobe para `ink` (a ênfase aparece até em
+texto `ink-muted`); títulos em Bricolage com tracking `-0.02em`; código inline e em bloco em JetBrains Mono sobre
+`canvas` com borda `line-soft`; marcadores de lista em `ink-faint`; citação com fio de mel 45%; links em mel
+sublinhados; tabela com cabeçalho `surface-2`. Nada de HTML cru: links só http/https, imagens viram link
+(ver README, "Markdown das respostas").
 Todo controle interativo tem: padrão, hover, foco visível (anel de mel 2px com offset), ativo,
 desabilitado e, quando aplica, carregando.
 
@@ -126,3 +132,4 @@ desabilitado e, quando aplica, carregando.
 | `SpotlightCard` | React Bits (reactbits.dev, MIT + Commons Clause) | reescrito enxuto com variáveis CSS, cor de mel dos tokens, desligado em reduced-motion |
 | `HoneycombField` | geometria hexagonal do `ShapeGrid` do React Bits | SVG estático com algumas células "respirando" via CSS; sem canvas |
 | Ícones | lucide-react (ISC) | traço 1.75 em todo o app |
+| `Markdown` | react-markdown + remark-gfm + remark-breaks (MIT) | sem `rehype-raw`; link/imagem/tabela/código próprios; tipografia `.md-favo` com os tokens |

@@ -121,6 +121,20 @@ describe("StepDetail: renderização por kind", () => {
     expect(screen.getByText("e mais 2 no payload")).toBeInTheDocument();
   });
 
+  it("llm_call e output renderizam o markdown do modelo (sem símbolos crus nem HTML ativo)", () => {
+    const content = "**Resumo**\n\n- `kubectl` <img src=x onerror=alert(1)>\n- [doc](javascript:alert(1))";
+    const { container } = show(
+      makeStep(3, "llm_call", { summary: "respondeu", iteration: 1, model: "openai/x", tokens_in: 1, tokens_out: 1, cost_usd: 0, finish_reason: "stop", content }),
+    );
+    expect(container.querySelector("strong")).toHaveTextContent("Resumo");
+    expect(container.querySelector("li code")).toHaveTextContent("kubectl");
+    expect(container.querySelector("img, script, a[href^='javascript']")).toBeNull();
+    expect(container.textContent).not.toContain("**");
+    show(makeStep(9, "output", { summary: "fim", text: "## Pronto\n\n1. um" }));
+    expect(screen.getByText("Pronto")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Pronto" })).toBeNull();
+  });
+
   it("payload antigo (sem summary) não renderiza detalhe", () => {
     const { container } = show(makeStep(1, "llm_call", { model: "x" }));
     expect(container).toBeEmptyDOMElement();

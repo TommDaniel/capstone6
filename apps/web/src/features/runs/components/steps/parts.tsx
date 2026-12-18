@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/ui/cn";
+import { Markdown } from "@/ui/Markdown";
 
 /** Linha de metadados de um step: pares termo/valor curtos, quebrando linha no mobile. */
 export function MetaList({ children, label, className }: { children: ReactNode; label?: string; className?: string }) {
@@ -25,6 +26,15 @@ export function Quote({ children, className }: { children: ReactNode; className?
   return (
     <blockquote className={cn("mt-2 max-w-[72ch] border-l-2 border-line pl-3 text-sm leading-relaxed whitespace-pre-wrap text-ink", className)}>
       {children}
+    </blockquote>
+  );
+}
+
+/** Texto escrito pelo modelo (resposta, conteúdo do LLM, tarefa delegada): mesma citação, com markdown seguro. */
+export function MarkdownQuote({ children, className }: { children: string; className?: string }) {
+  return (
+    <blockquote className={cn("mt-2 max-w-[72ch] border-l-2 border-line pl-3 text-sm leading-relaxed text-ink", className)}>
+      <Markdown variant="compact">{children}</Markdown>
     </blockquote>
   );
 }

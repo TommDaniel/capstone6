@@ -4,6 +4,7 @@ import { Gauge } from "lucide-react";
 import { formatCost, formatDateTime, formatDuration, formatNumber } from "@/lib/format";
 import { CombMeter } from "@/ui/CombMeter";
 import { SectionCard } from "@/ui/Card";
+import { Markdown } from "@/ui/Markdown";
 import { STATUS_META, TRIGGER_LABEL, limitLabel } from "../status";
 import { RunStatusBadge } from "./RunStatusBadge";
 
@@ -59,7 +60,7 @@ export function RunIO({ run }: { run: Run }) {
       ) : null}
       <SectionCard heading="Resposta">
         {run.output ? (
-          <p className="max-w-[72ch] text-sm leading-relaxed whitespace-pre-wrap text-ink">{run.output}</p>
+          <Markdown className="text-sm leading-relaxed text-ink">{run.output}</Markdown>
         ) : (
           <p className="text-sm text-ink-faint">{STATUS_META[run.status].active ? "O run ainda não terminou." : "Este run terminou sem resposta."}</p>
         )}

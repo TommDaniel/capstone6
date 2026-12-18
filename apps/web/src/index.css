@@ -99,3 +99,196 @@
     color: var(--c-ink-muted);
   }
 }
+
+/*
+ * Markdown do modelo (`src/ui/Markdown.tsx`).
+ * O que: tipografia de leitura para respostas dos agentes, nos dois temas, só com tokens.
+ * Por quê CSS de descendentes (e não classes em cada componente): o markdown gera muitos elementos
+ * (p, li, code, th…); um bloco só mantém a escala coerente e o JSX enxuto.
+ * Como: herda tamanho, entrelinha e cor do contêiner (o step usa ink-muted, a Resposta usa ink); `strong` sobe
+ * para `ink` para a ênfase aparecer mesmo em texto secundário. Ritmo vertical em `em` (escala junto).
+ */
+@layer components {
+  .md-favo {
+    max-width: 72ch;
+    overflow-wrap: anywhere;
+
+    & > :first-child {
+      margin-top: 0;
+    }
+    & > :last-child {
+      margin-bottom: 0;
+    }
+    & :where(p, ul, ol, blockquote, pre, .md-table, hr) {
+      margin-block: 0.7em;
+    }
+    & strong {
+      font-weight: 650;
+      color: var(--c-ink);
+    }
+    & em {
+      font-style: italic;
+    }
+    & del {
+      color: var(--c-ink-faint);
+    }
+
+    & .md-h {
+      font-family: var(--font-display);
+      font-weight: 650;
+      letter-spacing: -0.02em;
+      line-height: 1.3;
+      color: var(--c-ink);
+      text-wrap: balance;
+      margin-top: 1.4em;
+      margin-bottom: 0.45em;
+    }
+    & .md-h1 {
+      font-size: var(--text-lg);
+    }
+    & .md-h2 {
+      font-size: var(--text-base);
+    }
+    & .md-h3 {
+      font-size: inherit;
+    }
+
+    & :is(ul, ol) {
+      padding-left: 1.35em;
+    }
+    & ul {
+      list-style: disc;
+    }
+    & ul ul {
+      list-style: circle;
+    }
+    & ol {
+      list-style: decimal;
+    }
+    & li {
+      padding-left: 0.2em;
+    }
+    & li + li {
+      margin-top: 0.3em;
+    }
+    & li > :is(ul, ol) {
+      margin-block: 0.3em;
+    }
+    & li::marker {
+      color: var(--c-ink-faint);
+      font-variant-numeric: tabular-nums;
+    }
+    /* item de lista com parágrafos (lista "solta") não ganha margem dupla */
+    & li > p {
+      margin-block: 0.3em;
+    }
+    & li:has(> input[type="checkbox"]) {
+      list-style: none;
+      margin-left: -1.2em;
+    }
+    & input[type="checkbox"] {
+      accent-color: var(--c-honey);
+      margin-right: 0.45em;
+      vertical-align: -1px;
+    }
+
+    & a {
+      color: var(--c-honey);
+      text-decoration: underline;
+      text-decoration-color: color-mix(in oklch, var(--c-honey) 45%, transparent);
+      text-underline-offset: 3px;
+      transition: text-decoration-color var(--duration-fast) var(--ease-out-expo);
+      &:hover {
+        text-decoration-color: var(--c-honey);
+      }
+    }
+    & .md-image {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.3em;
+      font-size: 0.92em;
+    }
+    & span.md-image {
+      color: var(--c-ink-faint);
+    }
+
+    & code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      color: var(--c-ink);
+      background: var(--c-canvas);
+      border: 1px solid var(--c-line-soft);
+      border-radius: var(--radius-sm);
+      padding: 0.08em 0.35em;
+      overflow-wrap: anywhere;
+    }
+    & pre {
+      overflow-x: auto;
+      background: var(--c-canvas);
+      border: 1px solid var(--c-line-soft);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.8rem;
+      font-size: var(--text-xs);
+      line-height: 1.6;
+      & code {
+        display: block;
+        font-size: inherit;
+        background: none;
+        border: 0;
+        padding: 0;
+        white-space: pre;
+        overflow-wrap: normal;
+      }
+    }
+
+    & blockquote {
+      border-left: 2px solid color-mix(in oklch, var(--c-honey) 45%, var(--c-line));
+      padding-left: 0.85em;
+      color: var(--c-ink-muted);
+    }
+    & hr {
+      border: 0;
+      border-top: 1px solid var(--c-line-soft);
+    }
+
+    & .md-table {
+      overflow-x: auto;
+      border: 1px solid var(--c-line-soft);
+      border-radius: var(--radius-md);
+    }
+    & table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92em;
+      font-variant-numeric: tabular-nums;
+    }
+    & :is(th, td) {
+      padding: 0.4em 0.75em;
+      text-align: left;
+      vertical-align: top;
+    }
+    & th {
+      font-weight: 600;
+      color: var(--c-ink);
+      background: var(--c-surface-2);
+      border-bottom: 1px solid var(--c-line);
+    }
+    & tr + tr td {
+      border-top: 1px solid var(--c-line-soft);
+    }
+  }
+
+  /* Variante dos steps e da conversa anterior: títulos menores, ritmo mais apertado. */
+  .md-compact {
+    & .md-h {
+      font-family: var(--font-sans);
+      font-size: inherit;
+      letter-spacing: 0;
+      margin-top: 0.9em;
+      margin-bottom: 0.3em;
+    }
+    & :where(p, ul, ol, blockquote, pre, .md-table, hr) {
+      margin-block: 0.5em;
+    }
+  }
+}

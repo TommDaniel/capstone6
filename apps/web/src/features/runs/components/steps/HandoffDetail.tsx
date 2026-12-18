@@ -2,7 +2,7 @@ import type { StepPayloads } from "@colmeia/contracts";
 import { ArrowUpRight } from "lucide-react";
 import { Link } from "react-router";
 import { TRIGGER_LABEL } from "../../status";
-import { Quote } from "./parts";
+import { MarkdownQuote } from "./parts";
 
 /** `handoff`: para quem a tarefa foi passada, a tarefa e o link para o run filho. */
 export function HandoffDetail({ payload }: { payload: StepPayloads["handoff"] }) {
@@ -14,7 +14,7 @@ export function HandoffDetail({ payload }: { payload: StepPayloads["handoff"] })
           {payload.to_agent}
         </Link>
       </p>
-      {payload.task ? <Quote>{payload.task}</Quote> : null}
+      {payload.task ? <MarkdownQuote>{payload.task}</MarkdownQuote> : null}
       <Link
         to={`/runs/${payload.child_run_id}`}
         className="inline-flex items-center gap-1.5 rounded-md border border-honey/35 px-2.5 py-1 text-xs font-medium text-honey transition-colors hover:bg-honey/10"

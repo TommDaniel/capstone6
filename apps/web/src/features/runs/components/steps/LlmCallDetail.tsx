@@ -3,7 +3,7 @@ import { ModelName } from "@/features/agents/components/ModelName";
 import { EFFORT_LABEL } from "@/features/agents/labels";
 import { formatCost, formatNumber, truncate } from "@/lib/format";
 import { formatToolCall } from "../../steps";
-import { CodeLine, Meta, MetaList, Quote } from "./parts";
+import { CodeLine, MarkdownQuote, Meta, MetaList } from "./parts";
 
 const FINISH_LABEL: Record<string, string> = {
   stop: "terminou",
@@ -40,7 +40,7 @@ export function LlmCallDetail({ payload }: { payload: StepPayloads["llm_call"] }
           </ul>
         </div>
       ) : null}
-      {payload.content && toolCalls.length === 0 ? <Quote className="text-ink-muted">{truncate(payload.content, 600)}</Quote> : null}
+      {payload.content && toolCalls.length === 0 ? <MarkdownQuote className="text-ink-muted">{truncate(payload.content, 600)}</MarkdownQuote> : null}
     </>
   );
 }

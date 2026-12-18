@@ -115,6 +115,17 @@ src/
 | Run · conversa | `region "Continuar conversa"` com `textbox "Próxima mensagem para {Agente}"` e `button "Continuar conversa"`; no run novo: `region "Conversa anterior"` com `link "Continua o run #N"`; na ficha `link "Run anterior da conversa #N"` |
 | Run · steps | `list "Trechos encontrados"` com `meter "Similaridade do trecho N"`; memória: `list "Fatos lembrados"` (recall), `"Fatos guardados"` (remember), `"Trocas anteriores"` (soft_window, `<ol>`) |
 
+## Markdown das respostas: o que, por que e como
+
+| | |
+|---|---|
+| **O que** | Texto escrito pelo modelo aparece formatado (negrito, itálico, listas, `código`, blocos de código, citações, tabelas GFM, links): **Resposta** do run, conteúdo do step `llm_call`, step `output`, tarefa do `handoff` e a resposta anterior em **Conversa anterior**. O pedido do usuário, saídas de tools e JSON continuam texto/código puro. |
+| **Por que** | Com modelos reais (OpenRouter) as respostas vêm em markdown e o painel mostrava `**` e `-` crus. |
+| **Por que `react-markdown` (+ `remark-gfm`, `remark-breaks`) e não um renderer próprio** | É a lib consolidada do ecossistema unified/micromark (CommonMark completo, casos de borda como ênfase aninhada e links de referência já resolvidos) e **monta elementos React a partir da árvore, sem `innerHTML`**. Um parser próprio seria menor, mas cada caso de borda viraria um risco de segurança nosso. |
+| **Como (segurança: o conteúdo é não confiável)** | `src/ui/Markdown.tsx`. Sem `rehype-raw` e sem `dangerouslySetInnerHTML`: HTML escrito no texto (`<script>`, `<img onerror>`, `<iframe>`) vira **texto literal** (plugin `remarkHtmlAsText`) e `skipHtml` fica como segunda trava. Toda URL passa por `lib/safeUrl.ts` (lista de **permissão**: só `http`/`https` absolutos; `javascript:`, `data:`, `vbscript:`, relativos etc. viram texto sem `<a>`). Links abrem com `target="_blank" rel="noopener noreferrer"` e avisam "(abre em nova aba)" ao leitor de tela. **Imagens nunca são carregadas** (rastreamento, conteúdo inesperado): viram o link "imagem: {alt}". |
+| **Como (leitura)** | Duas variantes: `prose` (Resposta: títulos do modelo descem para h3–h6, abaixo do h2 da seção) e `compact` (steps e conversa anterior: títulos viram parágrafo em negrito, para não poluir o sumário de títulos da página). Quebra de linha simples vira `<br>` (o modelo escreve listas "à mão" assim). `lib/markdownText.ts` escapa `*` de contas (`(12*7)+3`), que pelo CommonMark virariam itálico (achado no E2E do `#calc`). Tipografia em `.md-favo` (`index.css`), só com tokens; tabelas e blocos de código rolam na horizontal com foco de teclado. `memo` evita refazer o parse a cada evento SSE. |
+| **Testes** | `Markdown.test.tsx` (formatação, títulos por variante, tabela, link seguro e XSS: `<script>`, `<img onerror>`, `<iframe>`, `javascript:`/`data:`/`vbscript:`/relativo, link de referência, imagem), `safeUrl.test.ts`, `markdownText.test.ts` e um caso em `StepDetail.test.tsx`. Verificado no navegador nos dois temas com axe (WCAG 2 AA) sem violações; os snapshots visuais do E2E não mudaram (texto sem markdown sai idêntico). |
+
 ## Direção visual
 
 Ver [`DESIGN.md`](./DESIGN.md): "um run é um favo sendo preenchido". Fundo própolis, acento mel,
@@ -132,7 +143,7 @@ botões `Ver payload do step N` com `aria-expanded` (fase 2: ver a tabela acima)
 
 ## Testes
 
-117 testes Vitest: helpers (`format`, `api`, `jsonTokens`, `steps`, `labels`, `stream`, `form`, `highlight`, formulários de
+154 testes Vitest: helpers (`format`, `api`, `safeUrl`, `markdownText`, `jsonTokens`, `steps`, `labels`, `stream`, `form`, `highlight`, formulários de
 ingestão e memória), hooks (`useKnowledgeSearch`/documentos e `useMemories` na fase 3, `useAgents`, `useRunStream` com `EventSource` falso em `src/test/eventSource.ts`: replay, dedupe, `done`,
 reconexão e fallback), renderização de cada `kind` de step, diálogo de execução (atalho de demo, POST,
 422, Esc), aprovações (aprovar, negar exige motivo), formulário de agente (validação, effort filtrado pelo
@@ -156,4 +167,5 @@ cadastro, 422, confirmação em linha com foco) e conversa encadeada (POST com `
 | Ícones | [lucide-react](https://lucide.dev) | ISC | traço 1.75 |
 | Fontes | Bricolage Grotesque, Hanken Grotesk, JetBrains Mono via [Fontsource](https://fontsource.org) | OFL | self-hosted (funciona offline no Docker) |
 | Animação | [Motion](https://motion.dev) | MIT | entrada da linha do tempo e expansão do payload |
+| Markdown | [react-markdown](https://github.com/remarkjs/react-markdown), [remark-gfm](https://github.com/remarkjs/remark-gfm), [remark-breaks](https://github.com/remarkjs/remark-breaks) | MIT | sem `rehype-raw`; componentes próprios para link (só http/https), imagem (vira link) e tabela/código (rolagem com foco); estilos `.md-favo` com os tokens |
 | Combobox de modelos, diálogo, etiquetas | próprios, seguindo o [ARIA APG](https://www.w3.org/WAI/ARIA/apg/patterns/) (combobox, dialog modal) | — | sem biblioteca: `<dialog>` nativo e radios/checkboxes nativos com a cara dos tokens |
