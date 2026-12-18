@@ -8,6 +8,7 @@
     "studio": "remotion studio src/index.ts",
     "capture": "node scripts/capture.mjs",
     "render": "node scripts/render.mjs",
+    "render:uso-real": "node scripts/render.mjs uso-real",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "complexity": "uvx lizard -l typescript -l tsx -C 10 -w src"

@@ -10,13 +10,13 @@
  * - camera:   [quando, zoom, foco x, foco y] (foco em 0..1 do clipe); interpolado com easing.
  */
 import { cut, type ClipName, type Segment } from "../clips";
-import type { Chapter } from "../components/ChapterRail";
 import type { Tone } from "../theme";
 
 export interface Demo {
   id: string;
   clip: ClipName;
-  chapter: Chapter;
+  /** Capítulo no trilho do topo (do tutorial ou do exemplo de uso). */
+  chapter: string;
   kicker: string;
   tone: Tone;
   title: string;
@@ -27,7 +27,7 @@ export interface Demo {
 }
 
 /** Zoom que entra em `from`, segura até `to` e volta ao quadro inteiro. */
-function focus(from: string, to: string, zoom: number, x: number, y: number, back: string): Array<[string, number, number, number]> {
+export function focus(from: string, to: string, zoom: number, x: number, y: number, back: string): Array<[string, number, number, number]> {
   return [
     [from, 1, x, y],
     [`${from}+0.7`, zoom, x, y],

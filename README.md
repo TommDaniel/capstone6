@@ -12,6 +12,18 @@
 repositório dentro do README, por isso a prévia é um GIF com link. O vídeo foi feito em
 [Remotion](https://www.remotion.dev/) (`apps/video`) com capturas reais do painel.
 
+### Exemplo de uso (modelos reais)
+
+[![Exemplo de uso com modelos reais](docs/video/uso-real-preview.gif)](docs/video/colmeia-uso-real.mp4)
+
+Em 51 s ([`docs/video/colmeia-uso-real.mp4`](docs/video/colmeia-uso-real.mp4)), dois pedidos reais pelo
+painel, com os modelos de verdade via OpenRouter. No primeiro, o Operador pede `create_ticket`, o run pausa
+e uma pessoa aprova. No segundo, o Maestro delega uma conta (o JEV confirma o "operador" com 100% de
+confiança) e o Revisor confere em cadeia. Os 4 runs do vídeo custaram **US$ 0,0011** (6.796 tokens). A
+gravação inteira, com os testes de roteiro e uma regravação, gastou US$ 0,0025. As esperas dos modelos
+estão aceleradas, e o vídeo mostra a velocidade de cada trecho. Detalhes em
+[`docs/video/README.md`](docs/video/README.md#exemplo-de-uso-com-modelos-reais).
+
 | Leia também | O que tem lá |
 |---|---|
 | [`docs/RELATORIO.md`](docs/RELATORIO.md) | relatório técnico: decisões, harness em detalhe, testes, limitações |
@@ -269,7 +281,7 @@ rodadas de novo ao escrever este README e deram os mesmos números.
 | Suíte | Como rodar | Resultado |
 |---|---|---|
 | API (Rust): unitários, HTTP contra Postgres, **regressão do harness** (20 snapshots `insta` de runs "dourados") | `cd apps/api && cargo test` | **195 passaram**, 0 falharam, 1 ignorado (o único teste que usa o modelo real de embeddings) |
-| Web (Vitest + Testing Library) | `cd apps/web && bun run test` | **120 passaram** (24 arquivos) |
+| Web (Vitest + Testing Library) | `cd apps/web && bun run test` | **154 passaram** (27 arquivos) |
 | E2E Playwright (API + desktop 1440×900 + mobile Pixel 7) com regressão visual e acessibilidade (axe) | `docker compose up -d --build && cd e2e && bun run e2e` | **249 passaram** em duas execuções seguidas (api 61, desktop 94, mobile 94); `--repeat-each=3`: 255/255; nenhum teste instável |
 | Complexidade ciclomática (lizard, limite CCN ≤ 10, falha o build) | `scripts/complexity.sh` | **PASSOU**: api 470 funções (média 2,24, máx. 10), web 654 funções (média 2,01, máx. 10), 0 acima do limite |
 | Lint + tipos (ESLint `complexity: 10`, `cargo fmt`, `clippy -D warnings`, `tsc` strict) | `bun run lint && bun run typecheck` | passaram |

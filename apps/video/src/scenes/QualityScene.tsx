@@ -16,8 +16,8 @@ interface Stat {
 
 const STATS: Stat[] = [
   { value: 249, label: "testes E2E (Playwright)", detail: "API 61 · desktop 94 · mobile 94, com regressão visual e axe", tone: "honey" },
-  { value: 189, label: "testes da API (cargo test)", detail: "harness, guardrails, aprovação, memória, RAG", tone: "borage" },
-  { value: 119, label: "testes do front (Vitest)", detail: "componentes, hooks, stream SSE", tone: "sage" },
+  { value: 195, label: "testes da API (cargo test)", detail: "harness, guardrails, aprovação, memória, RAG", tone: "borage" },
+  { value: 154, label: "testes do front (Vitest)", detail: "componentes, hooks, stream SSE", tone: "sage" },
   { value: 10, prefix: "≤ ", label: "complexidade por função", detail: "Rust e TypeScript, medida com lizard + ESLint", tone: "lavender" },
 ];
 

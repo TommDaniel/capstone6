@@ -17,6 +17,12 @@
  *
  * Uso (stack de pé):  bun run capture            (dentro de apps/video)
  *                     ONLY=calc,ticket bun run capture   (só alguns clipes)
+ *
+ * Exemplo de uso com MODELOS REAIS (vídeo colmeia-uso-real.mp4): as cenas `uso-*` só rodam com
+ * `ONLY=uso-real` e com a stack em modo OpenRouter (LLM_PROVIDER=openrouter docker compose up -d
+ * api worker). O script confere o modo dentro do contêiner e recusa misturar: cenas do tutorial
+ * exigem `scripted` (os atalhos #calc, #ticket… são do ScriptedProvider) e cenas reais exigem
+ * `openrouter`. Custo por captura: ~US$ 0,001 (5 runs com modelos baratos + 1 decisão do JEV).
  */
 import { execFileSync } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -180,7 +186,8 @@ async function launch(page, { trigger, agent, text }) {
   return id;
 }
 
-const waitStatus = (page, label) => details(page).filter({ hasText: label }).waitFor({ timeout: 20_000 });
+// 60 s: no modo real (OpenRouter) um run com handoff e cadeia leva alguns segundos a mais.
+const waitStatus = (page, label) => details(page).filter({ hasText: label }).waitFor({ timeout: 60_000 });
 
 // ---------------------------------------------------------------- cenas
 
@@ -364,6 +371,129 @@ const SCENES = {
   },
 };
 
+// ---------------------------------------------------------------- cenas com modelos reais
+
+const REAL_TICKET = "Abra um ticket de prioridade alta: o servidor de build está sem espaço em disco desde hoje cedo.";
+const REAL_DELEGATE = "O disco do servidor de build tem 2.340 GB e precisamos liberar 15% dele. Quantos GB isso dá? Delegue ao especialista certo.";
+
+/** Primeira linha da resposta sem markdown (ex.: o veredito do Revisor: "Aprovada", "Precisa de ajustes"). */
+function headline(output) {
+  const first = (output ?? "").split("\n").find((l) => l.trim()) ?? "";
+  return first.replace(/[*_#`]/g, "").replace(/^\s*veredito:\s*/i, "").trim().slice(0, 80);
+}
+
+/** Números de um run e dos filhos, lidos da API depois da gravação (vão para o manifesto). */
+async function runTree(id) {
+  const run = await api("GET", `/api/runs/${id}`);
+  const model = run.steps.find((s) => s.kind === "llm_call")?.payload.model ?? null;
+  const routing = run.steps.find((s) => s.kind === "routing")?.payload;
+  const self = {
+    id: run.id,
+    agent: run.agent_slug,
+    trigger: run.trigger,
+    model,
+    tokens_in: run.tokens_in,
+    tokens_out: run.tokens_out,
+    cost_usd: run.cost_usd,
+    seconds: (Date.parse(run.finished_at) - Date.parse(run.started_at)) / 1000,
+    ...(run.trigger === "chain" && { verdict: headline(run.output) }),
+    ...(routing && { routing: { router: routing.router, chosen: routing.chosen, confidence: routing.confidence, cost_usd: routing.cost_usd } }),
+  };
+  const children = [];
+  for (const child of run.children) children.push(...(await runTree(child.id)));
+  return [self, ...children];
+}
+
+/**
+ * Cenas reais. Limitação conhecida (docs/RELATORIO.md): um filho de handoff que pausa para
+ * aprovação devolve erro ao pai. Por isso a aprovação humana é mostrada num pedido DIRETO ao
+ * Operador, e a delegação (JEV + handoff + cadeia com o Revisor) num segundo pedido ao Maestro.
+ */
+const REAL_SCENES = {
+  async "uso-ticket"(page, mark, stats) {
+    await openAgents(page);
+    mark("inicio");
+    const id = await launch(page, { agent: "operador", text: REAL_TICKET });
+    mark("run");
+    const card = page.getByRole("region", { name: "Aprovação pendente deste run" });
+    await card.waitFor({ timeout: 60_000 });
+    await waitRun(id, ["awaiting_approval"], 60_000);
+    mark("pausa");
+    await scrollTo(card, "center", 1200);
+    await hover(page, card.getByRole("heading", { name: /quer rodar/ }), 2600);
+    mark("aprovar");
+    await clickOn(page, card.getByRole("button", { name: "Aprovar" }), { pause: 600 });
+    await waitStatus(page, "Concluído");
+    mark("concluido");
+    await sleep(600);
+    await scrollTo(page.getByRole("region", { name: "Resposta" }), "center", 900);
+    mark("resposta");
+    await sleep(3000);
+    await scrollTo(heading1(page, `Run #${id}`), "start", 900);
+    mark("custo");
+    await hover(page, page.getByText("Custo", { exact: true }).first(), 2600);
+    mark("fim");
+    stats.runs = await runTree(id);
+  },
+
+  async "uso-delegar"(page, mark, stats) {
+    await openAgents(page);
+    mark("inicio");
+    const id = await launch(page, { agent: "maestro", text: REAL_DELEGATE });
+    mark("run");
+    await waitStatus(page, "Concluído");
+    const maestro = await waitRun(id, ["succeeded"], 60_000);
+    const reviewer = maestro.children.find((c) => c.trigger === "chain");
+    await waitRun(reviewer.id, ["succeeded"], 60_000);
+    const children = page.getByRole("region", { name: "Árvore do pedido" }).getByRole("list", { name: "Runs filhos" }).getByRole("listitem");
+    await children.nth(1).waitFor({ timeout: 5000 }).catch(() => page.reload());
+    await children.nth(1).waitFor();
+    // O SSE do pai não traz o status do filho: se a árvore ainda mostra o Revisor rodando, recarrega.
+    const reviewerDone = children.nth(1).filter({ hasText: "Concluído" });
+    await reviewerDone.waitFor({ timeout: 4000 }).catch(() => page.reload());
+    await reviewerDone.waitFor();
+    await sleep(400);
+    mark("concluido");
+    await hover(page, page.getByRole("region", { name: "Resposta" }), 2400);
+    await hover(page, children.nth(0), 1100);
+    await hover(page, children.nth(1), 1100);
+    await scrollTo(stepItem(page, "Chamada ao LLM").first(), "center", 600);
+    mark("modelo");
+    await sleep(2200);
+    await scrollTo(page.getByRole("meter", { name: "Confiança do roteador" }), "center", 600);
+    mark("roteador");
+    await sleep(2800);
+    await scrollTo(page.getByRole("region", { name: "Árvore do pedido" }), "center", 900);
+    await clickOn(page, page.getByRole("link", { name: `Abrir run filho #${reviewer.id}` }).first());
+    await heading1(page, `Run #${reviewer.id}`).waitFor();
+    await scrollTo(page.getByRole("region", { name: "Resposta" }), "center", 600);
+    mark("revisor");
+    await sleep(3000);
+    mark("fim");
+    stats.runs = await runTree(id);
+  },
+};
+
+const REAL_GROUP = "uso-real";
+
+/** Modo do LLM dentro do contêiner da API (scripted | openrouter). Só lê a variável, nunca a chave. */
+function llmProvider() {
+  const out = execFileSync("docker", ["compose", "exec", "-T", "api", "printenv", "LLM_PROVIDER"], { cwd: ROOT });
+  return String(out).trim() || "scripted";
+}
+
+/** Quais cenas gravar: as do tutorial por padrão; as reais só com ONLY=uso-real (ou o nome delas). */
+function pickScenes(only) {
+  const wanted = (n) => only?.includes(n) || (n.startsWith("uso-") && only?.includes(REAL_GROUP));
+  const tutorial = Object.keys(SCENES).filter((n) => !only || wanted(n));
+  const real = Object.keys(REAL_SCENES).filter(wanted);
+  if (tutorial.length && real.length) throw new Error("não misture cenas do tutorial (scripted) com cenas reais (openrouter)");
+  const expected = real.length ? "openrouter" : "scripted";
+  const mode = llmProvider();
+  if (mode !== expected) throw new Error(`stack em LLM_PROVIDER=${mode}, mas estas cenas exigem ${expected}`);
+  return real.length ? real : tutorial;
+}
+
 // ---------------------------------------------------------------- gravação
 
 /** Grava uma cena num contexto novo (um arquivo de vídeo por cena) e devolve as marcas. */
@@ -381,10 +511,12 @@ async function record(browser, name) {
   const t0 = Date.now();
   const marks = {};
   await cleanScreens(page);
-  await SCENES[name](page, (key) => (marks[key] = (Date.now() - t0) / 1000));
+  const stats = {};
+  const scene = SCENES[name] ?? REAL_SCENES[name];
+  await scene(page, (key) => (marks[key] = (Date.now() - t0) / 1000), stats);
   const video = page.video();
   await context.close();
-  return { raw: await video.path(), marks };
+  return { raw: await video.path(), marks, stats };
 }
 
 /** webm (VP9, fps variável) → mp4 H.264 30 fps: formato que o Remotion decodifica rápido. */
@@ -412,16 +544,16 @@ async function main() {
     throw new Error(`API fora do ar em ${API}: suba a stack (docker compose up -d)`);
   });
   const only = process.env.ONLY?.split(",").filter(Boolean);
-  const names = Object.keys(SCENES).filter((n) => !only || only.includes(n));
+  const names = pickScenes(only);
   await mkdir(OUT, { recursive: true });
   const manifestFile = path.join(OUT, "manifest.json");
   const manifest = await loadManifest(manifestFile);
   const browser = await chromium.launch();
   try {
     for (const name of names) {
-      const { raw, marks } = await record(browser, name);
+      const { raw, marks, stats } = await record(browser, name);
       const duration = toMp4(raw, path.join(OUT, `${name}.mp4`));
-      manifest.clips[name] = { file: `clips/${name}.mp4`, duration, marks };
+      manifest.clips[name] = { file: `clips/${name}.mp4`, duration, marks, ...stats };
       manifest.generated_at = new Date().toISOString();
       await writeFile(manifestFile, `${JSON.stringify(manifest, null, 2)}\n`);
       console.log(`✓ ${name}: ${duration.toFixed(1)} s · marcas ${JSON.stringify(marks)}`);

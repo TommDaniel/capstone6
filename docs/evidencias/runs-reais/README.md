@@ -45,3 +45,17 @@ Prints do painel (tema escuro, 1440 px): `02-maestro-jev-operador.png`, `03-pesq
 5. **O ledger mostrava o effort *pedido*, não o *enviado*.** No run 07 (jev-router, sem
    `supported_efforts`), o step diz `low`, mas nada foi enviado. Agora o step `llm_call` grava só o effort
    que de fato saiu no request (o JSON 07 é anterior a essa correção).
+
+## Runs do vídeo "exemplo de uso" (17/12/2026)
+
+A pasta [`video-uso-real/`](./video-uso-real/) tem os 4 runs gravados em
+[`docs/video/colmeia-uso-real.mp4`](../../video/colmeia-uso-real.mp4). Cada arquivo é o `GET /api/runs/{id}`
+completo, conferido com `grep` (sem chave). Roteiro, custos e limitações estão em
+[`docs/video/README.md`](../../video/README.md#exemplo-de-uso-com-modelos-reais).
+
+| Run | Agente → modelo | O que mostra | Tokens (entrada/saída) | Custo (US$) |
+|---|---|---|---|---|
+| `run-3175.json` | Operador → `openai/gpt-6-luna` | `create_ticket` → pausa → aprovado pelo painel → ticket #197 | 1.244 / 166 | 0,000208 |
+| `run-3179.json` | Maestro → `deepseek/deepseek-v4.1-flash` | JEV escolheu `operador` (confiança 1,0; US$ 0,0000083 somados ao run) → handoff → resposta 351 GB | 2.735 / 288 | 0,000452 |
+| `run-3180.json` | Operador (filho, handoff) → Luna | `calculator` | 1.214 / 72 | 0,000157 |
+| `run-3181.json` | Revisor (cadeia) → `anthropic/claude-haiku-5.5` | veredito "Precisa de ajustes": a resposta do Maestro não citava a delegação | 607 / 470 | 0,000296 |

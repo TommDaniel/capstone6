@@ -396,7 +396,7 @@ Verificado com axe em todas as telas e estados, nos dois temas, desktop e mobile
 | Unitário + HTTP (API) | `cargo test` contra Postgres de teste (cada teste numa transação desfeita) | endpoints e ledger gravado certo | **195 passaram, 1 ignorado** (re-executado em 17/12/2026, após os runs reais) |
 | **Regressão do harness** | `insta`: 20 snapshots de runs dourados ([`tests/snapshots/`](../apps/api/tests/snapshots/)) | qualquer mudança no que o loop faz (sequência `kind + summary` e status) quebra o teste | incluídos nos 195 |
 | Estratégias reais sem rede | `client::fake()` do framework ([`tests/openrouter.rs`](../apps/api/tests/openrouter.rs)) | formato de request/response do OpenRouter e do JEV (`/decisions`, `refusal`, erro, custo somado ao pai), fallback, erro do provedor; as respostas falsas copiam as reais | incluídos nos 195 |
-| Unitário (web) | Vitest + Testing Library | hooks (SSE com `EventSource` falso), formulários, páginas com roteador real | **120 passaram** (re-executado em 17/12/2026) |
+| Unitário (web) | Vitest + Testing Library | hooks (SSE com `EventSource` falso), formulários, páginas com roteador real | **154 passaram** (27 arquivos, re-executado em 17/12/2026) |
 | E2E | Playwright: projetos `api`, `desktop` (1440×900), `mobile` (Pixel 7) | fluxos reais contra a stack Docker | **249 passaram** em 2 execuções seguidas (api 61, desktop 94, mobile 94) |
 | Regressão visual | `toHaveScreenshot` (9 telas × 2 viewports) | mudança visual não intencional | incluída nos 249; `--repeat-each=3`: 255/255 |
 | Acessibilidade | `@axe-core/playwright` (WCAG 2.0/2.1/2.2 A+AA + best-practice), falha em `serious`/`critical` | sem violações sérias | incluída nos 249 |

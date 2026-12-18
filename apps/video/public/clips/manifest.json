@@ -90,7 +90,85 @@
         "continuacao": 7.525,
         "fim": 12.34
       }
+    },
+    "uso-ticket": {
+      "file": "clips/uso-ticket.mp4",
+      "duration": 26.266667,
+      "marks": {
+        "inicio": 0.742,
+        "run": 7.874,
+        "pausa": 10.166,
+        "aprovar": 14.247,
+        "concluido": 17.064,
+        "resposta": 18.569,
+        "custo": 22.474,
+        "fim": 25.345
+      },
+      "runs": [
+        {
+          "id": 3175,
+          "agent": "operador",
+          "trigger": "manual",
+          "model": "openai/gpt-6-luna",
+          "tokens_in": 1244,
+          "tokens_out": 166,
+          "cost_usd": 0.000208,
+          "seconds": 8.525
+        }
+      ]
+    },
+    "uso-delegar": {
+      "file": "clips/uso-delegar.mp4",
+      "duration": 38.866667,
+      "marks": {
+        "inicio": 0.734,
+        "run": 8.683,
+        "concluido": 20.943,
+        "modelo": 26.97,
+        "roteador": 29.776,
+        "revisor": 34.906,
+        "fim": 37.905
+      },
+      "runs": [
+        {
+          "id": 3179,
+          "agent": "maestro",
+          "trigger": "manual",
+          "model": "deepseek/deepseek-v4.1-flash",
+          "tokens_in": 2735,
+          "tokens_out": 288,
+          "cost_usd": 0.000452,
+          "seconds": 4.451,
+          "routing": {
+            "router": "jev",
+            "chosen": "operador",
+            "confidence": 1.0,
+            "cost_usd": 8.274e-06
+          }
+        },
+        {
+          "id": 3180,
+          "agent": "operador",
+          "trigger": "handoff",
+          "model": "openai/gpt-6-luna",
+          "tokens_in": 1214,
+          "tokens_out": 72,
+          "cost_usd": 0.000157,
+          "seconds": 1.716
+        },
+        {
+          "id": 3181,
+          "agent": "revisor",
+          "trigger": "chain",
+          "model": "anthropic/claude-haiku-5.5",
+          "tokens_in": 607,
+          "tokens_out": 470,
+          "cost_usd": 0.000296,
+          "seconds": 2.681,
+          "verdict": "Precisa de ajustes"
+        }
+      ]
     }
   },
-  "generated_at": "2026-12-18T01:04:13.907Z"
+  "generated_at": "2026-12-18T02:13:07.074Z"
 }
