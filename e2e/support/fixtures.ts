@@ -1,5 +1,6 @@
 import { test as base, expect } from "@playwright/test";
 import { API_URL, JSON_HEADERS, deleteAgentQuietly, validAgentInput, type AgentInput, type AgentJson } from "./api";
+import { deleteDocumentQuietly, deleteMemoryQuietly } from "./knowledge";
 import { cancelQuietly } from "./runs";
 
 interface Fixtures {
@@ -17,6 +18,10 @@ interface Fixtures {
    * contador da navegação ou a página Aprovações de outro teste.
    */
   trackRun: (id: number) => void;
+  /** Documento da base de conhecimento (fase 3): apagado no teardown (404 = o teste já apagou). */
+  trackDocument: (id: number) => void;
+  /** Fato da memória de longo prazo (fase 3): apagado no teardown (404 = o teste já esqueceu). */
+  trackMemory: (id: number) => void;
 }
 
 export const test = base.extend<Fixtures>({
@@ -29,6 +34,16 @@ export const test = base.extend<Fixtures>({
     const ids: number[] = [];
     await use((id) => ids.push(id));
     for (const id of ids) await cancelQuietly(request, id);
+  },
+  trackDocument: async ({ request }, use) => {
+    const ids: number[] = [];
+    await use((id) => ids.push(id));
+    for (const id of ids) await deleteDocumentQuietly(request, id);
+  },
+  trackMemory: async ({ request }, use) => {
+    const ids: number[] = [];
+    await use((id) => ids.push(id));
+    for (const id of ids) await deleteMemoryQuietly(request, id);
   },
   createAgent: async ({ request, trackAgent }, use) => {
     await use(async (overrides = {}) => {

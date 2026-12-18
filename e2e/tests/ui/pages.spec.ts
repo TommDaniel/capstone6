@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { onlyDocumentsOf } from "../../support/knowledge";
 import { onlyRunsOf, openPage } from "../../support/page";
 import { onlyApprovalsOf, runScenario } from "../../support/runs";
 
@@ -49,9 +50,13 @@ test("runs: lista mostra o run criado com agente, pedido e status, e abre o deta
   await expect(page.getByRole("heading", { level: 1, name: `Run #${run.id}` })).toBeVisible();
 });
 
-test("conhecimento explica que chega na fase 3", async ({ page }) => {
+test("conhecimento vazio: convite leva o foco ao formulário de ingestão (fase 3)", async ({ page }) => {
+  // a base é global e outros testes ingerem em paralelo: a lista real é filtrada para nenhum documento
+  await onlyDocumentsOf(page, () => []);
   await openPage(page, "/conhecimento", "Conhecimento");
-  await expect(page.getByRole("heading", { name: "Chega na fase 3" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "A base ainda está vazia" })).toBeVisible();
+  await page.getByRole("button", { name: "Adicionar o primeiro documento" }).click();
+  await expect(page.getByRole("complementary", { name: "Ingestão" }).getByRole("textbox", { name: "Título" })).toBeFocused();
 });
 
 test("rota desconhecida mostra 404 com caminho de volta", async ({ page }) => {

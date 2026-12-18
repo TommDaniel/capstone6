@@ -1,8 +1,9 @@
 {
-  "id": 204,
+  "id": 2070,
   "agent_id": 3,
   "agent_slug": "operador",
   "parent_run_id": null,
+  "previous_run_id": null,
   "trigger": "manual",
   "mode": "loop",
   "status": "succeeded",
@@ -11,16 +12,16 @@
   "error": null,
   "limit_hit": null,
   "iterations": 2,
-  "tokens_in": 681,
+  "tokens_in": 682,
   "tokens_out": 64,
   "cost_usd": 0,
-  "started_at": "2026-12-17T22:45:38.880429Z",
-  "finished_at": "2026-12-17T22:45:39.919166Z",
-  "created_at": "2026-12-17T22:45:38.640685Z",
+  "started_at": "2026-12-18T00:50:28.961825Z",
+  "finished_at": "2026-12-18T00:50:30.017541Z",
+  "created_at": "2026-12-18T00:50:28.781528Z",
   "steps": [
     {
-      "id": 1610,
-      "run_id": 204,
+      "id": 16103,
+      "run_id": 2070,
       "seq": 1,
       "kind": "input",
       "payload": {
@@ -30,11 +31,11 @@
         "trigger": "manual"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:38.882595Z"
+      "created_at": "2026-12-18T00:50:28.964014Z"
     },
     {
-      "id": 1611,
-      "run_id": 204,
+      "id": 16104,
+      "run_id": 2070,
       "seq": 2,
       "kind": "guardrail",
       "payload": {
@@ -45,11 +46,11 @@
         "guardrail": "max_length,secrets,prompt_injection,pii"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:38.88455Z"
+      "created_at": "2026-12-18T00:50:28.965818Z"
     },
     {
-      "id": 1612,
-      "run_id": 204,
+      "id": 16105,
+      "run_id": 2070,
       "seq": 3,
       "kind": "llm_call",
       "payload": {
@@ -75,12 +76,12 @@
         ],
         "finish_reason": "tool_calls"
       },
-      "duration_ms": 1,
-      "created_at": "2026-12-17T22:45:38.888396Z"
+      "duration_ms": 2,
+      "created_at": "2026-12-18T00:50:28.985776Z"
     },
     {
-      "id": 1613,
-      "run_id": 204,
+      "id": 16106,
+      "run_id": 2070,
       "seq": 4,
       "kind": "tool_call",
       "payload": {
@@ -95,11 +96,11 @@
         "tool_call_id": "call_ticket_1_1"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:38.890119Z"
+      "created_at": "2026-12-18T00:50:28.987676Z"
     },
     {
-      "id": 1614,
-      "run_id": 204,
+      "id": 16107,
+      "run_id": 2070,
       "seq": 5,
       "kind": "approval",
       "payload": {
@@ -107,14 +108,14 @@
         "reason": null,
         "summary": "Aguardando aprovação humana para create_ticket",
         "decision": "requested",
-        "approval_id": 61
+        "approval_id": 523
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:38.893548Z"
+      "created_at": "2026-12-18T00:50:28.991568Z"
     },
     {
-      "id": 1615,
-      "run_id": 204,
+      "id": 16108,
+      "run_id": 2070,
       "seq": 6,
       "kind": "approval",
       "payload": {
@@ -122,14 +123,14 @@
         "reason": null,
         "summary": "Humano aprovou create_ticket",
         "decision": "approved",
-        "approval_id": 61
+        "approval_id": 523
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:39.904608Z"
+      "created_at": "2026-12-18T00:50:30.002688Z"
     },
     {
-      "id": 1616,
-      "run_id": 204,
+      "id": 16109,
+      "run_id": 2070,
       "seq": 7,
       "kind": "tool_result",
       "payload": {
@@ -139,18 +140,18 @@
           "title": "Deploy lento no ambiente de homologação",
           "status": "aberto",
           "priority": "high",
-          "ticket_id": 15
+          "ticket_id": 139
         },
-        "summary": "create_ticket ok: {\"ticket_id\":15,\"title\":\"Deploy lento no ambiente de homologação\",\"pri…",
+        "summary": "create_ticket ok: {\"ticket_id\":139,\"title\":\"Deploy lento no ambiente de homologação\",\"pr…",
         "truncated": false,
         "tool_call_id": "call_ticket_1_1"
       },
       "duration_ms": 1,
-      "created_at": "2026-12-17T22:45:39.908619Z"
+      "created_at": "2026-12-18T00:50:30.00642Z"
     },
     {
-      "id": 1617,
-      "run_id": 204,
+      "id": 16110,
+      "run_id": 2070,
       "seq": 8,
       "kind": "llm_call",
       "payload": {
@@ -161,17 +162,17 @@
         "cost_usd": 0,
         "provider": "scripted",
         "iteration": 2,
-        "tokens_in": 371,
+        "tokens_in": 372,
         "tokens_out": 27,
         "tool_calls": [],
         "finish_reason": "stop"
       },
       "duration_ms": 1,
-      "created_at": "2026-12-17T22:45:39.911981Z"
+      "created_at": "2026-12-18T00:50:30.009932Z"
     },
     {
-      "id": 1618,
-      "run_id": 204,
+      "id": 16111,
+      "run_id": 2070,
       "seq": 9,
       "kind": "guardrail",
       "payload": {
@@ -182,11 +183,11 @@
         "guardrail": "pii,secrets,url_allowlist"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:39.913609Z"
+      "created_at": "2026-12-18T00:50:30.011822Z"
     },
     {
-      "id": 1619,
-      "run_id": 204,
+      "id": 16112,
+      "run_id": 2070,
       "seq": 10,
       "kind": "output",
       "payload": {
@@ -194,7 +195,7 @@
         "summary": "Resposta final: Pronto: o ticket foi aberto com prioridade alta e a equipe de plataforma vai inv…"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:39.915396Z"
+      "created_at": "2026-12-18T00:50:30.013717Z"
     }
   ],
   "children": []

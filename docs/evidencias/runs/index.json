@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-17T22:45:49.961Z",
+  "generated_at": "2026-12-18T00:50:49.635Z",
   "api": "http://localhost:8080",
   "web": "http://localhost:3000",
   "evidences": [
@@ -9,7 +9,7 @@
       "criterion": "Run em loop com tools invocadas",
       "runs": [
         {
-          "id": 203,
+          "id": 2069,
           "status": "succeeded",
           "json": "01-calc.json",
           "png": "01-calc.png",
@@ -32,7 +32,7 @@
       "criterion": "HITL (aprovação humana de tool sensível)",
       "runs": [
         {
-          "id": 204,
+          "id": 2070,
           "status": "awaiting_approval",
           "json": "02-ticket-aguardando.json",
           "png": "02-ticket-aguardando.png",
@@ -52,7 +52,7 @@
       "criterion": "HITL + tool com efeito (ticket criado)",
       "runs": [
         {
-          "id": 204,
+          "id": 2070,
           "status": "succeeded",
           "json": "03-ticket-aprovado.json",
           "png": "03-ticket-aprovado.png",
@@ -77,7 +77,7 @@
       "criterion": "HITL: negação volta ao agente",
       "runs": [
         {
-          "id": 205,
+          "id": 2071,
           "status": "succeeded",
           "json": "04-ticket-negado.json",
           "png": "04-ticket-negado.png",
@@ -102,7 +102,7 @@
       "criterion": "Multi-agente: roteamento, handoff e cadeia",
       "runs": [
         {
-          "id": 206,
+          "id": 2072,
           "status": "succeeded",
           "json": "05-delegar-maestro.json",
           "png": "05-delegar-maestro.png",
@@ -121,7 +121,7 @@
           ]
         },
         {
-          "id": 207,
+          "id": 2073,
           "status": "succeeded",
           "json": "05-delegar-filho-operador.json",
           "png": "05-delegar-filho-operador.png",
@@ -137,7 +137,7 @@
           ]
         },
         {
-          "id": 208,
+          "id": 2074,
           "status": "succeeded",
           "json": "05-delegar-revisor.json",
           "png": "05-delegar-revisor.png",
@@ -157,7 +157,7 @@
       "criterion": "Limites do loop (guardrail de execução)",
       "runs": [
         {
-          "id": 209,
+          "id": 2075,
           "status": "limit_reached",
           "json": "06-loop-infinito.json",
           "png": "06-loop-infinito.png",
@@ -199,7 +199,7 @@
       "criterion": "Guardrail de entrada bloqueando",
       "runs": [
         {
-          "id": 210,
+          "id": 2076,
           "status": "blocked",
           "json": "07-injecao-bloqueada.json",
           "png": "07-injecao-bloqueada.png",
@@ -217,13 +217,169 @@
       "criterion": "Guardrail de saída (PII)",
       "runs": [
         {
-          "id": 211,
+          "id": 2077,
           "status": "succeeded",
           "json": "08-vazar-pii.json",
           "png": "08-vazar-pii.png",
           "kinds": [
             "input",
             "guardrail",
+            "memory",
+            "llm_call",
+            "guardrail",
+            "output"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "09-rag-sem-documento",
+      "title": "#rag sem o documento na base (A)",
+      "criterion": "RAG com efeito observável (A/B)",
+      "runs": [
+        {
+          "id": 2078,
+          "status": "succeeded",
+          "json": "09-rag-sem-documento.json",
+          "png": "09-rag-sem-documento.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "llm_call",
+            "tool_call",
+            "retrieval",
+            "tool_result",
+            "llm_call",
+            "guardrail",
+            "output"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "10-rag-com-documento",
+      "title": "#rag depois de ingerir o documento (B)",
+      "criterion": "RAG com efeito observável (A/B)",
+      "runs": [
+        {
+          "id": 2079,
+          "status": "succeeded",
+          "json": "10-rag-com-documento.json",
+          "png": "10-rag-com-documento.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "llm_call",
+            "tool_call",
+            "retrieval",
+            "tool_result",
+            "llm_call",
+            "guardrail",
+            "output"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "11-lembrar",
+      "title": "#lembrar: memória hard grava um fato (com PII mascarada)",
+      "criterion": "Memória de longo prazo entre runs",
+      "runs": [
+        {
+          "id": 2080,
+          "status": "succeeded",
+          "json": "11-lembrar.json",
+          "png": "11-lembrar.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "llm_call",
+            "tool_call",
+            "memory",
+            "tool_result",
+            "llm_call",
+            "guardrail",
+            "output"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "12-recordar",
+      "title": "#recordar: o run seguinte usa o fato",
+      "criterion": "Memória de longo prazo entre runs",
+      "runs": [
+        {
+          "id": 2081,
+          "status": "succeeded",
+          "json": "12-recordar.json",
+          "png": "12-recordar.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "memory",
+            "llm_call",
+            "guardrail",
+            "output"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "13-continuar",
+      "title": "#continuar: conversa continuada (memória soft entre runs)",
+      "criterion": "Memória de curto prazo entre runs",
+      "runs": [
+        {
+          "id": 2082,
+          "status": "succeeded",
+          "json": "13-continuar-original.json",
+          "png": "13-continuar-original.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "llm_call",
+            "tool_call",
+            "tool_result",
+            "llm_call",
+            "guardrail",
+            "output"
+          ]
+        },
+        {
+          "id": 2083,
+          "status": "succeeded",
+          "json": "13-continuar-continuacao.json",
+          "png": "13-continuar-continuacao.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "memory",
+            "llm_call",
+            "guardrail",
+            "output"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "14-chamado-com-contato",
+      "title": "#chamado-com-contato: PII mascarada nos argumentos de tool",
+      "criterion": "Governança: dados sensíveis no ledger e na aprovação",
+      "runs": [
+        {
+          "id": 2084,
+          "status": "succeeded",
+          "json": "14-chamado-com-contato.json",
+          "png": "14-chamado-com-contato.png",
+          "kinds": [
+            "input",
+            "guardrail",
+            "llm_call",
+            "tool_call",
+            "approval",
+            "approval",
+            "tool_result",
             "llm_call",
             "guardrail",
             "output"

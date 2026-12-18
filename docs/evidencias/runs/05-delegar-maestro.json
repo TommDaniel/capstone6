@@ -1,8 +1,9 @@
 {
-  "id": 206,
+  "id": 2072,
   "agent_id": 1,
   "agent_slug": "maestro",
   "parent_run_id": null,
+  "previous_run_id": null,
   "trigger": "manual",
   "mode": "loop",
   "status": "succeeded",
@@ -14,13 +15,13 @@
   "tokens_in": 1168,
   "tokens_out": 52,
   "cost_usd": 0,
-  "started_at": "2026-12-17T22:45:42.970372Z",
-  "finished_at": "2026-12-17T22:45:43.025145Z",
-  "created_at": "2026-12-17T22:45:42.834197Z",
+  "started_at": "2026-12-18T00:50:33.084912Z",
+  "finished_at": "2026-12-18T00:50:33.174789Z",
+  "created_at": "2026-12-18T00:50:32.98107Z",
   "steps": [
     {
-      "id": 1630,
-      "run_id": 206,
+      "id": 16123,
+      "run_id": 2072,
       "seq": 1,
       "kind": "input",
       "payload": {
@@ -30,11 +31,11 @@
         "trigger": "manual"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:42.972542Z"
+      "created_at": "2026-12-18T00:50:33.087039Z"
     },
     {
-      "id": 1631,
-      "run_id": 206,
+      "id": 16124,
+      "run_id": 2072,
       "seq": 2,
       "kind": "guardrail",
       "payload": {
@@ -45,11 +46,11 @@
         "guardrail": "max_length,secrets,prompt_injection,pii"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:42.974298Z"
+      "created_at": "2026-12-18T00:50:33.088842Z"
     },
     {
-      "id": 1632,
-      "run_id": 206,
+      "id": 16125,
+      "run_id": 2072,
       "seq": 3,
       "kind": "llm_call",
       "payload": {
@@ -75,11 +76,11 @@
         "finish_reason": "tool_calls"
       },
       "duration_ms": 1,
-      "created_at": "2026-12-17T22:45:42.978258Z"
+      "created_at": "2026-12-18T00:50:33.110374Z"
     },
     {
-      "id": 1633,
-      "run_id": 206,
+      "id": 16126,
+      "run_id": 2072,
       "seq": 4,
       "kind": "tool_call",
       "payload": {
@@ -93,11 +94,11 @@
         "tool_call_id": "call_delegar_1_1"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:42.98015Z"
+      "created_at": "2026-12-18T00:50:33.112211Z"
     },
     {
-      "id": 1634,
-      "run_id": 206,
+      "id": 16127,
+      "run_id": 2072,
       "seq": 5,
       "kind": "routing",
       "payload": {
@@ -112,11 +113,11 @@
         "fallback_reason": null
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:42.982189Z"
+      "created_at": "2026-12-18T00:50:33.114152Z"
     },
     {
-      "id": 1635,
-      "run_id": 206,
+      "id": 16128,
+      "run_id": 2072,
       "seq": 6,
       "kind": "handoff",
       "payload": {
@@ -124,14 +125,14 @@
         "summary": "Handoff para operador: #calc quanto é (12*7)+3?",
         "trigger": "handoff",
         "to_agent": "operador",
-        "child_run_id": 207
+        "child_run_id": 2073
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:42.986082Z"
+      "created_at": "2026-12-18T00:50:33.118335Z"
     },
     {
-      "id": 1644,
-      "run_id": 206,
+      "id": 16137,
+      "run_id": 2072,
       "seq": 7,
       "kind": "tool_result",
       "payload": {
@@ -141,18 +142,18 @@
           "agent": "operador",
           "output": "O resultado de (12*7)+3 é 87 (conferido com a calculadora).",
           "status": "succeeded",
-          "child_run_id": 207
+          "child_run_id": 2073
         },
-        "summary": "delegate_to_agent ok: {\"agent\":\"operador\",\"child_run_id\":207,\"status\":\"succeeded\",\"output\":\"…",
+        "summary": "delegate_to_agent ok: {\"agent\":\"operador\",\"child_run_id\":2073,\"status\":\"succeeded\",\"output\":…",
         "truncated": false,
         "tool_call_id": "call_delegar_1_1"
       },
-      "duration_ms": 29,
-      "created_at": "2026-12-17T22:45:43.011424Z"
+      "duration_ms": 47,
+      "created_at": "2026-12-18T00:50:33.161234Z"
     },
     {
-      "id": 1645,
-      "run_id": 206,
+      "id": 16138,
+      "run_id": 2072,
       "seq": 8,
       "kind": "llm_call",
       "payload": {
@@ -169,11 +170,11 @@
         "finish_reason": "stop"
       },
       "duration_ms": 1,
-      "created_at": "2026-12-17T22:45:43.015202Z"
+      "created_at": "2026-12-18T00:50:33.165272Z"
     },
     {
-      "id": 1646,
-      "run_id": 206,
+      "id": 16139,
+      "run_id": 2072,
       "seq": 9,
       "kind": "guardrail",
       "payload": {
@@ -184,11 +185,11 @@
         "guardrail": "pii,secrets,url_allowlist"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:43.016872Z"
+      "created_at": "2026-12-18T00:50:33.167115Z"
     },
     {
-      "id": 1647,
-      "run_id": 206,
+      "id": 16140,
+      "run_id": 2072,
       "seq": 10,
       "kind": "output",
       "payload": {
@@ -196,11 +197,11 @@
         "summary": "Resposta final: Resumo: o Operador calculou (12*7)+3 com a calculadora e o resultado é 87."
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:43.018506Z"
+      "created_at": "2026-12-18T00:50:33.169015Z"
     },
     {
-      "id": 1648,
-      "run_id": 206,
+      "id": 16141,
+      "run_id": 2072,
       "seq": 11,
       "kind": "handoff",
       "payload": {
@@ -208,18 +209,19 @@
         "summary": "Cadeia: revisor vai revisar a resposta",
         "trigger": "chain",
         "to_agent": "revisor",
-        "child_run_id": 208
+        "child_run_id": 2074
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:43.021841Z"
+      "created_at": "2026-12-18T00:50:33.171863Z"
     }
   ],
   "children": [
     {
-      "id": 207,
+      "id": 2073,
       "agent_id": 3,
       "agent_slug": "operador",
-      "parent_run_id": 206,
+      "parent_run_id": 2072,
+      "previous_run_id": null,
       "trigger": "handoff",
       "mode": "loop",
       "status": "succeeded",
@@ -231,15 +233,16 @@
       "tokens_in": 643,
       "tokens_out": 48,
       "cost_usd": 0,
-      "started_at": "2026-12-17T22:45:42.987939Z",
-      "finished_at": "2026-12-17T22:45:43.009547Z",
-      "created_at": "2026-12-17T22:45:42.984128Z"
+      "started_at": "2026-12-18T00:50:33.120411Z",
+      "finished_at": "2026-12-18T00:50:33.159176Z",
+      "created_at": "2026-12-18T00:50:33.116173Z"
     },
     {
-      "id": 208,
+      "id": 2074,
       "agent_id": 4,
       "agent_slug": "revisor",
-      "parent_run_id": 206,
+      "parent_run_id": 2072,
+      "previous_run_id": null,
       "trigger": "chain",
       "mode": "single_shot",
       "status": "succeeded",
@@ -251,9 +254,9 @@
       "tokens_in": 299,
       "tokens_out": 35,
       "cost_usd": 0,
-      "started_at": "2026-12-17T22:45:43.031965Z",
-      "finished_at": "2026-12-17T22:45:43.047223Z",
-      "created_at": "2026-12-17T22:45:43.020193Z"
+      "started_at": "2026-12-18T00:50:33.180525Z",
+      "finished_at": "2026-12-18T00:50:33.213128Z",
+      "created_at": "2026-12-18T00:50:33.17055Z"
     }
   ]
 }

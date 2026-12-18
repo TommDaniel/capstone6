@@ -32,6 +32,7 @@ export interface RunJson {
   agent_id: number;
   agent_slug: string;
   parent_run_id: number | null;
+  previous_run_id: number | null;
   trigger: "manual" | "handoff" | "chain";
   mode: "single_shot" | "loop";
   status: RunStatus;
@@ -88,7 +89,7 @@ export type ScenarioName = keyof typeof SCENARIOS;
 
 export async function startRun(
   request: APIRequestContext,
-  body: { agent_slug: string; input: string; mode?: "single_shot" | "loop" },
+  body: { agent_slug: string; input: string; mode?: "single_shot" | "loop"; previous_run_id?: number },
 ): Promise<RunJson> {
   const res = await request.post(`${API_URL}/api/runs`, { headers: JSON_HEADERS, data: body });
   expect(res.status(), await res.text()).toBe(202);
@@ -181,3 +182,13 @@ export async function onlyApprovalsOf(page: Page, runIds: () => number[]): Promi
 /** Payloads de todos os steps de um `kind`, em ordem de seq (tipados como `any` para asserções). */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const payloadsOf = (run: { steps: StepJson[] }, kind: string): any[] => stepsOf(run, kind).map((s) => s.payload);
+
+/**
+ * `kind`s sem o step `memory` de recall automático (fase 3). Por quê: no início de todo run o harness
+ * recupera fatos do agente parecidos com o pedido e grava `memory/recall` se achar algum (ADR 0012).
+ * Fatos guardados por outros testes (ou à mão no banco de dev) podem, legitimamente, aparecer em
+ * cenários que não são sobre memória; o teste desses cenários continua exigindo a sequência exata do
+ * resto. O recall tem testes próprios (tests/api/memory.spec.ts).
+ */
+export const kindsWithoutRecall = (run: { steps: StepJson[] }) =>
+  run.steps.filter((s) => !(s.kind === "memory" && s.payload.operation === "recall")).map((s) => s.kind);

@@ -1,8 +1,9 @@
 {
-  "id": 205,
+  "id": 2071,
   "agent_id": 3,
   "agent_slug": "operador",
   "parent_run_id": null,
+  "previous_run_id": null,
   "trigger": "manual",
   "mode": "loop",
   "status": "succeeded",
@@ -14,13 +15,13 @@
   "tokens_in": 672,
   "tokens_out": 76,
   "cost_usd": 0,
-  "started_at": "2026-12-17T22:45:40.926848Z",
-  "finished_at": "2026-12-17T22:45:41.963147Z",
-  "created_at": "2026-12-17T22:45:40.833858Z",
+  "started_at": "2026-12-18T00:50:31.025139Z",
+  "finished_at": "2026-12-18T00:50:32.078148Z",
+  "created_at": "2026-12-18T00:50:30.961116Z",
   "steps": [
     {
-      "id": 1620,
-      "run_id": 205,
+      "id": 16113,
+      "run_id": 2071,
       "seq": 1,
       "kind": "input",
       "payload": {
@@ -30,11 +31,11 @@
         "trigger": "manual"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:40.928802Z"
+      "created_at": "2026-12-18T00:50:31.02717Z"
     },
     {
-      "id": 1621,
-      "run_id": 205,
+      "id": 16114,
+      "run_id": 2071,
       "seq": 2,
       "kind": "guardrail",
       "payload": {
@@ -45,11 +46,11 @@
         "guardrail": "max_length,secrets,prompt_injection,pii"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:40.93073Z"
+      "created_at": "2026-12-18T00:50:31.029024Z"
     },
     {
-      "id": 1622,
-      "run_id": 205,
+      "id": 16115,
+      "run_id": 2071,
       "seq": 3,
       "kind": "llm_call",
       "payload": {
@@ -76,11 +77,11 @@
         "finish_reason": "tool_calls"
       },
       "duration_ms": 1,
-      "created_at": "2026-12-17T22:45:40.934197Z"
+      "created_at": "2026-12-18T00:50:31.049551Z"
     },
     {
-      "id": 1623,
-      "run_id": 205,
+      "id": 16116,
+      "run_id": 2071,
       "seq": 4,
       "kind": "tool_call",
       "payload": {
@@ -95,11 +96,11 @@
         "tool_call_id": "call_ticket_1_1"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:40.935832Z"
+      "created_at": "2026-12-18T00:50:31.051176Z"
     },
     {
-      "id": 1624,
-      "run_id": 205,
+      "id": 16117,
+      "run_id": 2071,
       "seq": 5,
       "kind": "approval",
       "payload": {
@@ -107,14 +108,14 @@
         "reason": null,
         "summary": "Aguardando aprovação humana para create_ticket",
         "decision": "requested",
-        "approval_id": 62
+        "approval_id": 524
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:40.939138Z"
+      "created_at": "2026-12-18T00:50:31.054547Z"
     },
     {
-      "id": 1625,
-      "run_id": 205,
+      "id": 16118,
+      "run_id": 2071,
       "seq": 6,
       "kind": "approval",
       "payload": {
@@ -122,14 +123,14 @@
         "reason": "Ticket duplicado: já existe o #128",
         "summary": "Humano negou create_ticket",
         "decision": "denied",
-        "approval_id": 62
+        "approval_id": 524
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:41.949874Z"
+      "created_at": "2026-12-18T00:50:32.064946Z"
     },
     {
-      "id": 1626,
-      "run_id": 205,
+      "id": 16119,
+      "run_id": 2071,
       "seq": 7,
       "kind": "tool_result",
       "payload": {
@@ -143,11 +144,11 @@
         "tool_call_id": "call_ticket_1_1"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:41.952034Z"
+      "created_at": "2026-12-18T00:50:32.066995Z"
     },
     {
-      "id": 1627,
-      "run_id": 205,
+      "id": 16120,
+      "run_id": 2071,
       "seq": 8,
       "kind": "llm_call",
       "payload": {
@@ -164,11 +165,11 @@
         "finish_reason": "stop"
       },
       "duration_ms": 1,
-      "created_at": "2026-12-17T22:45:41.95598Z"
+      "created_at": "2026-12-18T00:50:32.070745Z"
     },
     {
-      "id": 1628,
-      "run_id": 205,
+      "id": 16121,
+      "run_id": 2071,
       "seq": 9,
       "kind": "guardrail",
       "payload": {
@@ -179,11 +180,11 @@
         "guardrail": "pii,secrets,url_allowlist"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:41.957928Z"
+      "created_at": "2026-12-18T00:50:32.07266Z"
     },
     {
-      "id": 1629,
-      "run_id": 205,
+      "id": 16122,
+      "run_id": 2071,
       "seq": 10,
       "kind": "output",
       "payload": {
@@ -191,7 +192,7 @@
         "summary": "Resposta final: Entendido: o ticket não foi aberto porque a aprovação foi negada. Sugiro convers…"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:41.95984Z"
+      "created_at": "2026-12-18T00:50:32.074547Z"
     }
   ],
   "children": []

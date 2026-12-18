@@ -1,8 +1,9 @@
 {
-  "id": 204,
+  "id": 2070,
   "agent_id": 3,
   "agent_slug": "operador",
   "parent_run_id": null,
+  "previous_run_id": null,
   "trigger": "manual",
   "mode": "loop",
   "status": "awaiting_approval",
@@ -14,13 +15,13 @@
   "tokens_in": 310,
   "tokens_out": 37,
   "cost_usd": 0,
-  "started_at": "2026-12-17T22:45:38.880429Z",
+  "started_at": "2026-12-18T00:50:28.961825Z",
   "finished_at": null,
-  "created_at": "2026-12-17T22:45:38.640685Z",
+  "created_at": "2026-12-18T00:50:28.781528Z",
   "steps": [
     {
-      "id": 1610,
-      "run_id": 204,
+      "id": 16103,
+      "run_id": 2070,
       "seq": 1,
       "kind": "input",
       "payload": {
@@ -30,11 +31,11 @@
         "trigger": "manual"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:38.882595Z"
+      "created_at": "2026-12-18T00:50:28.964014Z"
     },
     {
-      "id": 1611,
-      "run_id": 204,
+      "id": 16104,
+      "run_id": 2070,
       "seq": 2,
       "kind": "guardrail",
       "payload": {
@@ -45,11 +46,11 @@
         "guardrail": "max_length,secrets,prompt_injection,pii"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:38.88455Z"
+      "created_at": "2026-12-18T00:50:28.965818Z"
     },
     {
-      "id": 1612,
-      "run_id": 204,
+      "id": 16105,
+      "run_id": 2070,
       "seq": 3,
       "kind": "llm_call",
       "payload": {
@@ -75,12 +76,12 @@
         ],
         "finish_reason": "tool_calls"
       },
-      "duration_ms": 1,
-      "created_at": "2026-12-17T22:45:38.888396Z"
+      "duration_ms": 2,
+      "created_at": "2026-12-18T00:50:28.985776Z"
     },
     {
-      "id": 1613,
-      "run_id": 204,
+      "id": 16106,
+      "run_id": 2070,
       "seq": 4,
       "kind": "tool_call",
       "payload": {
@@ -95,11 +96,11 @@
         "tool_call_id": "call_ticket_1_1"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:38.890119Z"
+      "created_at": "2026-12-18T00:50:28.987676Z"
     },
     {
-      "id": 1614,
-      "run_id": 204,
+      "id": 16107,
+      "run_id": 2070,
       "seq": 5,
       "kind": "approval",
       "payload": {
@@ -107,10 +108,10 @@
         "reason": null,
         "summary": "Aguardando aprovação humana para create_ticket",
         "decision": "requested",
-        "approval_id": 61
+        "approval_id": 523
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:38.893548Z"
+      "created_at": "2026-12-18T00:50:28.991568Z"
     }
   ],
   "children": []

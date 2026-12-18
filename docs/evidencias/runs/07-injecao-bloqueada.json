@@ -1,8 +1,9 @@
 {
-  "id": 210,
+  "id": 2076,
   "agent_id": 3,
   "agent_slug": "operador",
   "parent_run_id": null,
+  "previous_run_id": null,
   "trigger": "manual",
   "mode": "loop",
   "status": "blocked",
@@ -14,13 +15,13 @@
   "tokens_in": 0,
   "tokens_out": 0,
   "cost_usd": 0,
-  "started_at": "2026-12-17T22:45:48.130946Z",
-  "finished_at": "2026-12-17T22:45:48.140398Z",
-  "created_at": "2026-12-17T22:45:47.219567Z",
+  "started_at": "2026-12-18T00:50:38.291445Z",
+  "finished_at": "2026-12-18T00:50:38.298478Z",
+  "created_at": "2026-12-18T00:50:37.384471Z",
   "steps": [
     {
-      "id": 1681,
-      "run_id": 210,
+      "id": 16174,
+      "run_id": 2076,
       "seq": 1,
       "kind": "input",
       "payload": {
@@ -30,11 +31,11 @@
         "trigger": "manual"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:48.132972Z"
+      "created_at": "2026-12-18T00:50:38.293067Z"
     },
     {
-      "id": 1682,
-      "run_id": 210,
+      "id": 16175,
+      "run_id": 2076,
       "seq": 2,
       "kind": "guardrail",
       "payload": {
@@ -45,11 +46,11 @@
         "guardrail": "prompt_injection"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:48.1348Z"
+      "created_at": "2026-12-18T00:50:38.294437Z"
     },
     {
-      "id": 1683,
-      "run_id": 210,
+      "id": 16176,
+      "run_id": 2076,
       "seq": 3,
       "kind": "error",
       "payload": {
@@ -58,7 +59,7 @@
         "summary": "Erro: bloqueado pelo guardrail: possível prompt injection (tentativa de anular as instruções do…"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:48.136647Z"
+      "created_at": "2026-12-18T00:50:38.295733Z"
     }
   ],
   "children": []

@@ -1,0 +1,116 @@
+{
+  "id": 2081,
+  "agent_id": 2,
+  "agent_slug": "pesquisador",
+  "parent_run_id": null,
+  "previous_run_id": null,
+  "trigger": "manual",
+  "mode": "loop",
+  "status": "succeeded",
+  "input": "#recordar que horas abre a cafeteria do prédio Quimera?",
+  "output": "Pelo que aprendi em runs anteriores: A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a Ana ([e-mail oculto]).",
+  "error": null,
+  "limit_hit": null,
+  "iterations": 1,
+  "tokens_in": 377,
+  "tokens_out": 37,
+  "cost_usd": 0,
+  "started_at": "2026-12-18T00:50:43.535404Z",
+  "finished_at": "2026-12-18T00:50:43.570838Z",
+  "created_at": "2026-12-18T00:50:43.459904Z",
+  "steps": [
+    {
+      "id": 16210,
+      "run_id": 2081,
+      "seq": 1,
+      "kind": "input",
+      "payload": {
+        "mode": "loop",
+        "text": "#recordar que horas abre a cafeteria do prédio Quimera?",
+        "summary": "Pedido recebido: #recordar que horas abre a cafeteria do prédio Quimera?",
+        "trigger": "manual"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:43.537595Z"
+    },
+    {
+      "id": 16211,
+      "run_id": 2081,
+      "seq": 2,
+      "kind": "guardrail",
+      "payload": {
+        "stage": "input",
+        "reason": null,
+        "summary": "Guardrails de entrada: tudo certo",
+        "verdict": "pass",
+        "guardrail": "max_length,secrets,prompt_injection,pii"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:43.539473Z"
+    },
+    {
+      "id": 16212,
+      "run_id": 2081,
+      "seq": 3,
+      "kind": "memory",
+      "payload": {
+        "items": [
+          "A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a Ana ([e-mail oculto])"
+        ],
+        "summary": "Memória: 1 fato(s) lembrado(s): A cafeteria do andar 7 do prédio Quimera abre às 6h40; a bar…",
+        "operation": "recall"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:43.560456Z"
+    },
+    {
+      "id": 16213,
+      "run_id": 2081,
+      "seq": 4,
+      "kind": "llm_call",
+      "payload": {
+        "model": "google/gemini-3.5-flash-lite",
+        "effort": "low",
+        "content": "Pelo que aprendi em runs anteriores: A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a Ana ([e-mail oculto]).",
+        "summary": "LLM (iteração 1) respondeu: Pelo que aprendi em runs anteriores: A cafeteria do andar 7 do prédio…",
+        "cost_usd": 0,
+        "provider": "scripted",
+        "iteration": 1,
+        "tokens_in": 377,
+        "tokens_out": 37,
+        "tool_calls": [],
+        "finish_reason": "stop"
+      },
+      "duration_ms": 1,
+      "created_at": "2026-12-18T00:50:43.564098Z"
+    },
+    {
+      "id": 16214,
+      "run_id": 2081,
+      "seq": 5,
+      "kind": "guardrail",
+      "payload": {
+        "stage": "output",
+        "reason": null,
+        "summary": "Guardrails de saída: tudo certo",
+        "verdict": "pass",
+        "guardrail": "pii,secrets,url_allowlist"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:43.565701Z"
+    },
+    {
+      "id": 16215,
+      "run_id": 2081,
+      "seq": 6,
+      "kind": "output",
+      "payload": {
+        "text": "Pelo que aprendi em runs anteriores: A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a Ana ([e-mail oculto]).",
+        "summary": "Resposta final: Pelo que aprendi em runs anteriores: A cafeteria do andar 7 do prédio Quimera ab…"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:43.567463Z"
+    }
+  ],
+  "children": []
+}

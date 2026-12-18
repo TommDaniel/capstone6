@@ -1,8 +1,9 @@
 {
-  "id": 203,
+  "id": 2069,
   "agent_id": 3,
   "agent_slug": "operador",
   "parent_run_id": null,
+  "previous_run_id": null,
   "trigger": "manual",
   "mode": "loop",
   "status": "succeeded",
@@ -14,13 +15,13 @@
   "tokens_in": 643,
   "tokens_out": 48,
   "cost_usd": 0,
-  "started_at": "2026-12-17T22:45:37.849154Z",
-  "finished_at": "2026-12-17T22:45:37.871645Z",
-  "created_at": "2026-12-17T22:45:37.680496Z",
+  "started_at": "2026-12-18T00:50:27.914974Z",
+  "finished_at": "2026-12-18T00:50:27.953819Z",
+  "created_at": "2026-12-18T00:50:27.189786Z",
   "steps": [
     {
-      "id": 1602,
-      "run_id": 203,
+      "id": 16095,
+      "run_id": 2069,
       "seq": 1,
       "kind": "input",
       "payload": {
@@ -30,11 +31,11 @@
         "trigger": "manual"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:37.851265Z"
+      "created_at": "2026-12-18T00:50:27.917041Z"
     },
     {
-      "id": 1603,
-      "run_id": 203,
+      "id": 16096,
+      "run_id": 2069,
       "seq": 2,
       "kind": "guardrail",
       "payload": {
@@ -45,11 +46,11 @@
         "guardrail": "max_length,secrets,prompt_injection,pii"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:37.853149Z"
+      "created_at": "2026-12-18T00:50:27.918918Z"
     },
     {
-      "id": 1604,
-      "run_id": 203,
+      "id": 16097,
+      "run_id": 2069,
       "seq": 3,
       "kind": "llm_call",
       "payload": {
@@ -74,11 +75,11 @@
         "finish_reason": "tool_calls"
       },
       "duration_ms": 1,
-      "created_at": "2026-12-17T22:45:37.856832Z"
+      "created_at": "2026-12-18T00:50:27.938247Z"
     },
     {
-      "id": 1605,
-      "run_id": 203,
+      "id": 16098,
+      "run_id": 2069,
       "seq": 4,
       "kind": "tool_call",
       "payload": {
@@ -91,11 +92,11 @@
         "tool_call_id": "call_calc_1_1"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:37.858494Z"
+      "created_at": "2026-12-18T00:50:27.940334Z"
     },
     {
-      "id": 1606,
-      "run_id": 203,
+      "id": 16099,
+      "run_id": 2069,
       "seq": 5,
       "kind": "tool_result",
       "payload": {
@@ -110,11 +111,11 @@
         "tool_call_id": "call_calc_1_1"
       },
       "duration_ms": 0,
-      "created_at": "2026-12-17T22:45:37.860431Z"
+      "created_at": "2026-12-18T00:50:27.942146Z"
     },
     {
-      "id": 1607,
-      "run_id": 203,
+      "id": 16100,
+      "run_id": 2069,
       "seq": 6,
       "kind": "llm_call",
       "payload": {
@@ -131,11 +132,11 @@
         "finish_reason": "stop"
       },
       "duration_ms": 1,
-      "created_at": "2026-12-17T22:45:37.864148Z"
+      "created_at": "2026-12-18T00:50:27.946142Z"
     },
     {
-      "id": 1608,
-      "run_id": 203,
+      "id": 16101,
+      "run_id": 2069,
       "seq": 7,
       "kind": "guardrail",
       "payload": {
@@ -146,11 +147,11 @@
         "guardrail": "pii,secrets,url_allowlist"
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:37.866067Z"
+      "created_at": "2026-12-18T00:50:27.948031Z"
     },
     {
-      "id": 1609,
-      "run_id": 203,
+      "id": 16102,
+      "run_id": 2069,
       "seq": 8,
       "kind": "output",
       "payload": {
@@ -158,7 +159,7 @@
         "summary": "Resposta final: O resultado de (12*7)+3 é 87 (conferido com a calculadora)."
       },
       "duration_ms": null,
-      "created_at": "2026-12-17T22:45:37.867949Z"
+      "created_at": "2026-12-18T00:50:27.949926Z"
     }
   ],
   "children": []

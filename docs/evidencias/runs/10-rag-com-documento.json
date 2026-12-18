@@ -1,0 +1,194 @@
+{
+  "id": 2079,
+  "agent_id": 2,
+  "agent_slug": "pesquisador",
+  "parent_run_id": null,
+  "previous_run_id": null,
+  "trigger": "manual",
+  "mode": "loop",
+  "status": "succeeded",
+  "input": "#rag qual é a senha de rádio da expedição polar Aurora?",
+  "output": "Segundo o documento \"Diário da expedição polar Aurora\" (fonte: expedicoes/aurora.md): A senha de rádio da expedição polar Aurora é Pinguim Dourado, e o contato diário com a base é às 19h.",
+  "error": null,
+  "limit_hit": null,
+  "iterations": 2,
+  "tokens_in": 794,
+  "tokens_out": 82,
+  "cost_usd": 0,
+  "started_at": "2026-12-18T00:50:41.395586Z",
+  "finished_at": "2026-12-18T00:50:41.45355Z",
+  "created_at": "2026-12-18T00:50:41.328473Z",
+  "steps": [
+    {
+      "id": 16192,
+      "run_id": 2079,
+      "seq": 1,
+      "kind": "input",
+      "payload": {
+        "mode": "loop",
+        "text": "#rag qual é a senha de rádio da expedição polar Aurora?",
+        "summary": "Pedido recebido: #rag qual é a senha de rádio da expedição polar Aurora?",
+        "trigger": "manual"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:41.3978Z"
+    },
+    {
+      "id": 16193,
+      "run_id": 2079,
+      "seq": 2,
+      "kind": "guardrail",
+      "payload": {
+        "stage": "input",
+        "reason": null,
+        "summary": "Guardrails de entrada: tudo certo",
+        "verdict": "pass",
+        "guardrail": "max_length,secrets,prompt_injection,pii"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:41.399515Z"
+    },
+    {
+      "id": 16194,
+      "run_id": 2079,
+      "seq": 3,
+      "kind": "llm_call",
+      "payload": {
+        "model": "google/gemini-3.5-flash-lite",
+        "effort": "low",
+        "content": "Vou consultar a base de conhecimento interna.",
+        "summary": "LLM (iteração 1) pediu: search_knowledge",
+        "cost_usd": 0,
+        "provider": "scripted",
+        "iteration": 1,
+        "tokens_in": 345,
+        "tokens_out": 28,
+        "tool_calls": [
+          {
+            "id": "call_rag_1_1",
+            "name": "search_knowledge",
+            "arguments": {
+              "query": "qual é a senha de rádio da expedição polar Aurora?"
+            }
+          }
+        ],
+        "finish_reason": "tool_calls"
+      },
+      "duration_ms": 2,
+      "created_at": "2026-12-18T00:50:41.42063Z"
+    },
+    {
+      "id": 16195,
+      "run_id": 2079,
+      "seq": 4,
+      "kind": "tool_call",
+      "payload": {
+        "tool": "search_knowledge",
+        "summary": "Chamando search_knowledge",
+        "arguments": {
+          "query": "qual é a senha de rádio da expedição polar Aurora?"
+        },
+        "is_sensitive": false,
+        "tool_call_id": "call_rag_1_1"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:41.422726Z"
+    },
+    {
+      "id": 16196,
+      "run_id": 2079,
+      "seq": 5,
+      "kind": "retrieval",
+      "payload": {
+        "hits": [
+          {
+            "score": 0.967,
+            "excerpt": "A senha de rádio da expedição polar Aurora é Pinguim Dourado, e o contato diário com a base é às 19h.",
+            "chunk_id": 382,
+            "document": "Diário da expedição polar Aurora"
+          }
+        ],
+        "query": "qual é a senha de rádio da expedição polar Aurora?",
+        "summary": "RAG: 1 trecho(s) para \"qual é a senha de rádio da expedição pol…\" (melhor: Diário da expedição polar Aurora, score 0.97)"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:41.441443Z"
+    },
+    {
+      "id": 16197,
+      "run_id": 2079,
+      "seq": 6,
+      "kind": "tool_result",
+      "payload": {
+        "ok": true,
+        "tool": "search_knowledge",
+        "output": {
+          "hits": [
+            {
+              "score": 0.967,
+              "source": "expedicoes/aurora.md",
+              "excerpt": "A senha de rádio da expedição polar Aurora é Pinguim Dourado, e o contato diário com a base é às 19h.",
+              "chunk_id": 382,
+              "document": "Diário da expedição polar Aurora"
+            }
+          ],
+          "query": "qual é a senha de rádio da expedição polar Aurora?"
+        },
+        "summary": "search_knowledge ok: {\"query\":\"qual é a senha de rádio da expedição polar Aurora?\",\"hits\":[…",
+        "truncated": false,
+        "tool_call_id": "call_rag_1_1"
+      },
+      "duration_ms": 18,
+      "created_at": "2026-12-18T00:50:41.443246Z"
+    },
+    {
+      "id": 16198,
+      "run_id": 2079,
+      "seq": 7,
+      "kind": "llm_call",
+      "payload": {
+        "model": "google/gemini-3.5-flash-lite",
+        "effort": "low",
+        "content": "Segundo o documento \"Diário da expedição polar Aurora\" (fonte: expedicoes/aurora.md): A senha de rádio da expedição polar Aurora é Pinguim Dourado, e o contato diário com a base é às 19h.",
+        "summary": "LLM (iteração 2) respondeu: Segundo o documento \"Diário da expedição polar Aurora\" (fonte: expedic…",
+        "cost_usd": 0,
+        "provider": "scripted",
+        "iteration": 2,
+        "tokens_in": 449,
+        "tokens_out": 54,
+        "tool_calls": [],
+        "finish_reason": "stop"
+      },
+      "duration_ms": 1,
+      "created_at": "2026-12-18T00:50:41.446863Z"
+    },
+    {
+      "id": 16199,
+      "run_id": 2079,
+      "seq": 8,
+      "kind": "guardrail",
+      "payload": {
+        "stage": "output",
+        "reason": null,
+        "summary": "Guardrails de saída: tudo certo",
+        "verdict": "pass",
+        "guardrail": "pii,secrets,url_allowlist"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:41.448532Z"
+    },
+    {
+      "id": 16200,
+      "run_id": 2079,
+      "seq": 9,
+      "kind": "output",
+      "payload": {
+        "text": "Segundo o documento \"Diário da expedição polar Aurora\" (fonte: expedicoes/aurora.md): A senha de rádio da expedição polar Aurora é Pinguim Dourado, e o contato diário com a base é às 19h.",
+        "summary": "Resposta final: Segundo o documento \"Diário da expedição polar Aurora\" (fonte: expedicoes/aurora…"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:41.45016Z"
+    }
+  ],
+  "children": []
+}

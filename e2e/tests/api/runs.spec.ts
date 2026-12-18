@@ -5,6 +5,7 @@ import {
   getRun,
   payloadsOf,
   kinds,
+  kindsWithoutRecall,
   pendingApprovalOf,
   pendingApprovals,
   runScenario,
@@ -111,7 +112,7 @@ test.describe("critério: guardrails e limites", () => {
     const run = await runScenario(request, "fetch");
     expect(run.status).toBe("succeeded");
     expect(run.agent_slug).toBe("pesquisador");
-    expect(kinds(run)).toEqual([
+    expect(kindsWithoutRecall(run)).toEqual([
       "input", "guardrail", "llm_call",
       "tool_call", "tool_result", "tool_call", "tool_result",
       "llm_call", "guardrail", "output",
@@ -150,7 +151,8 @@ test.describe("critério: guardrails e limites", () => {
   test("#vazar-pii: guardrail de saída mascara e-mail, CPF e telefone antes de gravar o output", async ({ request }) => {
     const run = await runScenario(request, "vazarPii");
     expect(run.status).toBe("succeeded");
-    expect(kinds(run)).toEqual(["input", "guardrail", "llm_call", "guardrail", "output"]);
+    // pesquisador pode ter fatos de outros testes: o recall automático (fase 3) é filtrado
+    expect(kindsWithoutRecall(run)).toEqual(["input", "guardrail", "llm_call", "guardrail", "output"]);
     const out = stepsOf(run, "guardrail")[1]!.payload;
     expect(out).toMatchObject({ stage: "output", guardrail: "pii", verdict: "mask" });
     for (const leaked of ["joao.silva@empresa.com", "123.456.789-09", "98765-4321"]) {
@@ -239,7 +241,7 @@ test.describe("critério: multi-agente (handoff Maestro → especialista e cadei
     const run = await waitForStatus(request, queued.id, ["succeeded", "failed"]);
     expect(run.status).toBe("succeeded");
     expect(run.agent_slug).toBe("maestro");
-    expect(kinds(run)).toEqual([
+    expect(kindsWithoutRecall(run)).toEqual([
       "input", "guardrail", "llm_call", "tool_call", "routing", "handoff", "tool_result",
       "llm_call", "guardrail", "output", "handoff",
     ]);

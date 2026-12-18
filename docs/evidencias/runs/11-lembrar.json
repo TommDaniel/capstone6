@@ -1,0 +1,182 @@
+{
+  "id": 2080,
+  "agent_id": 2,
+  "agent_slug": "pesquisador",
+  "parent_run_id": null,
+  "previous_run_id": null,
+  "trigger": "manual",
+  "mode": "loop",
+  "status": "succeeded",
+  "input": "#lembrar A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a Ana ([e-mail oculto])",
+  "output": "Anotado na memória de longo prazo: \"A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a Ana ([e-mail oculto])\". Vou usar isso nos próximos runs.",
+  "error": null,
+  "limit_hit": null,
+  "iterations": 2,
+  "tokens_in": 773,
+  "tokens_out": 75,
+  "cost_usd": 0,
+  "started_at": "2026-12-18T00:50:42.461025Z",
+  "finished_at": "2026-12-18T00:50:42.527568Z",
+  "created_at": "2026-12-18T00:50:42.284986Z",
+  "steps": [
+    {
+      "id": 16201,
+      "run_id": 2080,
+      "seq": 1,
+      "kind": "input",
+      "payload": {
+        "mode": "loop",
+        "text": "#lembrar A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a Ana ([e-mail oculto])",
+        "summary": "Pedido recebido: #lembrar A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a An…",
+        "trigger": "manual"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:42.464916Z"
+    },
+    {
+      "id": 16202,
+      "run_id": 2080,
+      "seq": 2,
+      "kind": "guardrail",
+      "payload": {
+        "stage": "input",
+        "reason": "dados pessoais mascarados: e-mail",
+        "summary": "Guardrail pii (entrada): mascarou",
+        "verdict": "mask",
+        "guardrail": "pii"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:42.46667Z"
+    },
+    {
+      "id": 16203,
+      "run_id": 2080,
+      "seq": 3,
+      "kind": "llm_call",
+      "payload": {
+        "model": "google/gemini-3.5-flash-lite",
+        "effort": "low",
+        "content": "Vou guardar isso na minha memória de longo prazo.",
+        "summary": "LLM (iteração 1) pediu: remember_fact",
+        "cost_usd": 0,
+        "provider": "scripted",
+        "iteration": 1,
+        "tokens_in": 356,
+        "tokens_out": 29,
+        "tool_calls": [
+          {
+            "id": "call_lembrar_1_1",
+            "name": "remember_fact",
+            "arguments": {
+              "fact": "A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a Ana ([e-mail oculto])"
+            }
+          }
+        ],
+        "finish_reason": "tool_calls"
+      },
+      "duration_ms": 1,
+      "created_at": "2026-12-18T00:50:42.48899Z"
+    },
+    {
+      "id": 16204,
+      "run_id": 2080,
+      "seq": 4,
+      "kind": "tool_call",
+      "payload": {
+        "tool": "remember_fact",
+        "summary": "Chamando remember_fact",
+        "arguments": {
+          "fact": "A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a Ana ([e-mail oculto])"
+        },
+        "is_sensitive": false,
+        "tool_call_id": "call_lembrar_1_1"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:42.490686Z"
+    },
+    {
+      "id": 16205,
+      "run_id": 2080,
+      "seq": 5,
+      "kind": "memory",
+      "payload": {
+        "items": [
+          "A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a Ana ([e-mail oculto])"
+        ],
+        "summary": "Memória: fato guardado: A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a A…",
+        "operation": "remember"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:42.514846Z"
+    },
+    {
+      "id": 16206,
+      "run_id": 2080,
+      "seq": 6,
+      "kind": "tool_result",
+      "payload": {
+        "ok": true,
+        "tool": "remember_fact",
+        "output": {
+          "fact": "A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a Ana ([e-mail oculto])",
+          "saved": true,
+          "memory_id": 205
+        },
+        "summary": "remember_fact ok: {\"saved\":true,\"memory_id\":205,\"fact\":\"A cafeteria do andar 7 do prédio…",
+        "truncated": false,
+        "tool_call_id": "call_lembrar_1_1"
+      },
+      "duration_ms": 24,
+      "created_at": "2026-12-18T00:50:42.516631Z"
+    },
+    {
+      "id": 16207,
+      "run_id": 2080,
+      "seq": 7,
+      "kind": "llm_call",
+      "payload": {
+        "model": "google/gemini-3.5-flash-lite",
+        "effort": "low",
+        "content": "Anotado na memória de longo prazo: \"A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a Ana ([e-mail oculto])\". Vou usar isso nos próximos runs.",
+        "summary": "LLM (iteração 2) respondeu: Anotado na memória de longo prazo: \"A cafeteria do andar 7 do prédio Q…",
+        "cost_usd": 0,
+        "provider": "scripted",
+        "iteration": 2,
+        "tokens_in": 417,
+        "tokens_out": 46,
+        "tool_calls": [],
+        "finish_reason": "stop"
+      },
+      "duration_ms": 1,
+      "created_at": "2026-12-18T00:50:42.520365Z"
+    },
+    {
+      "id": 16208,
+      "run_id": 2080,
+      "seq": 8,
+      "kind": "guardrail",
+      "payload": {
+        "stage": "output",
+        "reason": null,
+        "summary": "Guardrails de saída: tudo certo",
+        "verdict": "pass",
+        "guardrail": "pii,secrets,url_allowlist"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:42.522069Z"
+    },
+    {
+      "id": 16209,
+      "run_id": 2080,
+      "seq": 9,
+      "kind": "output",
+      "payload": {
+        "text": "Anotado na memória de longo prazo: \"A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a Ana ([e-mail oculto])\". Vou usar isso nos próximos runs.",
+        "summary": "Resposta final: Anotado na memória de longo prazo: \"A cafeteria do andar 7 do prédio Quimera abr…"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T00:50:42.523761Z"
+    }
+  ],
+  "children": []
+}

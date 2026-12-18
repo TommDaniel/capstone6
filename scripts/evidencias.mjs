@@ -53,10 +53,23 @@ async function pendingApprovalOf(runId) {
   return mine;
 }
 
-async function start(agent_slug, input) {
-  const run = await api("POST", "/api/runs", { agent_slug, input });
+async function start(agent_slug, input, extra = {}) {
+  const run = await api("POST", "/api/runs", { agent_slug, input, ...extra });
   return run.id;
 }
+
+async function remove(url) {
+  const res = await fetch(`${API}${url}`, { method: "DELETE", headers: HEADERS });
+  if (![204, 404].includes(res.status)) throw new Error(`DELETE ${url} → HTTP ${res.status}`);
+}
+
+/** Fase 3: documento fictício do A/B do RAG (some da base no fim: regenerar não duplica). */
+const RAG_DOC = {
+  title: "Diário da expedição polar Aurora",
+  source: "expedicoes/aurora.md",
+  content: "A senha de rádio da expedição polar Aurora é Pinguim Dourado, e o contato diário com a base é às 19h.",
+};
+const RAG_QUESTION = "#rag qual é a senha de rádio da expedição polar Aurora?";
 
 /** Cada evidência: o que roda, o que o arquivo prova e o critério do professor. */
 const PLAN = [
@@ -145,12 +158,83 @@ const PLAN = [
       return [await waitFor(await start("pesquisador", "#vazar-pii quem é o responsável pelo deploy?"))];
     },
   },
+  {
+    key: "09-rag-sem-documento",
+    title: "#rag sem o documento na base (A)",
+    criterion: "RAG com efeito observável (A/B)",
+    proves: "O Pesquisador chama `search_knowledge`; o step `retrieval` não traz nenhum trecho do assunto e a resposta diz que não encontrou nada, sem inventar. Mesmo pedido de 10.",
+    async run() {
+      return [await waitFor(await start("pesquisador", RAG_QUESTION))];
+    },
+  },
+  {
+    key: "10-rag-com-documento",
+    title: "#rag depois de ingerir o documento (B)",
+    criterion: "RAG com efeito observável (A/B)",
+    proves: "Mesmo pedido de 09, depois de `POST /api/knowledge/documents`: o `retrieval` traz o trecho com score, e a resposta cita o documento, a fonte (`expedicoes/aurora.md`) e o trecho. A única diferença entre 09 e 10 é a base de conhecimento.",
+    async run(ctx) {
+      ctx.ragDoc = await api("POST", "/api/knowledge/documents", RAG_DOC);
+      return [await waitFor(await start("pesquisador", RAG_QUESTION))];
+    },
+    async cleanup(ctx) {
+      if (ctx.ragDoc) await remove(`/api/knowledge/documents/${ctx.ragDoc.id}`);
+    },
+  },
+  {
+    key: "11-lembrar",
+    title: "#lembrar: memória hard grava um fato (com PII mascarada)",
+    criterion: "Memória de longo prazo entre runs",
+    proves: "A tool `remember_fact` grava o fato na memória do Pesquisador: o e-mail vira `[e-mail oculto]` já nos argumentos do `tool_call`, no step `memory` (operation `remember`) e na tabela `memories` (`GET /api/memories?agent=pesquisador`).",
+    async run(ctx) {
+      const run = await waitFor(await start("pesquisador", "#lembrar A cafeteria do andar 7 do prédio Quimera abre às 6h40; a barista é a Ana (ana.lima@quimera.dev)"));
+      ctx.memoryId = run.steps.find((s) => s.kind === "tool_result")?.payload.output.memory_id;
+      return [run];
+    },
+  },
+  {
+    key: "12-recordar",
+    title: "#recordar: o run seguinte usa o fato",
+    criterion: "Memória de longo prazo entre runs",
+    proves: "Run NOVO, sem tool: o harness recupera o fato parecido com o pedido, grava o step `memory` (operation `recall`) logo depois dos guardrails e o põe no system prompt; a resposta usa o fato gravado em 11.",
+    async run() {
+      return [await waitFor(await start("pesquisador", "#recordar que horas abre a cafeteria do prédio Quimera?"))];
+    },
+    async cleanup(ctx) {
+      if (ctx.memoryId) await remove(`/api/memories/${ctx.memoryId}`);
+    },
+  },
+  {
+    key: "13-continuar",
+    title: "#continuar: conversa continuada (memória soft entre runs)",
+    criterion: "Memória de curto prazo entre runs",
+    proves: "O segundo run é criado com `previous_run_id` = primeiro (botão \"Continuar conversa\" do painel). O harness remonta a conversa pelo ledger e grava o step `memory` (operation `soft_window`) com as trocas anteriores; a resposta retoma o que foi dito. Dois arquivos: o run original e a continuação.",
+    async run() {
+      const first = await waitFor(await start("operador", "#calc quanto é (12*7)+3?"));
+      return [first, await waitFor(await start("operador", "#continuar e se fosse o dobro?", { previous_run_id: first.id }))];
+    },
+    suffixes: ["original", "continuacao"],
+  },
+  {
+    key: "14-chamado-com-contato",
+    title: "#chamado-com-contato: PII mascarada nos argumentos de tool",
+    criterion: "Governança: dados sensíveis no ledger e na aprovação",
+    proves: "O modelo põe e-mail e telefone nos argumentos de `create_ticket`. O ledger e a aprovação mostram `[e-mail oculto]`/`[telefone oculto]`; aprovado, o ticket é aberto com os valores originais (a tool recebe os argumentos reais; só o que é gravado/mostrado é mascarado).",
+    async run() {
+      const id = await start("operador", "#chamado-com-contato abrir chamado do deploy");
+      await waitFor(id, ["awaiting_approval"]);
+      const approval = await pendingApprovalOf(id);
+      await api("POST", `/api/approvals/${approval.id}/approve`, {});
+      return [await waitFor(id, ["succeeded", "failed"])];
+    },
+  },
 ];
 
 async function settle(page) {
   await page.waitForFunction(() => {
     const running = document.getAnimations().filter((a) => a.playState === "running").length;
-    const fading = [...document.querySelectorAll("[style*='opacity']")].filter((el) => Number(el.style.opacity) < 1).length;
+    const fading = [...document.querySelectorAll("[style*='opacity']")]
+      .filter((el) => !el.closest("[aria-hidden='true']"))
+      .filter((el) => Number(el.style.opacity) < 1).length;
     return running + fading === 0;
   });
 }
@@ -168,7 +252,7 @@ function readme(entries, generatedAt) {
   const rows = entries
     .map((e) => `| ${e.title} | ${e.criterion} | ${e.runs.map((r) => `[\`${r.json}\`](./${r.json}) · [PNG](./${r.png}) (run #${r.id}, ${r.status})`).join("<br>")} | ${e.proves} |`)
     .join("\n");
-  return `# Evidências de runs com tools invocadas
+  return `# Evidências de runs com tools invocadas (fases 2 e 3)
 
 > **O que é:** o JSON completo do ledger (\`GET /api/runs/{id}\`: run + steps + filhos) e o screenshot do
 > painel de um run de cada cenário principal. **Por quê:** o professor pede evidência de runs com tools
@@ -229,6 +313,7 @@ async function main() {
     }
   } finally {
     await browser.close();
+    for (const item of PLAN) await item.cleanup?.(ctx);
   }
   const generatedAt = new Date().toISOString();
   await writeFile(path.join(OUT, "README.md"), readme(entries, generatedAt));

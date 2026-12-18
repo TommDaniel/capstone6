@@ -1,5 +1,4 @@
-import AxeBuilder from "@axe-core/playwright";
-import type { Page, TestInfo } from "@playwright/test";
+import { expectNoSeriousViolations } from "../../support/axe";
 import { expect, test } from "../../support/fixtures";
 import { onlySeedAgents, openPage } from "../../support/page";
 import { onlyApprovalsOf, runScenario, startScenario, waitForStatus } from "../../support/runs";
@@ -8,38 +7,8 @@ import { onlyApprovalsOf, runScenario, startScenario, waitForStatus } from "../.
  * axe nas telas novas da fase 2 (mesmo critério do a11y.spec: WCAG 2.x A/AA + best-practice, falha em
  * `serious`/`critical`), nos dois temas: diálogo aberto, run com steps (loop com tool e multi-agente),
  * run aguardando aprovação, página Aprovações com pendência e formulário de agente (novo e semente).
+ * O helper (espera das animações + axe) está em support/axe.ts.
  */
-const BLOCKING = new Set(["serious", "critical"]);
-
-/**
- * Espera as animações de entrada terminarem antes do axe. Por quê: com `prefers-reduced-motion`, o
- * Motion desliga deslocamentos mas ainda faz o fade de opacidade da cascata da linha do tempo; o axe
- * mediria o contraste de um texto ainda semitransparente (falso positivo de `color-contrast`).
- * Sem sleep: espera até não existir animação rodando (`document.getAnimations()`) nem opacidade
- * inline < 1.
- */
-async function waitForAnimationsToSettle(page: Page) {
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const running = document.getAnimations().filter((a) => a.playState === "running").length;
-        const fading = [...document.querySelectorAll<HTMLElement>("[style*='opacity']")].filter((el) => Number(el.style.opacity) < 1).length;
-        return running + fading;
-      }),
-    )
-    .toBe(0);
-}
-
-async function expectNoSeriousViolations(page: Page, testInfo: TestInfo, label: string) {
-  await waitForAnimationsToSettle(page);
-  const results = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"])
-    .analyze();
-  const summary = results.violations.map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.map((n) => n.target.join(" ")) }));
-  await testInfo.attach("axe-violations.json", { body: JSON.stringify(summary, null, 2), contentType: "application/json" });
-  expect(summary.filter((v) => v.impact && BLOCKING.has(v.impact)), `Violações sérias/críticas em ${label}`).toEqual([]);
-}
-
 for (const theme of ["dark", "light"] as const) {
   test.describe(`tema ${theme}`, () => {
     test.beforeEach(async ({ page }) => {

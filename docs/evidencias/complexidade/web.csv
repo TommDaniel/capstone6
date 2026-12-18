@@ -21,13 +21,22 @@
 5,2,70,1,5,"splitModelId@65-69@apps/web/src/lib/format.ts","apps/web/src/lib/format.ts","splitModelId","splitModelId ( id )",65,69
 4,4,39,2,4,"shouldRetry@5-8@apps/web/src/lib/queryClient.ts","apps/web/src/lib/queryClient.ts","shouldRetry","shouldRetry ( failureCount , error )",5,8
 7,1,35,0,7,"createQueryClient@10-16@apps/web/src/lib/queryClient.ts","apps/web/src/lib/queryClient.ts","createQueryClient","createQueryClient ( )",10,16
+4,3,54,1,4,"foldChar@14-17@apps/web/src/lib/highlight.ts","apps/web/src/lib/highlight.ts","foldChar","foldChar ( char )",14,17
+3,1,27,1,3,"fold@20-22@apps/web/src/lib/highlight.ts","apps/web/src/lib/highlight.ts","fold","fold ( text )",20,22
+1,1,6,1,1,"(anonymous)@26-26@apps/web/src/lib/highlight.ts","apps/web/src/lib/highlight.ts","(anonymous)","(anonymous)",26,26
+1,1,8,2,1,"(anonymous)@27-27@apps/web/src/lib/highlight.ts","apps/web/src/lib/highlight.ts","(anonymous)","(anonymous)",27,27
+4,1,52,1,4,"queryTerms@25-28@apps/web/src/lib/highlight.ts","apps/web/src/lib/highlight.ts","queryTerms","queryTerms ( query )",25,28
+1,1,2,0,1,"(anonymous)@31-31@apps/web/src/lib/highlight.ts","apps/web/src/lib/highlight.ts","(anonymous)","(anonymous)",31,31
+11,3,102,2,11,"markRanges@30-40@apps/web/src/lib/highlight.ts","apps/web/src/lib/highlight.ts","markRanges","markRanges ( haystack , terms )",30,40
+6,4,53,2,6,"(anonymous)@49-54@apps/web/src/lib/highlight.ts","apps/web/src/lib/highlight.ts","(anonymous)","(anonymous)",49,54
+9,3,97,2,14,"highlight@43-56@apps/web/src/lib/highlight.ts","apps/web/src/lib/highlight.ts","highlight","highlight ( text , query )",43,56
 3,1,33,1,3,"cn@2-4@apps/web/src/ui/cn.ts","apps/web/src/ui/cn.ts","cn","cn ( parts ( string | false | null | undefined ) )",2,4
-14,7,81,1,18,"HexCell@23-40@apps/web/src/ui/HexCell.tsx","apps/web/src/ui/HexCell.tsx","HexCell","HexCell ( {} tone 'honey' , fill 'solid' , live false , className title )",23,40
+14,7,81,1,18,"HexCell@23-40@apps/web/src/ui/HexCell.tsx","apps/web/src/ui/HexCell.tsx","HexCell","HexCell ( {} tone ""honey"" , fill ""solid"" , live false , className title )",23,40
 1,1,2,2,1,"(anonymous)@23-23@apps/web/src/ui/CombMeter.tsx","apps/web/src/ui/CombMeter.tsx","(anonymous)","(anonymous)",23,23
 8,3,36,1,9,"(anonymous)@35-43@apps/web/src/ui/CombMeter.tsx","apps/web/src/ui/CombMeter.tsx","(anonymous)","(anonymous)",35,43
-15,3,117,1,27,"CombMeter@20-46@apps/web/src/ui/CombMeter.tsx","apps/web/src/ui/CombMeter.tsx","CombMeter","CombMeter ( {} value max label tone 'honey' , live false , className cellClassName )",20,46
-13,2,48,1,15,"Badge@14-28@apps/web/src/ui/Badge.tsx","apps/web/src/ui/Badge.tsx","Badge","Badge ( {} tone 'faint' , icon children className title )",14,28
-8,4,57,1,8,"Button@10-17@apps/web/src/ui/Button.tsx","apps/web/src/ui/Button.tsx","Button","Button ( {} variant 'secondary' , size 'md' , icon className children type 'button' , rest )",10,17
+15,3,117,1,27,"CombMeter@20-46@apps/web/src/ui/CombMeter.tsx","apps/web/src/ui/CombMeter.tsx","CombMeter","CombMeter ( {} value max label tone ""honey"" , live false , className cellClassName )",20,46
+13,2,48,1,15,"Badge@14-28@apps/web/src/ui/Badge.tsx","apps/web/src/ui/Badge.tsx","Badge","Badge ( {} tone ""faint"" , icon children className title )",14,28
+8,4,57,1,8,"Button@10-17@apps/web/src/ui/Button.tsx","apps/web/src/ui/Button.tsx","Button","Button ( {} variant ""secondary"" , size ""md"" , icon className children type ""button"" , rest )",10,17
 3,1,28,1,3,"Card@5-7@apps/web/src/ui/Card.tsx","apps/web/src/ui/Card.tsx","Card","Card ( {} className rest )",5,7
 14,1,62,1,14,"SectionCard@15-28@apps/web/src/ui/Card.tsx","apps/web/src/ui/Card.tsx","SectionCard","SectionCard ( {} heading aside className children rest )",15,28
 8,2,59,1,8,"handlePointerMove@12-19@apps/web/src/ui/SpotlightCard.tsx","apps/web/src/ui/SpotlightCard.tsx","handlePointerMove","handlePointerMove ( event )",12,19
@@ -37,16 +46,16 @@
 3,2,50,2,3,"cellPosition@16-18@apps/web/src/ui/HoneycombField.tsx","apps/web/src/ui/HoneycombField.tsx","cellPosition","cellPosition ( col , row )",16,18
 12,3,54,1,13,"(anonymous)@35-47@apps/web/src/ui/HoneycombField.tsx","apps/web/src/ui/HoneycombField.tsx","(anonymous)","(anonymous)",35,47
 15,3,154,1,31,"HoneycombField@20-50@apps/web/src/ui/HoneycombField.tsx","apps/web/src/ui/HoneycombField.tsx","HoneycombField","HoneycombField ( {} className )",20,50
-13,3,69,1,14,"EmptyState@15-28@apps/web/src/ui/EmptyState.tsx","apps/web/src/ui/EmptyState.tsx","EmptyState","EmptyState ( {} icon title children action className headingLevel 'h2' } )",15,28
+13,3,69,1,14,"EmptyState@15-28@apps/web/src/ui/EmptyState.tsx","apps/web/src/ui/EmptyState.tsx","EmptyState","EmptyState ( {} icon title children action className headingLevel ""h2"" } )",15,28
 15,5,87,1,16,"ErrorState@14-29@apps/web/src/ui/ErrorState.tsx","apps/web/src/ui/ErrorState.tsx","ErrorState","ErrorState ( {} title message onRetry retrying false , className )",14,29
 13,4,68,1,15,"PageHeader@12-26@apps/web/src/ui/PageHeader.tsx","apps/web/src/ui/PageHeader.tsx","PageHeader","PageHeader ( {} title description meta actions back )",12,26
 3,2,30,2,3,"(anonymous)@27-29@apps/web/src/ui/JsonView.tsx","apps/web/src/ui/JsonView.tsx","(anonymous)","(anonymous)",27,29
-16,3,75,1,20,"JsonView@14-33@apps/web/src/ui/JsonView.tsx","apps/web/src/ui/JsonView.tsx","JsonView","JsonView ( {} value id className label 'Payload em JSON' } )",14,33
+16,3,75,1,20,"JsonView@14-33@apps/web/src/ui/JsonView.tsx","apps/web/src/ui/JsonView.tsx","JsonView","JsonView ( {} value id className label ""Payload em JSON"" } )",14,33
 3,1,37,2,3,"pageCount@12-14@apps/web/src/ui/Pagination.tsx","apps/web/src/ui/Pagination.tsx","pageCount","pageCount ( total , perPage )",12,14
 1,1,7,0,1,"(anonymous)@27-27@apps/web/src/ui/Pagination.tsx","apps/web/src/ui/Pagination.tsx","(anonymous)","(anonymous)",27,27
 1,1,7,0,1,"(anonymous)@30-30@apps/web/src/ui/Pagination.tsx","apps/web/src/ui/Pagination.tsx","(anonymous)","(anonymous)",30,30
-18,3,92,1,21,"Pagination@17-37@apps/web/src/ui/Pagination.tsx","apps/web/src/ui/Pagination.tsx","Pagination","Pagination ( {} page perPage total onChange label 'Paginação' } )",17,37
-9,3,42,3,9,"buttonClass@20-28@apps/web/src/ui/buttonClass.ts","apps/web/src/ui/buttonClass.ts","buttonClass","buttonClass ( variant 'secondary' , size 'md' , className )",20,28
+18,3,92,1,21,"Pagination@17-37@apps/web/src/ui/Pagination.tsx","apps/web/src/ui/Pagination.tsx","Pagination","Pagination ( {} page perPage total onChange label ""Paginação"" } )",17,37
+9,3,42,3,9,"buttonClass@20-28@apps/web/src/ui/buttonClass.ts","apps/web/src/ui/buttonClass.ts","buttonClass","buttonClass ( variant ""secondary"" , size ""md"" , className )",20,28
 1,1,4,1,1,"(anonymous)@17-17@apps/web/src/ui/jsonTokens.ts","apps/web/src/ui/jsonTokens.ts","(anonymous)","(anonymous)",17,17
 13,4,148,1,13,"tokenizeJson@11-23@apps/web/src/ui/jsonTokens.ts","apps/web/src/ui/jsonTokens.ts","tokenizeJson","tokenizeJson ( source )",11,23
 9,6,60,0,11,"(anonymous)@26-36@apps/web/src/ui/Dialog.tsx","apps/web/src/ui/Dialog.tsx","(anonymous)","(anonymous)",26,36
@@ -66,6 +75,10 @@
 1,1,7,0,1,"(anonymous)@52-52@apps/web/src/ui/SegmentedControl.tsx","apps/web/src/ui/SegmentedControl.tsx","(anonymous)","(anonymous)",52,52
 26,6,107,1,30,"(anonymous)@31-60@apps/web/src/ui/SegmentedControl.tsx","apps/web/src/ui/SegmentedControl.tsx","(anonymous)","(anonymous)",31,60
 10,1,65,1,40,"SegmentedControl@25-64@apps/web/src/ui/SegmentedControl.tsx","apps/web/src/ui/SegmentedControl.tsx","SegmentedControl","SegmentedControl ( {} legend name value options onChange disabled className )",25,64
+16,1,83,1,19,"ScoreMeter@14-32@apps/web/src/ui/ScoreMeter.tsx","apps/web/src/ui/ScoreMeter.tsx","ScoreMeter","ScoreMeter ( {} value label className )",14,32
+1,1,7,0,1,"(anonymous)@6-6@apps/web/src/ui/Highlighted.tsx","apps/web/src/ui/Highlighted.tsx","(anonymous)","(anonymous)",6,6
+7,2,30,2,8,"(anonymous)@9-16@apps/web/src/ui/Highlighted.tsx","apps/web/src/ui/Highlighted.tsx","(anonymous)","(anonymous)",9,16
+9,1,55,1,16,"Highlighted@5-20@apps/web/src/ui/Highlighted.tsx","apps/web/src/ui/Highlighted.tsx","Highlighted","Highlighted ( {} text query )",5,20
 3,2,21,0,3,"readTheme@6-8@apps/web/src/app/useTheme.ts","apps/web/src/app/useTheme.ts","readTheme","readTheme ( )",6,8
 1,1,9,0,1,"(anonymous)@19-19@apps/web/src/app/useTheme.ts","apps/web/src/app/useTheme.ts","(anonymous)","(anonymous)",19,19
 12,3,72,0,13,"(anonymous)@14-26@apps/web/src/app/useTheme.ts","apps/web/src/app/useTheme.ts","(anonymous)","(anonymous)",14,26
@@ -86,9 +99,9 @@
 13,2,52,0,15,"RouteError@22-36@apps/web/src/app/RouteError.tsx","apps/web/src/app/RouteError.tsx","RouteError","RouteError ( )",22,36
 1,1,11,1,1,"queryFn@10-10@apps/web/src/app/useApiHealth.ts","apps/web/src/app/useApiHealth.ts","queryFn","queryFn ( {} signal )",10,10
 11,4,57,1,11,"useApiHealth@7-17@apps/web/src/app/useApiHealth.ts","apps/web/src/app/useApiHealth.ts","useApiHealth","useApiHealth ( intervalMs 15_000 )",7,17
+12,6,63,1,14,"NavCount@7-20@apps/web/src/app/NavCount.tsx","apps/web/src/app/NavCount.tsx","NavCount","NavCount ( {} count compact false } )",7,20
 1,2,18,1,1,"(anonymous)@19-19@apps/web/src/app/nav.ts","apps/web/src/app/nav.ts","(anonymous)","(anonymous)",19,19
 3,1,22,1,3,"sectionFor@18-20@apps/web/src/app/nav.ts","apps/web/src/app/nav.ts","sectionFor","sectionFor ( pathname )",18,20
-12,6,63,1,14,"NavCount@7-20@apps/web/src/app/NavCount.tsx","apps/web/src/app/NavCount.tsx","NavCount","NavCount ( {} count compact false } )",7,20
 1,2,15,1,1,"queryFn@7-7@apps/web/src/features/agents/hooks/useAgent.ts","apps/web/src/features/agents/hooks/useAgent.ts","queryFn","queryFn ( {} signal )",7,7
 7,2,37,1,7,"useAgent@4-10@apps/web/src/features/agents/hooks/useAgent.ts","apps/web/src/features/agents/hooks/useAgent.ts","useAgent","useAgent ( slug )",4,10
 1,2,22,2,1,"(anonymous)@8-8@apps/web/src/features/agents/hooks/useAgents.ts","apps/web/src/features/agents/hooks/useAgents.ts","(anonymous)","(anonymous)",8,8
@@ -225,11 +238,6 @@
 18,2,61,0,23,"AgentsPage@14-36@apps/web/src/features/agents/pages/AgentsPage.tsx","apps/web/src/features/agents/pages/AgentsPage.tsx","AgentsPage","AgentsPage ( )",14,36
 1,1,7,0,1,"(anonymous)@46-46@apps/web/src/features/agents/pages/AgentsPage.tsx","apps/web/src/features/agents/pages/AgentsPage.tsx","(anonymous)","(anonymous)",46,46
 20,4,101,1,23,"AgentsBody@38-60@apps/web/src/features/agents/pages/AgentsPage.tsx","apps/web/src/features/agents/pages/AgentsPage.tsx","AgentsBody","AgentsBody ( {} query )",38,60
-1,1,7,0,1,"(anonymous)@35-35@apps/web/src/features/agents/pages/AgentDetailPage.tsx","apps/web/src/features/agents/pages/AgentDetailPage.tsx","(anonymous)","(anonymous)",35,35
-14,5,94,0,15,"AgentDetailPage@26-40@apps/web/src/features/agents/pages/AgentDetailPage.tsx","apps/web/src/features/agents/pages/AgentDetailPage.tsx","AgentDetailPage","AgentDetailPage ( )",26,40
-38,1,160,1,44,"AgentDetailView@42-85@apps/web/src/features/agents/pages/AgentDetailPage.tsx","apps/web/src/features/agents/pages/AgentDetailPage.tsx","AgentDetailView","AgentDetailView ( {} agent )",42,85
-8,2,37,1,10,"AgentNotFound@87-96@apps/web/src/features/agents/pages/AgentDetailPage.tsx","apps/web/src/features/agents/pages/AgentDetailPage.tsx","AgentNotFound","AgentNotFound ( {} slug )",87,96
-11,1,17,0,13,"AgentDetailSkeleton@98-110@apps/web/src/features/agents/pages/AgentDetailPage.tsx","apps/web/src/features/agents/pages/AgentDetailPage.tsx","AgentDetailSkeleton","AgentDetailSkeleton ( )",98,110
 8,1,24,2,8,"backLink@19-26@apps/web/src/features/agents/pages/AgentFormPage.tsx","apps/web/src/features/agents/pages/AgentFormPage.tsx","backLink","backLink ( to , label )",19,26
 12,4,72,0,12,"useCatalogs@29-40@apps/web/src/features/agents/pages/AgentFormPage.tsx","apps/web/src/features/agents/pages/AgentFormPage.tsx","useCatalogs","useCatalogs ( )",29,40
 1,1,10,1,1,"onSuccess@54-54@apps/web/src/features/agents/pages/AgentFormPage.tsx","apps/web/src/features/agents/pages/AgentFormPage.tsx","onSuccess","onSuccess ( agent )",54,54
@@ -246,6 +254,11 @@
 1,1,6,0,1,"(anonymous)@116-116@apps/web/src/features/agents/pages/AgentFormPage.tsx","apps/web/src/features/agents/pages/AgentFormPage.tsx","(anonymous)","(anonymous)",116,116
 23,2,142,1,37,"AgentEditor@86-122@apps/web/src/features/agents/pages/AgentFormPage.tsx","apps/web/src/features/agents/pages/AgentFormPage.tsx","AgentEditor","AgentEditor ( {} agent )",86,122
 9,1,14,0,10,"FormSkeleton@124-133@apps/web/src/features/agents/pages/AgentFormPage.tsx","apps/web/src/features/agents/pages/AgentFormPage.tsx","FormSkeleton","FormSkeleton ( )",124,133
+1,1,7,0,1,"(anonymous)@36-36@apps/web/src/features/agents/pages/AgentDetailPage.tsx","apps/web/src/features/agents/pages/AgentDetailPage.tsx","(anonymous)","(anonymous)",36,36
+14,5,94,0,15,"AgentDetailPage@27-41@apps/web/src/features/agents/pages/AgentDetailPage.tsx","apps/web/src/features/agents/pages/AgentDetailPage.tsx","AgentDetailPage","AgentDetailPage ( )",27,41
+40,1,173,1,47,"AgentDetailView@43-89@apps/web/src/features/agents/pages/AgentDetailPage.tsx","apps/web/src/features/agents/pages/AgentDetailPage.tsx","AgentDetailView","AgentDetailView ( {} agent )",43,89
+8,2,37,1,10,"AgentNotFound@91-100@apps/web/src/features/agents/pages/AgentDetailPage.tsx","apps/web/src/features/agents/pages/AgentDetailPage.tsx","AgentNotFound","AgentNotFound ( {} slug )",91,100
+11,1,17,0,13,"AgentDetailSkeleton@102-114@apps/web/src/features/agents/pages/AgentDetailPage.tsx","apps/web/src/features/agents/pages/AgentDetailPage.tsx","AgentDetailSkeleton","AgentDetailSkeleton ( )",102,114
 1,1,14,1,1,"detail@6-6@apps/web/src/features/agents/api.ts","apps/web/src/features/agents/api.ts","detail","detail ( slug )",6,6
 3,1,29,1,3,"fetchAgents@14-16@apps/web/src/features/agents/api.ts","apps/web/src/features/agents/api.ts","fetchAgents","fetchAgents ( signal )",14,16
 3,1,34,2,3,"fetchAgent@18-20@apps/web/src/features/agents/api.ts","apps/web/src/features/agents/api.ts","fetchAgent","fetchAgent ( slug , signal )",18,20
@@ -302,18 +315,18 @@
 1,2,15,1,1,"queryFn@16-16@apps/web/src/features/runs/hooks/useRun.ts","apps/web/src/features/runs/hooks/useRun.ts","queryFn","queryFn ( {} signal )",16,16
 5,4,52,1,5,"refetchInterval@18-22@apps/web/src/features/runs/hooks/useRun.ts","apps/web/src/features/runs/hooks/useRun.ts","refetchInterval","refetchInterval ( query )",18,22
 9,4,58,1,13,"useRun@12-24@apps/web/src/features/runs/hooks/useRun.ts","apps/web/src/features/runs/hooks/useRun.ts","useRun","useRun ( id )",12,24
-3,1,23,1,3,"backoffMs@19-21@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","backoffMs","backoffMs ( attempt )",19,21
-4,1,36,2,4,"publish@29-32@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","publish","publish ( connection , state )",29,32
-1,2,13,1,1,"(anonymous)@36-36@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","(anonymous)","(anonymous)",36,36
-5,3,73,2,5,"applyToCache@35-39@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","applyToCache","applyToCache ( {} client id , event )",35,39
-5,1,58,1,5,"finish@42-46@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","finish","finish ( {} client id )",42,46
-9,3,67,1,9,"onEvent@71-79@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","onEvent","onEvent ( message )",71,79
-10,2,51,0,10,"onError@81-90@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","onError","onError ( )",81,90
-4,1,16,0,4,"source.onopen@94-97@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","source.onopen","source.onopen ( )",94,97
-6,2,45,0,9,"connect@92-100@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","connect","connect ( )",92,100
-5,1,29,0,5,"(anonymous)@104-108@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","(anonymous)","(anonymous)",104,108
-17,4,99,0,50,"(anonymous)@60-109@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","(anonymous)","(anonymous)",60,109
-6,2,66,2,57,"useRunStream@56-112@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","useRunStream","useRunStream ( id , {} enabled )",56,112
+3,1,23,1,3,"backoffMs@20-22@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","backoffMs","backoffMs ( attempt )",20,22
+4,1,36,2,4,"publish@30-33@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","publish","publish ( connection , state )",30,33
+1,2,13,1,1,"(anonymous)@37-37@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","(anonymous)","(anonymous)",37,37
+5,3,73,2,5,"applyToCache@36-40@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","applyToCache","applyToCache ( {} client id , event )",36,40
+5,1,58,1,5,"finish@43-47@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","finish","finish ( {} client id )",43,47
+10,5,88,1,12,"onEvent@72-83@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","onEvent","onEvent ( message )",72,83
+10,2,51,0,10,"onError@85-94@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","onError","onError ( )",85,94
+4,1,16,0,4,"source.onopen@98-101@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","source.onopen","source.onopen ( )",98,101
+6,2,45,0,9,"connect@96-104@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","connect","connect ( )",96,104
+5,1,29,0,5,"(anonymous)@108-112@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","(anonymous)","(anonymous)",108,112
+17,4,99,0,53,"(anonymous)@61-113@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","(anonymous)","(anonymous)",61,113
+6,2,66,2,60,"useRunStream@57-116@apps/web/src/features/runs/hooks/useRunStream.ts","apps/web/src/features/runs/hooks/useRunStream.ts","useRunStream","useRunStream ( id , {} enabled )",57,116
 1,1,11,1,1,"mutationFn@11-11@apps/web/src/features/runs/hooks/useStartRun.ts","apps/web/src/features/runs/hooks/useStartRun.ts","mutationFn","mutationFn ( input )",11,11
 5,1,39,1,5,"onSuccess@12-16@apps/web/src/features/runs/hooks/useStartRun.ts","apps/web/src/features/runs/hooks/useStartRun.ts","onSuccess","onSuccess ( run )",12,16
 8,2,50,1,12,"useStartRun@7-18@apps/web/src/features/runs/hooks/useStartRun.ts","apps/web/src/features/runs/hooks/useStartRun.ts","useStartRun","useStartRun ( {} onStarted ( run : Run ) { } )",7,18
@@ -339,15 +352,17 @@
 9,1,56,1,11,"InputDetail@9-19@apps/web/src/features/runs/components/steps/TextDetail.tsx","apps/web/src/features/runs/components/steps/TextDetail.tsx","InputDetail","InputDetail ( {} payload )",9,19
 3,1,30,1,3,"OutputDetail@21-23@apps/web/src/features/runs/components/steps/TextDetail.tsx","apps/web/src/features/runs/components/steps/TextDetail.tsx","OutputDetail","OutputDetail ( {} payload )",21,23
 11,2,55,1,12,"ErrorDetail@26-37@apps/web/src/features/runs/components/steps/TextDetail.tsx","apps/web/src/features/runs/components/steps/TextDetail.tsx","ErrorDetail","ErrorDetail ( {} payload )",26,37
-7,1,41,1,7,"(anonymous)@49-55@apps/web/src/features/runs/components/steps/TextDetail.tsx","apps/web/src/features/runs/components/steps/TextDetail.tsx","(anonymous)","(anonymous)",49,55
-14,3,73,1,22,"RetrievalDetail@39-60@apps/web/src/features/runs/components/steps/TextDetail.tsx","apps/web/src/features/runs/components/steps/TextDetail.tsx","RetrievalDetail","RetrievalDetail ( {} payload )",39,60
-3,1,11,1,3,"(anonymous)@78-80@apps/web/src/features/runs/components/steps/TextDetail.tsx","apps/web/src/features/runs/components/steps/TextDetail.tsx","(anonymous)","(anonymous)",78,80
-14,3,83,1,18,"MemoryDetail@68-85@apps/web/src/features/runs/components/steps/TextDetail.tsx","apps/web/src/features/runs/components/steps/TextDetail.tsx","MemoryDetail","MemoryDetail ( {} payload )",68,85
-5,2,51,1,5,"StepDetail@34-38@apps/web/src/features/runs/components/steps/StepDetail.tsx","apps/web/src/features/runs/components/steps/StepDetail.tsx","StepDetail","StepDetail ( {} step )",34,38
+5,2,51,1,5,"StepDetail@35-39@apps/web/src/features/runs/components/steps/StepDetail.tsx","apps/web/src/features/runs/components/steps/StepDetail.tsx","StepDetail","StepDetail ( {} step )",35,39
 10,2,53,1,12,"ToolCallDetail@9-20@apps/web/src/features/runs/components/steps/ToolDetail.tsx","apps/web/src/features/runs/components/steps/ToolDetail.tsx","ToolCallDetail","ToolCallDetail ( {} payload )",9,20
 6,2,35,1,6,"OutputPreview@22-27@apps/web/src/features/runs/components/steps/ToolDetail.tsx","apps/web/src/features/runs/components/steps/ToolDetail.tsx","OutputPreview","OutputPreview ( {} output )",22,27
 18,3,79,1,20,"ToolResultDetail@30-49@apps/web/src/features/runs/components/steps/ToolDetail.tsx","apps/web/src/features/runs/components/steps/ToolDetail.tsx","ToolResultDetail","ToolResultDetail ( {} payload )",30,49
 14,2,84,1,15,"GuardrailDetail@16-30@apps/web/src/features/runs/components/steps/GuardrailDetail.tsx","apps/web/src/features/runs/components/steps/GuardrailDetail.tsx","GuardrailDetail","GuardrailDetail ( {} payload )",16,30
+3,1,20,2,3,"(anonymous)@28-30@apps/web/src/features/runs/components/steps/KnowledgeDetail.tsx","apps/web/src/features/runs/components/steps/KnowledgeDetail.tsx","(anonymous)","(anonymous)",28,30
+17,3,77,1,21,"RetrievalDetail@15-35@apps/web/src/features/runs/components/steps/KnowledgeDetail.tsx","apps/web/src/features/runs/components/steps/KnowledgeDetail.tsx","RetrievalDetail","RetrievalDetail ( {} payload )",15,35
+12,1,67,1,14,"RetrievalHitRow@37-50@apps/web/src/features/runs/components/steps/KnowledgeDetail.tsx","apps/web/src/features/runs/components/steps/KnowledgeDetail.tsx","RetrievalHitRow","RetrievalHitRow ( {} hit rank query )",37,50
+18,5,129,1,19,"MemoryDetail@63-81@apps/web/src/features/runs/components/steps/KnowledgeDetail.tsx","apps/web/src/features/runs/components/steps/KnowledgeDetail.tsx","MemoryDetail","MemoryDetail ( {} payload )",63,81
+10,2,35,2,10,"(anonymous)@88-97@apps/web/src/features/runs/components/steps/KnowledgeDetail.tsx","apps/web/src/features/runs/components/steps/KnowledgeDetail.tsx","(anonymous)","(anonymous)",88,97
+8,2,58,1,17,"MemoryItems@84-100@apps/web/src/features/runs/components/steps/KnowledgeDetail.tsx","apps/web/src/features/runs/components/steps/KnowledgeDetail.tsx","MemoryItems","MemoryItems ( {} items label ordered )",84,100
 10,3,73,1,12,"RunStatusBadge@6-17@apps/web/src/features/runs/components/RunStatusBadge.tsx","apps/web/src/features/runs/components/RunStatusBadge.tsx","RunStatusBadge","RunStatusBadge ( {} status className )",6,17
 1,1,9,1,1,"(anonymous)@25-25@apps/web/src/features/runs/components/RunFiltersBar.tsx","apps/web/src/features/runs/components/RunFiltersBar.tsx","(anonymous)","(anonymous)",25,25
 13,1,82,1,15,"SelectField@18-32@apps/web/src/features/runs/components/RunFiltersBar.tsx","apps/web/src/features/runs/components/RunFiltersBar.tsx","SelectField","SelectField ( {} id label children value onChange ( value : string ) )",18,32
@@ -370,13 +385,13 @@
 7,1,37,1,8,"Metric@10-17@apps/web/src/features/runs/components/RunOverview.tsx","apps/web/src/features/runs/components/RunOverview.tsx","Metric","Metric ( {} label children )",10,17
 17,1,119,1,21,"RunMetrics@20-40@apps/web/src/features/runs/components/RunOverview.tsx","apps/web/src/features/runs/components/RunOverview.tsx","RunMetrics","RunMetrics ( {} run maxIterations durationMs )",20,40
 23,5,112,1,27,"RunIO@43-69@apps/web/src/features/runs/components/RunOverview.tsx","apps/web/src/features/runs/components/RunOverview.tsx","RunIO","RunIO ( {} run )",43,69
-18,4,114,1,21,"RunFacts@72-92@apps/web/src/features/runs/components/RunOverview.tsx","apps/web/src/features/runs/components/RunOverview.tsx","RunFacts","RunFacts ( {} run )",72,92
-7,1,37,1,8,"Fact@94-101@apps/web/src/features/runs/components/RunOverview.tsx","apps/web/src/features/runs/components/RunOverview.tsx","Fact","Fact ( {} term children )",94,101
+22,5,139,1,26,"RunFacts@72-97@apps/web/src/features/runs/components/RunOverview.tsx","apps/web/src/features/runs/components/RunOverview.tsx","RunFacts","RunFacts ( {} run )",72,97
+7,1,37,1,8,"Fact@99-106@apps/web/src/features/runs/components/RunOverview.tsx","apps/web/src/features/runs/components/RunOverview.tsx","Fact","Fact ( {} term children )",99,106
 1,1,8,0,1,"onStarted@23-23@apps/web/src/features/runs/components/RunAgentLauncher.tsx","apps/web/src/features/runs/components/RunAgentLauncher.tsx","onStarted","onStarted ( )",23,23
 4,1,15,0,4,"close@26-29@apps/web/src/features/runs/components/RunAgentLauncher.tsx","apps/web/src/features/runs/components/RunAgentLauncher.tsx","close","close ( )",26,29
 1,1,5,0,1,"(anonymous)@33-33@apps/web/src/features/runs/components/RunAgentLauncher.tsx","apps/web/src/features/runs/components/RunAgentLauncher.tsx","(anonymous)","(anonymous)",33,33
 1,1,7,1,1,"(anonymous)@49-49@apps/web/src/features/runs/components/RunAgentLauncher.tsx","apps/web/src/features/runs/components/RunAgentLauncher.tsx","(anonymous)","(anonymous)",49,49
-29,6,157,1,39,"RunAgentLauncher@20-58@apps/web/src/features/runs/components/RunAgentLauncher.tsx","apps/web/src/features/runs/components/RunAgentLauncher.tsx","RunAgentLauncher","RunAgentLauncher ( {} agentSlug agentName variant 'primary' } )",20,58
+29,6,157,1,39,"RunAgentLauncher@20-58@apps/web/src/features/runs/components/RunAgentLauncher.tsx","apps/web/src/features/runs/components/RunAgentLauncher.tsx","RunAgentLauncher","RunAgentLauncher ( {} agentSlug agentName variant ""primary"" } )",20,58
 1,1,7,0,1,"(anonymous)@64-64@apps/web/src/features/runs/components/RunAgentLauncher.tsx","apps/web/src/features/runs/components/RunAgentLauncher.tsx","(anonymous)","(anonymous)",64,64
 13,2,57,1,15,"AgentsNotReady@60-74@apps/web/src/features/runs/components/RunAgentLauncher.tsx","apps/web/src/features/runs/components/RunAgentLauncher.tsx","AgentsNotReady","AgentsNotReady ( {} query )",60,74
 14,5,79,1,14,"StreamIndicator@12-25@apps/web/src/features/runs/components/StreamIndicator.tsx","apps/web/src/features/runs/components/StreamIndicator.tsx","StreamIndicator","StreamIndicator ( {} state )",12,25
@@ -407,13 +422,21 @@
 1,1,5,0,1,"(anonymous)@155-155@apps/web/src/features/runs/components/RunAgentForm.tsx","apps/web/src/features/runs/components/RunAgentForm.tsx","(anonymous)","(anonymous)",155,155
 10,1,38,1,13,"(anonymous)@151-163@apps/web/src/features/runs/components/RunAgentForm.tsx","apps/web/src/features/runs/components/RunAgentForm.tsx","(anonymous)","(anonymous)",151,163
 10,1,44,1,25,"DemoChips@143-167@apps/web/src/features/runs/components/RunAgentForm.tsx","apps/web/src/features/runs/components/RunAgentForm.tsx","DemoChips","DemoChips ( {} onPick ( demo : DemoPrompt ) )",143,167
-1,1,7,0,1,"(anonymous)@46-46@apps/web/src/features/runs/pages/RunDetailPage.tsx","apps/web/src/features/runs/pages/RunDetailPage.tsx","(anonymous)","(anonymous)",46,46
-16,7,134,0,18,"RunDetailPage@34-51@apps/web/src/features/runs/pages/RunDetailPage.tsx","apps/web/src/features/runs/pages/RunDetailPage.tsx","RunDetailPage","RunDetailPage ( )",34,51
-39,5,210,1,44,"RunDetailView@53-96@apps/web/src/features/runs/pages/RunDetailPage.tsx","apps/web/src/features/runs/pages/RunDetailPage.tsx","RunDetailView","RunDetailView ( {} run stream )",53,96
-1,1,6,0,1,"(anonymous)@102-102@apps/web/src/features/runs/pages/RunDetailPage.tsx","apps/web/src/features/runs/pages/RunDetailPage.tsx","(anonymous)","(anonymous)",102,102
-10,3,68,1,11,"CancelRunButton@98-108@apps/web/src/features/runs/pages/RunDetailPage.tsx","apps/web/src/features/runs/pages/RunDetailPage.tsx","CancelRunButton","CancelRunButton ( {} id )",98,108
-8,1,23,0,10,"RunNotFound@110-119@apps/web/src/features/runs/pages/RunDetailPage.tsx","apps/web/src/features/runs/pages/RunDetailPage.tsx","RunNotFound","RunNotFound ( )",110,119
-12,1,18,0,14,"RunDetailSkeleton@121-134@apps/web/src/features/runs/pages/RunDetailPage.tsx","apps/web/src/features/runs/pages/RunDetailPage.tsx","RunDetailSkeleton","RunDetailSkeleton ( )",121,134
+6,6,90,1,6,"errorsOf@9-14@apps/web/src/features/runs/components/ContinueConversation.tsx","apps/web/src/features/runs/components/ContinueConversation.tsx","errorsOf","errorsOf ( error )",9,14
+6,2,58,1,6,"submit@31-36@apps/web/src/features/runs/components/ContinueConversation.tsx","apps/web/src/features/runs/components/ContinueConversation.tsx","submit","submit ( event )",31,36
+1,1,9,1,1,"(anonymous)@50-50@apps/web/src/features/runs/components/ContinueConversation.tsx","apps/web/src/features/runs/components/ContinueConversation.tsx","(anonymous)","(anonymous)",50,50
+1,4,26,1,1,"(anonymous)@51-51@apps/web/src/features/runs/components/ContinueConversation.tsx","apps/web/src/features/runs/components/ContinueConversation.tsx","(anonymous)","(anonymous)",51,51
+42,6,227,1,54,"ContinueConversation@21-74@apps/web/src/features/runs/components/ContinueConversation.tsx","apps/web/src/features/runs/components/ContinueConversation.tsx","ContinueConversation","ContinueConversation ( {} run agentName )",21,74
+21,3,87,1,22,"ConversationThread@21-42@apps/web/src/features/runs/components/ConversationThread.tsx","apps/web/src/features/runs/components/ConversationThread.tsx","ConversationThread","ConversationThread ( {} previousId previous loading agentName )",21,42
+20,4,95,1,23,"PreviousExchange@44-66@apps/web/src/features/runs/components/ConversationThread.tsx","apps/web/src/features/runs/components/ConversationThread.tsx","PreviousExchange","PreviousExchange ( {} previous loading agentName )",44,66
+1,1,7,0,1,"(anonymous)@48-48@apps/web/src/features/runs/pages/RunDetailPage.tsx","apps/web/src/features/runs/pages/RunDetailPage.tsx","(anonymous)","(anonymous)",48,48
+16,7,141,0,19,"RunDetailPage@36-54@apps/web/src/features/runs/pages/RunDetailPage.tsx","apps/web/src/features/runs/pages/RunDetailPage.tsx","RunDetailPage","RunDetailPage ( )",36,54
+42,7,245,1,47,"RunDetailView@56-102@apps/web/src/features/runs/pages/RunDetailPage.tsx","apps/web/src/features/runs/pages/RunDetailPage.tsx","RunDetailView","RunDetailView ( {} run stream )",56,102
+4,2,52,1,4,"PreviousRun@104-107@apps/web/src/features/runs/pages/RunDetailPage.tsx","apps/web/src/features/runs/pages/RunDetailPage.tsx","PreviousRun","PreviousRun ( {} id agentName )",104,107
+1,1,6,0,1,"(anonymous)@113-113@apps/web/src/features/runs/pages/RunDetailPage.tsx","apps/web/src/features/runs/pages/RunDetailPage.tsx","(anonymous)","(anonymous)",113,113
+10,3,68,1,11,"CancelRunButton@109-119@apps/web/src/features/runs/pages/RunDetailPage.tsx","apps/web/src/features/runs/pages/RunDetailPage.tsx","CancelRunButton","CancelRunButton ( {} id )",109,119
+8,1,23,0,10,"RunNotFound@121-130@apps/web/src/features/runs/pages/RunDetailPage.tsx","apps/web/src/features/runs/pages/RunDetailPage.tsx","RunNotFound","RunNotFound ( )",121,130
+12,1,18,0,14,"RunDetailSkeleton@132-145@apps/web/src/features/runs/pages/RunDetailPage.tsx","apps/web/src/features/runs/pages/RunDetailPage.tsx","RunDetailSkeleton","RunDetailSkeleton ( )",132,145
 1,1,10,1,1,"(anonymous)@22-22@apps/web/src/features/runs/pages/RunsPage.tsx","apps/web/src/features/runs/pages/RunsPage.tsx","(anonymous)","(anonymous)",22,22
 1,2,22,0,1,"(anonymous)@22-22@apps/web/src/features/runs/pages/RunsPage.tsx","apps/web/src/features/runs/pages/RunsPage.tsx","(anonymous)","(anonymous)",22,22
 20,5,165,0,24,"RunsPage@17-40@apps/web/src/features/runs/pages/RunsPage.tsx","apps/web/src/features/runs/pages/RunsPage.tsx","RunsPage","RunsPage ( )",17,40
@@ -481,7 +504,137 @@
 1,1,14,1,1,"list@9-9@apps/web/src/features/approvals/api.ts","apps/web/src/features/approvals/api.ts","list","list ( status )",9,9
 3,1,35,2,3,"fetchApprovals@12-14@apps/web/src/features/approvals/api.ts","apps/web/src/features/approvals/api.ts","fetchApprovals","fetchApprovals ( status , signal )",12,14
 3,2,49,3,3,"decideApproval@17-19@apps/web/src/features/approvals/api.ts","apps/web/src/features/approvals/api.ts","decideApproval","decideApproval ( id , decision , reason )",17,19
-9,1,20,0,14,"KnowledgePage@6-19@apps/web/src/features/knowledge/pages/KnowledgePage.tsx","apps/web/src/features/knowledge/pages/KnowledgePage.tsx","KnowledgePage","KnowledgePage ( )",6,19
+1,1,4,1,1,"(anonymous)@39-39@apps/web/src/features/knowledge/pages/KnowledgePage.tsx","apps/web/src/features/knowledge/pages/KnowledgePage.tsx","(anonymous)","(anonymous)",39,39
+16,4,97,0,21,"KnowledgePage@23-43@apps/web/src/features/knowledge/pages/KnowledgePage.tsx","apps/web/src/features/knowledge/pages/KnowledgePage.tsx","KnowledgePage","KnowledgePage ( )",23,43
+1,1,6,2,1,"(anonymous)@46-46@apps/web/src/features/knowledge/pages/KnowledgePage.tsx","apps/web/src/features/knowledge/pages/KnowledgePage.tsx","(anonymous)","(anonymous)",46,46
+3,1,34,1,3,"totals@45-47@apps/web/src/features/knowledge/pages/KnowledgePage.tsx","apps/web/src/features/knowledge/pages/KnowledgePage.tsx","totals","totals ( docs )",45,47
+3,1,21,0,3,"focusIngestForm@49-51@apps/web/src/features/knowledge/pages/KnowledgePage.tsx","apps/web/src/features/knowledge/pages/KnowledgePage.tsx","focusIngestForm","focusIngestForm ( )",49,51
+4,1,15,0,4,"close@57-60@apps/web/src/features/knowledge/pages/KnowledgePage.tsx","apps/web/src/features/knowledge/pages/KnowledgePage.tsx","close","close ( )",57,60
+1,1,7,0,1,"(anonymous)@64-64@apps/web/src/features/knowledge/pages/KnowledgePage.tsx","apps/web/src/features/knowledge/pages/KnowledgePage.tsx","(anonymous)","(anonymous)",64,64
+1,2,17,0,1,"(anonymous)@98-98@apps/web/src/features/knowledge/pages/KnowledgePage.tsx","apps/web/src/features/knowledge/pages/KnowledgePage.tsx","(anonymous)","(anonymous)",98,98
+36,6,213,1,50,"DocumentsSection@53-102@apps/web/src/features/knowledge/pages/KnowledgePage.tsx","apps/web/src/features/knowledge/pages/KnowledgePage.tsx","DocumentsSection","DocumentsSection ( {} query freshId )",53,102
+1,1,10,0,1,"onRetry@118-118@apps/web/src/features/knowledge/pages/KnowledgePage.tsx","apps/web/src/features/knowledge/pages/KnowledgePage.tsx","onRetry","onRetry ( )",118,118
+18,3,96,1,19,"SearchSection@104-122@apps/web/src/features/knowledge/pages/KnowledgePage.tsx","apps/web/src/features/knowledge/pages/KnowledgePage.tsx","SearchSection","SearchSection ( {} suggestions )",104,122
+8,1,13,1,9,"(anonymous)@128-136@apps/web/src/features/knowledge/pages/KnowledgePage.tsx","apps/web/src/features/knowledge/pages/KnowledgePage.tsx","(anonymous)","(anonymous)",128,136
+7,1,28,0,16,"DocumentsSkeleton@124-139@apps/web/src/features/knowledge/pages/KnowledgePage.tsx","apps/web/src/features/knowledge/pages/KnowledgePage.tsx","DocumentsSkeleton","DocumentsSkeleton ( )",124,139
+1,1,11,1,1,"queryFn@7-7@apps/web/src/features/knowledge/hooks/useDocuments.ts","apps/web/src/features/knowledge/hooks/useDocuments.ts","queryFn","queryFn ( {} signal )",7,7
+3,1,19,0,3,"useDocuments@6-8@apps/web/src/features/knowledge/hooks/useDocuments.ts","apps/web/src/features/knowledge/hooks/useDocuments.ts","useDocuments","useDocuments ( )",6,8
+1,1,11,1,1,"mutationFn@17-17@apps/web/src/features/knowledge/hooks/useDocuments.ts","apps/web/src/features/knowledge/hooks/useDocuments.ts","mutationFn","mutationFn ( input )",17,17
+1,1,17,0,1,"onSuccess@18-18@apps/web/src/features/knowledge/hooks/useDocuments.ts","apps/web/src/features/knowledge/hooks/useDocuments.ts","onSuccess","onSuccess ( )",18,18
+7,1,24,0,7,"useIngestDocument@14-20@apps/web/src/features/knowledge/hooks/useDocuments.ts","apps/web/src/features/knowledge/hooks/useDocuments.ts","useIngestDocument","useIngestDocument ( )",14,20
+1,1,11,1,1,"mutationFn@25-25@apps/web/src/features/knowledge/hooks/useDocuments.ts","apps/web/src/features/knowledge/hooks/useDocuments.ts","mutationFn","mutationFn ( id )",25,25
+1,1,17,0,1,"onSuccess@26-26@apps/web/src/features/knowledge/hooks/useDocuments.ts","apps/web/src/features/knowledge/hooks/useDocuments.ts","onSuccess","onSuccess ( )",26,26
+7,1,24,0,7,"useDeleteDocument@22-28@apps/web/src/features/knowledge/hooks/useDocuments.ts","apps/web/src/features/knowledge/hooks/useDocuments.ts","useDeleteDocument","useDeleteDocument ( )",22,28
+1,1,7,1,1,"(anonymous)@10-10@apps/web/src/features/knowledge/hooks/useKnowledgeSearch.ts","apps/web/src/features/knowledge/hooks/useKnowledgeSearch.ts","(anonymous)","(anonymous)",10,10
+4,2,29,1,4,"parseTopK@9-12@apps/web/src/features/knowledge/hooks/useKnowledgeSearch.ts","apps/web/src/features/knowledge/hooks/useKnowledgeSearch.ts","parseTopK","parseTopK ( value )",9,12
+8,3,86,2,8,"submit@23-30@apps/web/src/features/knowledge/hooks/useKnowledgeSearch.ts","apps/web/src/features/knowledge/hooks/useKnowledgeSearch.ts","submit","submit ( nextQ , nextTopK )",23,30
+7,2,56,0,16,"useSearchParamsQuery@18-33@apps/web/src/features/knowledge/hooks/useKnowledgeSearch.ts","apps/web/src/features/knowledge/hooks/useKnowledgeSearch.ts","useSearchParamsQuery","useSearchParamsQuery ( )",18,33
+1,1,15,1,1,"queryFn@39-39@apps/web/src/features/knowledge/hooks/useKnowledgeSearch.ts","apps/web/src/features/knowledge/hooks/useKnowledgeSearch.ts","queryFn","queryFn ( {} signal )",39,39
+8,1,44,2,8,"useKnowledgeSearch@36-43@apps/web/src/features/knowledge/hooks/useKnowledgeSearch.ts","apps/web/src/features/knowledge/hooks/useKnowledgeSearch.ts","useKnowledgeSearch","useKnowledgeSearch ( q , topK )",36,43
+5,3,52,1,5,"serverFieldErrors@10-14@apps/web/src/features/knowledge/hooks/useIngestForm.ts","apps/web/src/features/knowledge/hooks/useIngestForm.ts","serverFieldErrors","serverFieldErrors ( error )",10,14
+5,5,54,1,5,"generalMessage@17-21@apps/web/src/features/knowledge/hooks/useIngestForm.ts","apps/web/src/features/knowledge/hooks/useIngestForm.ts","generalMessage","generalMessage ( error )",17,21
+1,1,5,0,1,"(anonymous)@48-48@apps/web/src/features/knowledge/hooks/useIngestForm.ts","apps/web/src/features/knowledge/hooks/useIngestForm.ts","(anonymous)","(anonymous)",48,48
+4,6,68,1,4,"errorsFor@51-54@apps/web/src/features/knowledge/hooks/useIngestForm.ts","apps/web/src/features/knowledge/hooks/useIngestForm.ts","errorsFor","errorsFor ( field )",51,54
+1,1,13,1,1,"(anonymous)@57-57@apps/web/src/features/knowledge/hooks/useIngestForm.ts","apps/web/src/features/knowledge/hooks/useIngestForm.ts","(anonymous)","(anonymous)",57,57
+1,1,13,1,1,"(anonymous)@58-58@apps/web/src/features/knowledge/hooks/useIngestForm.ts","apps/web/src/features/knowledge/hooks/useIngestForm.ts","(anonymous)","(anonymous)",58,58
+4,1,27,2,4,"set@56-59@apps/web/src/features/knowledge/hooks/useIngestForm.ts","apps/web/src/features/knowledge/hooks/useIngestForm.ts","set","set ( field , value )",56,59
+1,1,11,1,1,"(anonymous)@66-66@apps/web/src/features/knowledge/hooks/useIngestForm.ts","apps/web/src/features/knowledge/hooks/useIngestForm.ts","(anonymous)","(anonymous)",66,66
+8,3,77,1,8,"loadFile@61-68@apps/web/src/features/knowledge/hooks/useIngestForm.ts","apps/web/src/features/knowledge/hooks/useIngestForm.ts","loadFile","loadFile ( file )",61,68
+1,1,7,1,1,"(anonymous)@72-72@apps/web/src/features/knowledge/hooks/useIngestForm.ts","apps/web/src/features/knowledge/hooks/useIngestForm.ts","(anonymous)","(anonymous)",72,72
+4,1,15,0,4,"onSuccess@75-78@apps/web/src/features/knowledge/hooks/useIngestForm.ts","apps/web/src/features/knowledge/hooks/useIngestForm.ts","onSuccess","onSuccess ( )",75,78
+9,3,59,0,12,"submit@70-81@apps/web/src/features/knowledge/hooks/useIngestForm.ts","apps/web/src/features/knowledge/hooks/useIngestForm.ts","submit","submit ( )",70,81
+24,2,180,0,53,"useIngestForm@42-94@apps/web/src/features/knowledge/hooks/useIngestForm.ts","apps/web/src/features/knowledge/hooks/useIngestForm.ts","useIngestForm","useIngestForm ( )",42,94
+5,2,40,1,5,"submit@20-24@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","submit","submit ( event )",20,24
+1,1,13,1,1,"(anonymous)@35-35@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","(anonymous)","(anonymous)",35,35
+3,1,21,1,3,"(anonymous)@34-36@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","(anonymous)","(anonymous)",34,36
+1,1,13,1,1,"(anonymous)@40-40@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","(anonymous)","(anonymous)",40,40
+3,1,21,1,3,"(anonymous)@39-41@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","(anonymous)","(anonymous)",39,41
+1,1,8,1,1,"(anonymous)@44-44@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","(anonymous)","(anonymous)",44,44
+28,3,135,1,39,"IngestForm@17-55@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","IngestForm","IngestForm ( {} form )",17,55
+7,2,46,1,7,"drop@62-68@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","drop","drop ( event )",62,68
+1,1,13,1,1,"(anonymous)@88-88@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","(anonymous)","(anonymous)",88,88
+4,1,13,1,4,"(anonymous)@89-92@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","(anonymous)","(anonymous)",89,92
+1,1,5,0,1,"(anonymous)@93-93@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","(anonymous)","(anonymous)",93,93
+13,2,55,1,18,"(anonymous)@83-100@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","(anonymous)","(anonymous)",83,100
+18,2,95,1,47,"ContentField@57-103@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","ContentField","ContentField ( {} form )",57,103
+5,2,32,1,5,"(anonymous)@126-130@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","(anonymous)","(anonymous)",126,130
+22,3,101,1,31,"FileButton@106-136@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","FileButton","FileButton ( {} onFile error ( file : File ) )",106,136
+14,4,83,1,16,"IngestSuccess@138-153@apps/web/src/features/knowledge/components/IngestForm.tsx","apps/web/src/features/knowledge/components/IngestForm.tsx","IngestSuccess","IngestSuccess ( {} form )",138,153
+1,1,5,0,1,"(anonymous)@23-23@apps/web/src/features/knowledge/components/DocumentList.tsx","apps/web/src/features/knowledge/components/DocumentList.tsx","(anonymous)","(anonymous)",23,23
+3,1,24,1,3,"(anonymous)@22-24@apps/web/src/features/knowledge/components/DocumentList.tsx","apps/web/src/features/knowledge/components/DocumentList.tsx","(anonymous)","(anonymous)",22,24
+6,1,30,1,9,"DocumentList@19-27@apps/web/src/features/knowledge/components/DocumentList.tsx","apps/web/src/features/knowledge/components/DocumentList.tsx","DocumentList","DocumentList ( {} documents freshId onDelete )",19,27
+25,3,144,1,33,"DocumentRow@29-61@apps/web/src/features/knowledge/components/DocumentList.tsx","apps/web/src/features/knowledge/components/DocumentList.tsx","DocumentRow","DocumentRow ( {} doc fresh onDelete ( ) )",29,61
+10,2,38,1,10,"ChunkCell@63-72@apps/web/src/features/knowledge/components/DocumentList.tsx","apps/web/src/features/knowledge/components/DocumentList.tsx","ChunkCell","ChunkCell ( {} count )",63,72
+17,2,56,1,23,"SourceLine@74-96@apps/web/src/features/knowledge/components/DocumentList.tsx","apps/web/src/features/knowledge/components/DocumentList.tsx","SourceLine","SourceLine ( {} source )",74,96
+21,6,111,1,27,"DeleteDocumentDialog@17-43@apps/web/src/features/knowledge/components/DeleteDocumentDialog.tsx","apps/web/src/features/knowledge/components/DeleteDocumentDialog.tsx","DeleteDocumentDialog","DeleteDocumentDialog ( {} document pending error onConfirm onClose )",17,43
+1,1,7,1,1,"(anonymous)@45-45@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","(anonymous)","(anonymous)",45,45
+13,1,62,1,16,"SearchLab@35-50@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","SearchLab","SearchLab ( {} q topK onSearch result suggestions )",35,50
+4,1,20,1,4,"submit@57-60@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","submit","submit ( event )",57,60
+1,1,9,1,1,"(anonymous)@72-72@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","(anonymous)","(anonymous)",72,72
+1,1,10,1,1,"(anonymous)@83-83@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","(anonymous)","(anonymous)",83,83
+1,1,20,1,1,"(anonymous)@84-84@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","(anonymous)","(anonymous)",84,84
+25,1,132,1,40,"SearchForm@52-91@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","SearchForm","SearchForm ( {} q topK onSearch )",52,91
+8,5,82,1,8,"SearchResults@100-107@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","SearchResults","SearchResults ( {} q result suggestions onSuggest )",100,107
+1,1,5,0,1,"(anonymous)@120-120@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","(anonymous)","(anonymous)",120,120
+6,1,18,1,10,"(anonymous)@116-125@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","(anonymous)","(anonymous)",116,125
+11,2,60,1,22,"SearchIdle@109-130@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","SearchIdle","SearchIdle ( {} suggestions onSuggest ( text : string ) )",109,130
+3,1,20,2,3,"(anonymous)@143-145@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","(anonymous)","(anonymous)",143,145
+14,5,93,1,19,"HitList@132-150@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","HitList","HitList ( {} q hits refreshing )",132,150
+18,1,90,1,22,"HitCard@152-173@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","HitCard","HitCard ( {} hit rank q )",152,173
+3,1,7,1,3,"(anonymous)@179-181@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","(anonymous)","(anonymous)",179,181
+7,1,28,0,10,"HitsSkeleton@175-184@apps/web/src/features/knowledge/components/SearchLab.tsx","apps/web/src/features/knowledge/components/SearchLab.tsx","HitsSkeleton","HitsSkeleton ( )",175,184
+1,1,22,2,1,"search@6-6@apps/web/src/features/knowledge/api.ts","apps/web/src/features/knowledge/api.ts","search","search ( q , topK )",6,6
+3,1,29,1,3,"fetchDocuments@9-11@apps/web/src/features/knowledge/api.ts","apps/web/src/features/knowledge/api.ts","fetchDocuments","fetchDocuments ( signal )",9,11
+3,1,25,1,3,"ingestDocument@14-16@apps/web/src/features/knowledge/api.ts","apps/web/src/features/knowledge/api.ts","ingestDocument","ingestDocument ( input )",14,16
+3,1,28,1,3,"deleteDocument@18-20@apps/web/src/features/knowledge/api.ts","apps/web/src/features/knowledge/api.ts","deleteDocument","deleteDocument ( id )",18,20
+3,1,43,3,3,"searchKnowledge@23-25@apps/web/src/features/knowledge/api.ts","apps/web/src/features/knowledge/api.ts","searchKnowledge","searchKnowledge ( q , topK , signal )",23,25
+10,5,108,1,10,"validateIngest@19-28@apps/web/src/features/knowledge/form.ts","apps/web/src/features/knowledge/form.ts","validateIngest","validateIngest ( draft )",19,28
+1,2,8,1,1,"(anonymous)@31-31@apps/web/src/features/knowledge/form.ts","apps/web/src/features/knowledge/form.ts","(anonymous)","(anonymous)",31,31
+3,1,25,1,3,"hasErrors@30-32@apps/web/src/features/knowledge/form.ts","apps/web/src/features/knowledge/form.ts","hasErrors","hasErrors ( errors )",30,32
+4,2,55,1,4,"toIngestInput@35-38@apps/web/src/features/knowledge/form.ts","apps/web/src/features/knowledge/form.ts","toIngestInput","toIngestInput ( draft )",35,38
+4,1,42,1,4,"titleFromFilename@41-44@apps/web/src/features/knowledge/form.ts","apps/web/src/features/knowledge/form.ts","titleFromFilename","titleFromFilename ( name )",41,44
+3,1,17,1,3,"isAcceptedFile@46-48@apps/web/src/features/knowledge/form.ts","apps/web/src/features/knowledge/form.ts","isAcceptedFile","isAcceptedFile ( name )",46,48
+7,3,60,3,7,"draftFromFile@51-57@apps/web/src/features/knowledge/form.ts","apps/web/src/features/knowledge/form.ts","draftFromFile","draftFromFile ( draft , fileName , text )",51,57
+3,1,17,1,3,"isUrl@60-62@apps/web/src/features/knowledge/form.ts","apps/web/src/features/knowledge/form.ts","isUrl","isUrl ( source )",60,62
+1,1,13,1,1,"queryFn@7-7@apps/web/src/features/memory/hooks/useMemories.ts","apps/web/src/features/memory/hooks/useMemories.ts","queryFn","queryFn ( {} signal )",7,7
+3,1,25,1,3,"useMemories@6-8@apps/web/src/features/memory/hooks/useMemories.ts","apps/web/src/features/memory/hooks/useMemories.ts","useMemories","useMemories ( slug )",6,8
+1,1,17,1,1,"mutationFn@14-14@apps/web/src/features/memory/hooks/useMemories.ts","apps/web/src/features/memory/hooks/useMemories.ts","mutationFn","mutationFn ( content )",14,14
+1,1,8,1,1,"(anonymous)@16-16@apps/web/src/features/memory/hooks/useMemories.ts","apps/web/src/features/memory/hooks/useMemories.ts","(anonymous)","(anonymous)",16,16
+1,2,15,1,1,"(anonymous)@16-16@apps/web/src/features/memory/hooks/useMemories.ts","apps/web/src/features/memory/hooks/useMemories.ts","(anonymous)","(anonymous)",16,16
+4,1,48,1,4,"onSuccess@15-18@apps/web/src/features/memory/hooks/useMemories.ts","apps/web/src/features/memory/hooks/useMemories.ts","onSuccess","onSuccess ( memory )",15,18
+7,1,28,1,10,"useCreateMemory@11-20@apps/web/src/features/memory/hooks/useMemories.ts","apps/web/src/features/memory/hooks/useMemories.ts","useCreateMemory","useCreateMemory ( slug )",11,20
+1,1,11,1,1,"mutationFn@25-25@apps/web/src/features/memory/hooks/useMemories.ts","apps/web/src/features/memory/hooks/useMemories.ts","mutationFn","mutationFn ( id )",25,25
+1,1,6,1,1,"(anonymous)@27-27@apps/web/src/features/memory/hooks/useMemories.ts","apps/web/src/features/memory/hooks/useMemories.ts","(anonymous)","(anonymous)",27,27
+1,2,10,1,1,"(anonymous)@27-27@apps/web/src/features/memory/hooks/useMemories.ts","apps/web/src/features/memory/hooks/useMemories.ts","(anonymous)","(anonymous)",27,27
+3,1,33,2,3,"onSuccess@26-28@apps/web/src/features/memory/hooks/useMemories.ts","apps/web/src/features/memory/hooks/useMemories.ts","onSuccess","onSuccess ( _ , id )",26,28
+7,1,28,1,9,"useDeleteMemory@22-30@apps/web/src/features/memory/hooks/useMemories.ts","apps/web/src/features/memory/hooks/useMemories.ts","useDeleteMemory","useDeleteMemory ( slug )",22,30
+1,1,5,0,1,"(anonymous)@23-23@apps/web/src/features/memory/components/MemoryList.tsx","apps/web/src/features/memory/components/MemoryList.tsx","(anonymous)","(anonymous)",23,23
+3,1,31,1,3,"(anonymous)@22-24@apps/web/src/features/memory/components/MemoryList.tsx","apps/web/src/features/memory/components/MemoryList.tsx","(anonymous)","(anonymous)",22,24
+6,1,32,1,9,"MemoryList@19-27@apps/web/src/features/memory/components/MemoryList.tsx","apps/web/src/features/memory/components/MemoryList.tsx","MemoryList","MemoryList ( {} memories freshId removingId onForget )",19,27
+4,1,15,0,4,"cancel@41-44@apps/web/src/features/memory/components/MemoryList.tsx","apps/web/src/features/memory/components/MemoryList.tsx","cancel","cancel ( )",41,44
+6,3,24,1,6,"(anonymous)@66-71@apps/web/src/features/memory/components/MemoryList.tsx","apps/web/src/features/memory/components/MemoryList.tsx","(anonymous)","(anonymous)",66,71
+1,1,5,0,1,"(anonymous)@73-73@apps/web/src/features/memory/components/MemoryList.tsx","apps/web/src/features/memory/components/MemoryList.tsx","(anonymous)","(anonymous)",73,73
+30,4,155,1,47,"MemoryRow@36-82@apps/web/src/features/memory/components/MemoryList.tsx","apps/web/src/features/memory/components/MemoryList.tsx","MemoryRow","MemoryRow ( {} memory fresh removing onForget )",36,82
+13,2,52,1,15,"MemoryOrigin@84-98@apps/web/src/features/memory/components/MemoryList.tsx","apps/web/src/features/memory/components/MemoryList.tsx","MemoryOrigin","MemoryOrigin ( {} runId )",84,98
+1,2,10,1,1,"(anonymous)@116-116@apps/web/src/features/memory/components/MemoryList.tsx","apps/web/src/features/memory/components/MemoryList.tsx","(anonymous)","(anonymous)",116,116
+12,2,50,1,16,"ConfirmForget@111-126@apps/web/src/features/memory/components/MemoryList.tsx","apps/web/src/features/memory/components/MemoryList.tsx","ConfirmForget","ConfirmForget ( {} disabled preview onConfirm onCancel )",111,126
+10,3,56,1,10,"submit@28-37@apps/web/src/features/memory/components/MemoryForm.tsx","apps/web/src/features/memory/components/MemoryForm.tsx","submit","submit ( event )",28,37
+1,1,6,1,1,"(anonymous)@40-40@apps/web/src/features/memory/components/MemoryForm.tsx","apps/web/src/features/memory/components/MemoryForm.tsx","(anonymous)","(anonymous)",40,40
+4,1,16,1,4,"(anonymous)@55-58@apps/web/src/features/memory/components/MemoryForm.tsx","apps/web/src/features/memory/components/MemoryForm.tsx","(anonymous)","(anonymous)",55,58
+1,4,26,1,1,"(anonymous)@59-59@apps/web/src/features/memory/components/MemoryForm.tsx","apps/web/src/features/memory/components/MemoryForm.tsx","(anonymous)","(anonymous)",59,59
+8,1,27,1,14,"(anonymous)@51-64@apps/web/src/features/memory/components/MemoryForm.tsx","apps/web/src/features/memory/components/MemoryForm.tsx","(anonymous)","(anonymous)",51,64
+25,6,172,1,53,"MemoryForm@19-71@apps/web/src/features/memory/components/MemoryForm.tsx","apps/web/src/features/memory/components/MemoryForm.tsx","MemoryForm","MemoryForm ( {} agentName pending serverErrors onSubmit )",19,71
+5,4,49,1,5,"createErrors@10-14@apps/web/src/features/memory/components/AgentMemory.tsx","apps/web/src/features/memory/components/AgentMemory.tsx","createErrors","createErrors ( error )",10,14
+8,2,30,1,8,"add@26-33@apps/web/src/features/memory/components/AgentMemory.tsx","apps/web/src/features/memory/components/AgentMemory.tsx","add","add ( content )",26,33
+1,1,9,1,1,"(anonymous)@41-41@apps/web/src/features/memory/components/AgentMemory.tsx","apps/web/src/features/memory/components/AgentMemory.tsx","(anonymous)","(anonymous)",41,41
+15,5,150,1,27,"AgentMemory@20-46@apps/web/src/features/memory/components/AgentMemory.tsx","apps/web/src/features/memory/components/AgentMemory.tsx","AgentMemory","AgentMemory ( {} slug agentName )",20,46
+1,1,7,0,1,"(anonymous)@65-65@apps/web/src/features/memory/components/AgentMemory.tsx","apps/web/src/features/memory/components/AgentMemory.tsx","(anonymous)","(anonymous)",65,65
+19,4,95,1,21,"MemoryBody@55-75@apps/web/src/features/memory/components/AgentMemory.tsx","apps/web/src/features/memory/components/AgentMemory.tsx","MemoryBody","MemoryBody ( {} query freshId removingId onForget )",55,75
+1,1,14,1,1,"byAgent@5-5@apps/web/src/features/memory/api.ts","apps/web/src/features/memory/api.ts","byAgent","byAgent ( slug )",5,5
+3,1,37,2,3,"fetchMemories@8-10@apps/web/src/features/memory/api.ts","apps/web/src/features/memory/api.ts","fetchMemories","fetchMemories ( slug , signal )",8,10
+3,1,25,1,3,"createMemory@12-14@apps/web/src/features/memory/api.ts","apps/web/src/features/memory/api.ts","createMemory","createMemory ( input )",12,14
+3,1,28,1,3,"deleteMemory@16-18@apps/web/src/features/memory/api.ts","apps/web/src/features/memory/api.ts","deleteMemory","deleteMemory ( id )",16,18
+6,3,55,1,6,"validateMemory@7-12@apps/web/src/features/memory/form.ts","apps/web/src/features/memory/form.ts","validateMemory","validateMemory ( content )",7,12
 1,1,10,1,1,"(anonymous)@15-15@apps/web/src/routes.tsx","apps/web/src/routes.tsx","(anonymous)","(anonymous)",15,15
 1,1,16,0,1,"lazy@15-15@apps/web/src/routes.tsx","apps/web/src/routes.tsx","lazy","lazy ( )",15,15
 1,1,10,1,1,"(anonymous)@16-16@apps/web/src/routes.tsx","apps/web/src/routes.tsx","(anonymous)","(anonymous)",16,16

@@ -1,7 +1,8 @@
 10,1,44,1,12,"database@5-16@apps/api/src/config/database.rs","apps/api/src/config/database.rs","database","database env : & Env",5,16
 12,1,83,0,12,"cors@7-18@apps/api/src/config/cors.rs","apps/api/src/config/cors.rs","cors","cors",7,18
 3,1,29,2,3,"inspire@7-9@apps/api/src/console/inspire.rs","apps/api/src/console/inspire.rs","inspire","inspire console : & mut Console , inspiring : Inject < Inspiring >",7,9
-3,1,22,1,3,"schedule@6-8@apps/api/src/console/mod.rs","apps/api/src/console/mod.rs","schedule","schedule schedule : & mut Schedule",6,8
+7,3,65,1,9,"embeddings_warm@7-15@apps/api/src/console/embeddings_warm.rs","apps/api/src/console/embeddings_warm.rs","embeddings_warm","embeddings_warm console : & mut Console",7,15
+3,1,22,1,3,"schedule@7-9@apps/api/src/console/mod.rs","apps/api/src/console/mod.rs","schedule","schedule schedule : & mut Schedule",7,9
 6,3,72,2,6,"validate@70-75@apps/api/src/http/handlers/agents.rs","apps/api/src/http/handlers/agents.rs","validate","validate & self , field : & Field < '_ >",70,75
 8,2,60,0,9,"index@78-86@apps/api/src/http/handlers/agents.rs","apps/api/src/http/handlers/agents.rs","index","index",78,86
 3,1,18,1,3,"show@88-90@apps/api/src/http/handlers/agents.rs","apps/api/src/http/handlers/agents.rs","show","show agent : Agent",88,90
@@ -21,32 +22,40 @@
 27,9,227,1,35,"index@11-45@apps/api/src/http/handlers/run_events.rs","apps/api/src/http/handlers/run_events.rs","index","index run : Run",11,45
 8,1,65,2,8,"new_steps@50-57@apps/api/src/http/handlers/run_events.rs","apps/api/src/http/handlers/run_events.rs","new_steps","new_steps run_id : i64 , after_seq : i32",50,57
 6,3,88,2,8,"send_done@59-66@apps/api/src/http/handlers/run_events.rs","apps/api/src/http/handlers/run_events.rs","send_done","send_done sender : & laravel :: http :: sse :: Sender , mut run : Run",59,66
-17,4,182,1,21,"index@29-49@apps/api/src/http/handlers/runs.rs","apps/api/src/http/handlers/runs.rs","index","index Query filters : Query < RunFilters >",29,49
-10,4,123,1,13,"show@51-63@apps/api/src/http/handlers/runs.rs","apps/api/src/http/handlers/runs.rs","show","show mut run : Run",51,63
-15,5,135,1,19,"store@66-84@apps/api/src/http/handlers/runs.rs","apps/api/src/http/handlers/runs.rs","store","store Valid input : Valid < StartRun >",66,84
+17,4,182,1,21,"index@33-53@apps/api/src/http/handlers/runs.rs","apps/api/src/http/handlers/runs.rs","index","index Query filters : Query < RunFilters >",33,53
+10,4,123,1,13,"show@55-67@apps/api/src/http/handlers/runs.rs","apps/api/src/http/handlers/runs.rs","show","show mut run : Run",55,67
+19,7,164,1,24,"store@70-93@apps/api/src/http/handlers/runs.rs","apps/api/src/http/handlers/runs.rs","store","store Valid input : Valid < StartRun >",70,93
+10,4,77,2,13,"check_previous@97-109@apps/api/src/http/handlers/runs.rs","apps/api/src/http/handlers/runs.rs","check_previous","check_previous agent : & Agent , previous_id : i64",97,109
+3,2,33,0,3,"index@22-24@apps/api/src/http/handlers/knowledge_documents.rs","apps/api/src/http/handlers/knowledge_documents.rs","index","index",22,24
+16,5,169,1,19,"store@29-47@apps/api/src/http/handlers/knowledge_documents.rs","apps/api/src/http/handlers/knowledge_documents.rs","store","store Valid input : Valid < IngestDocument >",29,47
+4,2,29,1,5,"destroy@49-53@apps/api/src/http/handlers/knowledge_documents.rs","apps/api/src/http/handlers/knowledge_documents.rs","destroy","destroy document : Document",49,53
+9,3,125,1,11,"index@16-26@apps/api/src/http/handlers/knowledge_search.rs","apps/api/src/http/handlers/knowledge_search.rs","index","index Query query : Query < SearchQuery >",16,26
+3,2,49,1,3,"index@24-26@apps/api/src/http/handlers/memories.rs","apps/api/src/http/handlers/memories.rs","index","index Query filters : Query < MemoryFilters >",24,26
+13,6,147,1,15,"store@30-44@apps/api/src/http/handlers/memories.rs","apps/api/src/http/handlers/memories.rs","store","store Valid input : Valid < NewMemory >",30,44
+4,2,29,1,5,"destroy@46-50@apps/api/src/http/handlers/memories.rs","apps/api/src/http/handlers/memories.rs","destroy","destroy memory : Memory",46,50
 11,1,58,1,12,"from@24-35@apps/api/src/http/resources.rs","apps/api/src/http/resources.rs","from","from paginator : Paginator < T >",24,35
-27,1,155,1,28,"from@62-89@apps/api/src/http/resources.rs","apps/api/src/http/resources.rs","from","from run : Run",62,89
-3,1,25,1,3,"into_response@104-106@apps/api/src/http/resources.rs","apps/api/src/http/resources.rs","into_response","into_response self",104,106
-20,1,113,1,21,"from@125-145@apps/api/src/http/resources.rs","apps/api/src/http/resources.rs","from","from approval : Approval",125,145
+28,1,161,1,29,"from@63-91@apps/api/src/http/resources.rs","apps/api/src/http/resources.rs","from","from run : Run",63,91
+3,1,25,1,3,"into_response@106-108@apps/api/src/http/resources.rs","apps/api/src/http/resources.rs","into_response","into_response self",106,108
+20,1,123,1,22,"from@127-148@apps/api/src/http/resources.rs","apps/api/src/http/resources.rs","from","from approval : Approval",127,148
 3,1,26,1,3,"handle_example@6-8@apps/api/src/listeners/mod.rs","apps/api/src/listeners/mod.rs","handle_example","handle_example event : Event < ExampleEvent >",6,8
-12,4,78,2,13,"can_transition_to@71-83@apps/api/src/models/run.rs","apps/api/src/models/run.rs","can_transition_to","can_transition_to self , next : RunStatus",71,83
-6,1,27,1,6,"is_terminal@85-90@apps/api/src/models/run.rs","apps/api/src/models/run.rs","is_terminal","is_terminal self",85,90
-6,1,39,1,6,"allowed_from@106-111@apps/api/src/models/run.rs","apps/api/src/models/run.rs","allowed_from","allowed_from status : RunStatus",106,111
-3,1,23,0,3,"a_queued_run_can_only_start_or_be_cancelled@114-116@apps/api/src/models/run.rs","apps/api/src/models/run.rs","a_queued_run_can_only_start_or_be_cancelled","a_queued_run_can_only_start_or_be_cancelled",114,116
-6,1,31,0,6,"a_running_run_can_finish_pause_or_be_cancelled@119-124@apps/api/src/models/run.rs","apps/api/src/models/run.rs","a_running_run_can_finish_pause_or_be_cancelled","a_running_run_can_finish_pause_or_be_cancelled",119,124
-3,1,23,0,3,"a_run_awaiting_approval_resumes_or_is_cancelled@127-129@apps/api/src/models/run.rs","apps/api/src/models/run.rs","a_run_awaiting_approval_resumes_or_is_cancelled","a_run_awaiting_approval_resumes_or_is_cancelled",127,129
-6,2,49,0,6,"terminal_statuses_never_transition@132-137@apps/api/src/models/run.rs","apps/api/src/models/run.rs","terminal_statuses_never_transition","terminal_statuses_never_transition",132,137
-5,2,28,0,5,"no_status_transitions_to_itself@140-144@apps/api/src/models/run.rs","apps/api/src/models/run.rs","no_status_transitions_to_itself","no_status_transitions_to_itself",140,144
-5,1,42,0,5,"a_run_cannot_skip_running@147-151@apps/api/src/models/run.rs","apps/api/src/models/run.rs","a_run_cannot_skip_running","a_run_cannot_skip_running",147,151
-5,2,29,0,5,"active_statuses_are_not_terminal@154-158@apps/api/src/models/run.rs","apps/api/src/models/run.rs","active_statuses_are_not_terminal","active_statuses_are_not_terminal",154,158
+12,4,78,2,13,"can_transition_to@73-85@apps/api/src/models/run.rs","apps/api/src/models/run.rs","can_transition_to","can_transition_to self , next : RunStatus",73,85
+6,1,27,1,6,"is_terminal@87-92@apps/api/src/models/run.rs","apps/api/src/models/run.rs","is_terminal","is_terminal self",87,92
+6,1,39,1,6,"allowed_from@108-113@apps/api/src/models/run.rs","apps/api/src/models/run.rs","allowed_from","allowed_from status : RunStatus",108,113
+3,1,23,0,3,"a_queued_run_can_only_start_or_be_cancelled@116-118@apps/api/src/models/run.rs","apps/api/src/models/run.rs","a_queued_run_can_only_start_or_be_cancelled","a_queued_run_can_only_start_or_be_cancelled",116,118
+6,1,31,0,6,"a_running_run_can_finish_pause_or_be_cancelled@121-126@apps/api/src/models/run.rs","apps/api/src/models/run.rs","a_running_run_can_finish_pause_or_be_cancelled","a_running_run_can_finish_pause_or_be_cancelled",121,126
+3,1,23,0,3,"a_run_awaiting_approval_resumes_or_is_cancelled@129-131@apps/api/src/models/run.rs","apps/api/src/models/run.rs","a_run_awaiting_approval_resumes_or_is_cancelled","a_run_awaiting_approval_resumes_or_is_cancelled",129,131
+6,2,49,0,6,"terminal_statuses_never_transition@134-139@apps/api/src/models/run.rs","apps/api/src/models/run.rs","terminal_statuses_never_transition","terminal_statuses_never_transition",134,139
+5,2,28,0,5,"no_status_transitions_to_itself@142-146@apps/api/src/models/run.rs","apps/api/src/models/run.rs","no_status_transitions_to_itself","no_status_transitions_to_itself",142,146
+5,1,42,0,5,"a_run_cannot_skip_running@149-153@apps/api/src/models/run.rs","apps/api/src/models/run.rs","a_run_cannot_skip_running","a_run_cannot_skip_running",149,153
+5,2,29,0,5,"active_statuses_are_not_terminal@156-160@apps/api/src/models/run.rs","apps/api/src/models/run.rs","active_statuses_are_not_terminal","active_statuses_are_not_terminal",156,160
 3,1,14,1,3,"is_dynamic@43-45@apps/api/src/models/agent.rs","apps/api/src/models/agent.rs","is_dynamic","is_dynamic & self",43,45
-12,1,130,1,13,"routes@9-21@apps/api/src/routes/api.rs","apps/api/src/routes/api.rs","routes","routes route : & mut Router",9,21
-3,1,25,1,3,"system@38-40@apps/api/src/harness/llm/mod.rs","apps/api/src/harness/llm/mod.rs","system","system text : impl Into < String >",38,40
-3,1,25,1,3,"user@42-44@apps/api/src/harness/llm/mod.rs","apps/api/src/harness/llm/mod.rs","user","user text : impl Into < String >",42,44
-8,1,38,2,8,"assistant@46-53@apps/api/src/harness/llm/mod.rs","apps/api/src/harness/llm/mod.rs","assistant","assistant content : Option < String > , tool_calls : Vec < ToolCall >",46,53
-8,1,62,2,8,"tool@55-62@apps/api/src/harness/llm/mod.rs","apps/api/src/harness/llm/mod.rs","tool","tool tool_call_id : impl Into < String > , content : impl Into < String >",55,62
-8,1,47,2,8,"plain@64-71@apps/api/src/harness/llm/mod.rs","apps/api/src/harness/llm/mod.rs","plain","plain role : Role , text : impl Into < String >",64,71
-3,1,18,1,3,"wants_tools@123-125@apps/api/src/harness/llm/mod.rs","apps/api/src/harness/llm/mod.rs","wants_tools","wants_tools & self",123,125
+19,1,207,1,20,"routes@10-29@apps/api/src/routes/api.rs","apps/api/src/routes/api.rs","routes","routes route : & mut Router",10,29
+3,1,25,1,3,"system@39-41@apps/api/src/harness/llm/mod.rs","apps/api/src/harness/llm/mod.rs","system","system text : impl Into < String >",39,41
+3,1,25,1,3,"user@43-45@apps/api/src/harness/llm/mod.rs","apps/api/src/harness/llm/mod.rs","user","user text : impl Into < String >",43,45
+8,1,38,2,8,"assistant@47-54@apps/api/src/harness/llm/mod.rs","apps/api/src/harness/llm/mod.rs","assistant","assistant content : Option < String > , tool_calls : Vec < ToolCall >",47,54
+8,1,62,2,8,"tool@56-63@apps/api/src/harness/llm/mod.rs","apps/api/src/harness/llm/mod.rs","tool","tool tool_call_id : impl Into < String > , content : impl Into < String >",56,63
+8,1,47,2,8,"plain@65-72@apps/api/src/harness/llm/mod.rs","apps/api/src/harness/llm/mod.rs","plain","plain role : Role , text : impl Into < String >",65,72
+3,1,18,1,3,"wants_tools@124-126@apps/api/src/harness/llm/mod.rs","apps/api/src/harness/llm/mod.rs","wants_tools","wants_tools & self",124,126
 3,1,15,1,3,"new@17-19@apps/api/src/harness/llm/openrouter.rs","apps/api/src/harness/llm/openrouter.rs","new","new settings : HarnessSettings",17,19
 22,4,183,2,26,"post@21-46@apps/api/src/harness/llm/openrouter.rs","apps/api/src/harness/llm/openrouter.rs","post","post & self , body : Value",21,46
 3,1,13,1,3,"name@51-53@apps/api/src/harness/llm/openrouter.rs","apps/api/src/harness/llm/openrouter.rs","name","name & self",51,53
@@ -63,24 +72,40 @@
 20,1,186,0,22,"a_tool_call_response_is_parsed_with_usage_and_cost@267-288@apps/api/src/harness/llm/openrouter.rs","apps/api/src/harness/llm/openrouter.rs","a_tool_call_response_is_parsed_with_usage_and_cost","a_tool_call_response_is_parsed_with_usage_and_cost",267,288
 7,1,89,0,9,"broken_arguments_do_not_crash_the_parser@291-299@apps/api/src/harness/llm/openrouter.rs","apps/api/src/harness/llm/openrouter.rs","broken_arguments_do_not_crash_the_parser","broken_arguments_do_not_crash_the_parser",291,299
 4,1,53,0,5,"an_error_payload_becomes_an_upstream_error@302-306@apps/api/src/harness/llm/openrouter.rs","apps/api/src/harness/llm/openrouter.rs","an_error_payload_becomes_an_upstream_error","an_error_payload_becomes_an_upstream_error",302,306
-3,1,15,0,3,"new@75-77@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","new","new",75,77
-3,1,16,1,3,"scenarios@79-81@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","scenarios","scenarios & self",79,81
-13,3,97,3,14,"scenario_for@84-97@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","scenario_for","scenario_for & self , agent : & str , input : & str",84,97
-6,1,80,2,7,"default_for@99-105@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","default_for","default_for & self , agent : & str",99,105
-3,1,13,0,3,"default@109-111@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","default","default",109,111
-3,1,13,1,3,"name@116-118@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","name","name & self",116,118
-12,2,108,2,14,"complete@120-133@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","complete","complete & self , request : & ChatRequest",120,133
-19,3,214,4,21,"play@136-156@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","play","play scenario : & Scenario , index : usize , request : & ChatRequest , input : & str",136,156
-7,4,59,2,7,"pick_turn@158-164@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","pick_turn","pick_turn scenario : & Scenario , index : usize",158,164
-11,1,93,3,11,"calls_of@166-176@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","calls_of","calls_of scenario : & Scenario , index : usize , turn : & Turn",166,176
-6,3,47,2,7,"turn_text@178-184@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","turn_text","turn_text turn : & Turn , last_tool_failed : bool",178,184
-3,1,37,3,3,"render@186-188@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","render","render text : & str , agent : & str , input : & str",186,188
-7,1,51,1,7,"first_user_text@190-196@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","first_user_text","first_user_text messages : & [ ChatMessage ]",190,196
-9,2,98,1,10,"last_tool_failed@198-207@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","last_tool_failed","last_tool_failed messages : & [ ChatMessage ]",198,207
-11,1,122,3,12,"fake_usage@210-221@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","fake_usage","fake_usage messages : & [ ChatMessage ] , content : Option < & str > , tool_calls : usize",210,221
-3,1,30,0,3,"every_scenario_file_parses@228-230@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","every_scenario_file_parses","every_scenario_file_parses",228,230
-9,1,78,0,10,"a_trigger_wins_over_the_default@233-242@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","a_trigger_wins_over_the_default","a_trigger_wins_over_the_default",233,242
-7,1,36,0,8,"a_trigger_only_matches_its_agent@245-252@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","a_trigger_only_matches_its_agent","a_trigger_only_matches_its_agent",245,252
+3,1,15,0,3,"new@87-89@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","new","new",87,89
+3,1,16,1,3,"scenarios@91-93@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","scenarios","scenarios & self",91,93
+13,3,97,3,14,"scenario_for@96-109@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","scenario_for","scenario_for & self , agent : & str , input : & str",96,109
+6,1,80,2,7,"default_for@111-117@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","default_for","default_for & self , agent : & str",111,117
+3,1,13,0,3,"default@121-123@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","default","default",121,123
+3,1,13,1,3,"name@128-130@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","name","name & self",128,130
+10,2,128,2,12,"complete@132-143@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","complete","complete & self , request : & ChatRequest",132,143
+10,1,77,1,11,"turns_played@147-157@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","turns_played","turns_played messages : & [ ChatMessage ]",147,157
+18,3,199,4,20,"play@159-178@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","play","play scenario : & Scenario , index : usize , request : & ChatRequest , scope : & Scope",159,178
+7,4,59,2,7,"pick_turn@180-186@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","pick_turn","pick_turn scenario : & Scenario , index : usize",180,186
+11,1,100,4,11,"calls_of@188-198@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","calls_of","calls_of scenario : & Scenario , index : usize , turn : & Turn , scope : & Scope",188,198
+10,4,120,3,12,"turn_text@202-213@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","turn_text","turn_text turn : & Turn , last_tool_failed : bool , scope : & Scope",202,213
+9,2,98,1,10,"last_tool_failed@215-224@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","last_tool_failed","last_tool_failed messages : & [ ChatMessage ]",215,224
+11,1,122,3,12,"fake_usage@227-238@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","fake_usage","fake_usage messages : & [ ChatMessage ] , content : Option < & str > , tool_calls : usize",227,238
+3,1,30,0,3,"every_scenario_file_parses@245-247@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","every_scenario_file_parses","every_scenario_file_parses",245,247
+9,1,78,0,10,"a_trigger_wins_over_the_default@250-259@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","a_trigger_wins_over_the_default","a_trigger_wins_over_the_default",250,259
+9,1,78,0,10,"only_turns_after_the_current_message_count@262-271@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","only_turns_after_the_current_message_count","only_turns_after_the_current_message_count",262,271
+7,1,36,0,8,"a_trigger_only_matches_its_agent@274-281@apps/api/src/harness/llm/scripted.rs","apps/api/src/harness/llm/scripted.rs","a_trigger_only_matches_its_agent","a_trigger_only_matches_its_agent",274,281
+18,1,178,3,19,"new@40-58@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","new","new agent : & str , trigger : Option < & str > , messages : & [ ChatMessage ]",40,58
+3,1,15,1,3,"input@60-62@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","input","input & self",60,62
+13,8,140,2,14,"resolve@64-77@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","resolve","resolve & self , key : & str",64,77
+6,3,76,2,7,"fact@79-85@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","fact","fact & self , index : & str",79,85
+11,2,93,2,13,"render@88-100@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","render","render & self , text : & str",88,100
+13,4,139,2,13,"render_value@103-115@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","render_value","render_value & self , value : & Value",103,115
+5,4,75,1,6,"last_tool_output@119-124@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","last_tool_output","last_tool_output messages : & [ ChatMessage ]",119,124
+14,5,128,2,15,"lookup@126-140@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","lookup","lookup value : & Value , path : & str",126,140
+18,3,128,1,20,"facts_of@143-162@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","facts_of","facts_of messages : & [ ChatMessage ]",143,162
+7,1,73,2,7,"last_content@164-170@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","last_content","last_content messages : & [ ChatMessage ] , role : Role",164,170
+3,1,27,1,3,"scope@178-180@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","scope","scope messages : & [ ChatMessage ]",178,180
+8,1,62,0,9,"query_is_the_input_without_the_trigger@183-191@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","query_is_the_input_without_the_trigger","query_is_the_input_without_the_trigger",183,191
+15,1,114,0,16,"tool_paths_read_the_last_tool_output@194-209@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","tool_paths_read_the_last_tool_output","tool_paths_read_the_last_tool_output",194,209
+14,1,108,0,15,"facts_come_from_the_system_prompt@212-226@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","facts_come_from_the_system_prompt","facts_come_from_the_system_prompt",212,226
+16,1,111,0,17,"the_previous_exchange_is_what_came_before_the_current_message@229-245@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","the_previous_exchange_is_what_came_before_the_current_message","the_previous_exchange_is_what_came_before_the_current_message",229,245
+7,1,72,0,8,"arguments_are_rendered_recursively@248-255@apps/api/src/harness/llm/template.rs","apps/api/src/harness/llm/template.rs","arguments_are_rendered_recursively","arguments_are_rendered_recursively",248,255
 3,1,13,1,3,"name@15-17@apps/api/src/harness/tools/calculator.rs","apps/api/src/harness/tools/calculator.rs","name","name & self",15,17
 3,1,13,1,3,"description@19-21@apps/api/src/harness/tools/calculator.rs","apps/api/src/harness/tools/calculator.rs","description","description & self",19,21
 15,1,53,1,15,"input_schema@23-37@apps/api/src/harness/tools/calculator.rs","apps/api/src/harness/tools/calculator.rs","input_schema","input_schema & self",23,37
@@ -149,8 +174,7 @@
 7,1,110,0,9,"the_fixture_is_summarized_and_limited@170-178@apps/api/src/harness/tools/github.rs","apps/api/src/harness/tools/github.rs","the_fixture_is_summarized_and_limited","the_fixture_is_summarized_and_limited",170,178
 5,1,26,1,5,"new@47-51@apps/api/src/harness/tools/mod.rs","apps/api/src/harness/tools/mod.rs","new","new message : impl Into < String >",47,51
 3,1,23,1,3,"from@55-57@apps/api/src/harness/tools/mod.rs","apps/api/src/harness/tools/mod.rs","from","from error : laravel :: Error",55,57
-6,1,42,1,10,"name@62-71@apps/api/src/harness/tools/mod.rs","apps/api/src/harness/tools/mod.rs","name","name & self",62,71
-9,1,58,3,10,"execute@73-82@apps/api/src/harness/tools/mod.rs","apps/api/src/harness/tools/mod.rs","execute","execute & self , arguments : & Value , context : & ToolContext < '_ >",73,82
+3,1,11,1,3,"is_sensitive@69-71@apps/api/src/harness/tools/mod.rs","apps/api/src/harness/tools/mod.rs","is_sensitive","is_sensitive & self",69,71
 14,1,74,0,14,"standard@92-105@apps/api/src/harness/tools/mod.rs","apps/api/src/harness/tools/mod.rs","standard","standard",92,105
 3,1,48,2,3,"get@107-109@apps/api/src/harness/tools/mod.rs","apps/api/src/harness/tools/mod.rs","get","get & self , name : & str",107,109
 3,1,25,2,3,"has@111-113@apps/api/src/harness/tools/mod.rs","apps/api/src/harness/tools/mod.rs","has","has & self , name : & str",111,113
@@ -170,26 +194,31 @@
 12,1,87,1,12,"input_schema@22-33@apps/api/src/harness/tools/ticket.rs","apps/api/src/harness/tools/ticket.rs","input_schema","input_schema & self",22,33
 3,1,11,1,3,"is_sensitive@35-37@apps/api/src/harness/tools/ticket.rs","apps/api/src/harness/tools/ticket.rs","is_sensitive","is_sensitive & self",35,37
 18,3,157,3,20,"execute@39-58@apps/api/src/harness/tools/ticket.rs","apps/api/src/harness/tools/ticket.rs","execute","execute & self , arguments : & Value , context : & ToolContext < '_ >",39,58
-7,1,30,1,7,"not_yet@10-16@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","not_yet","not_yet tool : & str",10,16
-3,1,13,1,3,"name@22-24@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","name","name & self",22,24
-3,1,13,1,3,"description@26-28@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","description","description & self",26,28
-11,1,65,1,11,"input_schema@30-40@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","input_schema","input_schema & self",30,40
-3,1,39,3,3,"execute@42-44@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","execute","execute & self , _arguments : & Value , _context : & ToolContext < '_ >",42,44
-3,1,13,1,3,"name@51-53@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","name","name & self",51,53
-3,1,13,1,3,"description@55-57@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","description","description & self",55,57
-10,1,49,1,10,"input_schema@59-68@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","input_schema","input_schema & self",59,68
-3,1,39,3,3,"execute@70-72@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","execute","execute & self , _arguments : & Value , _context : & ToolContext < '_ >",70,72
-3,1,13,1,3,"name@79-81@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","name","name & self",79,81
-3,1,13,1,3,"description@83-85@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","description","description & self",83,85
-10,1,49,1,10,"input_schema@87-96@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","input_schema","input_schema & self",87,96
-3,1,39,3,3,"execute@98-100@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","execute","execute & self , _arguments : & Value , _context : & ToolContext < '_ >",98,100
 3,1,13,1,3,"name@12-14@apps/api/src/harness/tools/delegate.rs","apps/api/src/harness/tools/delegate.rs","name","name & self",12,14
 3,1,13,1,3,"description@16-18@apps/api/src/harness/tools/delegate.rs","apps/api/src/harness/tools/delegate.rs","description","description & self",16,18
 11,1,69,1,11,"input_schema@20-30@apps/api/src/harness/tools/delegate.rs","apps/api/src/harness/tools/delegate.rs","input_schema","input_schema & self",20,30
 5,1,76,3,6,"execute@32-37@apps/api/src/harness/tools/delegate.rs","apps/api/src/harness/tools/delegate.rs","execute","execute & self , arguments : & Value , context : & ToolContext < '_ >",32,37
-3,1,25,0,3,"current@37-39@apps/api/src/harness/settings.rs","apps/api/src/harness/settings.rs","current","current",37,39
-3,1,15,1,3,"is_scripted@41-43@apps/api/src/harness/settings.rs","apps/api/src/harness/settings.rs","is_scripted","is_scripted & self",41,43
-12,2,97,1,14,"allowed_domains@46-59@apps/api/src/harness/settings.rs","apps/api/src/harness/settings.rs","allowed_domains","allowed_domains & self",46,59
+5,1,51,2,5,"text_argument@15-19@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","text_argument","text_argument arguments : & 'a Value , key : & str",15,19
+3,1,13,1,3,"name@25-27@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","name","name & self",25,27
+3,1,13,1,3,"description@29-31@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","description","description & self",29,31
+11,1,65,1,11,"input_schema@33-43@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","input_schema","input_schema & self",33,43
+13,4,123,3,15,"execute@45-59@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","execute","execute & self , arguments : & Value , context : & ToolContext < '_ >",45,59
+25,2,149,2,26,"retrieval_step@62-87@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","retrieval_step","retrieval_step query : & str , hits : & [ KnowledgeHit ]",62,87
+22,2,124,2,24,"search_output@89-112@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","search_output","search_output query : & str , hits : Vec < KnowledgeHit >",89,112
+3,1,13,1,3,"name@118-120@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","name","name & self",118,120
+3,1,13,1,3,"description@122-124@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","description","description & self",122,124
+10,1,49,1,10,"input_schema@126-135@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","input_schema","input_schema & self",126,135
+16,4,109,3,18,"execute@137-154@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","execute","execute & self , arguments : & Value , context : & ToolContext < '_ >",137,154
+13,2,96,1,14,"remember_step@157-170@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","remember_step","remember_step outcome : & Remembered",157,170
+11,2,74,1,11,"remember_output@172-182@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","remember_output","remember_output outcome : Remembered",172,182
+3,1,13,1,3,"name@188-190@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","name","name & self",188,190
+3,1,13,1,3,"description@192-194@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","description","description & self",192,194
+10,1,49,1,10,"input_schema@196-205@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","input_schema","input_schema & self",196,205
+7,4,142,3,9,"execute@207-215@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","execute","execute & self , arguments : & Value , context : & ToolContext < '_ >",207,215
+11,2,74,1,12,"recall_step@219-230@apps/api/src/harness/tools/knowledge.rs","apps/api/src/harness/tools/knowledge.rs","recall_step","recall_step items : & [ String ]",219,230
+3,1,25,0,3,"current@43-45@apps/api/src/harness/settings.rs","apps/api/src/harness/settings.rs","current","current",43,45
+3,1,15,1,3,"is_scripted@47-49@apps/api/src/harness/settings.rs","apps/api/src/harness/settings.rs","is_scripted","is_scripted & self",47,49
+12,2,97,1,14,"allowed_domains@52-65@apps/api/src/harness/settings.rs","apps/api/src/harness/settings.rs","allowed_domains","allowed_domains & self",52,65
 10,2,72,1,12,"models@26-37@apps/api/src/harness/catalog.rs","apps/api/src/harness/catalog.rs","models","models settings : & HarnessSettings",26,37
 10,2,85,3,11,"accepts_effort@40-50@apps/api/src/harness/catalog.rs","apps/api/src/harness/catalog.rs","accepts_effort","accepts_effort settings : & HarnessSettings , model : & str , effort : Effort",40,50
 18,4,164,1,22,"fetch_models@52-73@apps/api/src/harness/catalog.rs","apps/api/src/harness/catalog.rs","fetch_models","fetch_models settings : & HarnessSettings",52,73
@@ -199,45 +228,48 @@
 47,1,216,0,48,"scripted_models@116-163@apps/api/src/harness/catalog.rs","apps/api/src/harness/catalog.rs","scripted_models","scripted_models",116,163
 16,1,133,0,18,"an_openrouter_model_is_mapped_with_prices_per_million@172-189@apps/api/src/harness/catalog.rs","apps/api/src/harness/catalog.rs","an_openrouter_model_is_mapped_with_prices_per_million","an_openrouter_model_is_mapped_with_prices_per_million",172,189
 6,1,80,0,7,"the_scripted_catalog_has_the_seed_models_and_the_jev_router@192-198@apps/api/src/harness/catalog.rs","apps/api/src/harness/catalog.rs","the_scripted_catalog_has_the_seed_models_and_the_jev_router","the_scripted_catalog_has_the_seed_models_and_the_jev_router",192,198
-9,1,52,1,12,"name@34-45@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","name","name & self",34,45
 3,1,17,1,3,"is_blocked@58-60@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","is_blocked","is_blocked & self",58,60
 11,1,63,1,11,"input@69-79@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","input","input max_chars : usize",69,79
 10,1,59,1,10,"output@81-90@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","output","output allowed_domains : Vec < String >",81,90
-26,4,177,2,29,"run@93-121@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","run","run & self , text : & str",93,121
-7,1,35,3,7,"finding@124-130@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","finding","finding guardrail : & 'static str , verdict : VerdictKind , reason : String",124,130
-10,3,78,1,11,"redact@133-143@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","redact","redact text : & str",133,143
-3,1,13,1,3,"name@148-150@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","name","name & self",148,150
-9,2,58,2,11,"check@152-162@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","check","check & self , text : & str",152,162
-3,1,13,1,3,"name@181-183@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","name","name & self",181,183
-8,2,54,2,9,"check@185-193@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","check","check & self , text : & str",185,193
-3,1,13,1,3,"name@215-217@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","name","name & self",215,217
-14,3,88,2,16,"check@219-234@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","check","check & self , text : & str",219,234
-3,1,13,1,3,"name@244-246@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","name","name & self",244,246
-21,4,153,2,24,"check@248-271@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","check","check & self , text : & str",248,271
-23,4,184,2,26,"check@298-323@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","check","check & self , text : & str",298,323
-3,1,44,1,3,"compile@326-328@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","compile","compile patterns : & [ & str ]",326,328
-5,1,59,3,5,"replace_all@330-334@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","replace_all","replace_all patterns : & [ Regex ] , text : & str , label : & str",330,334
-6,1,54,0,6,"every_pattern_compiles@341-346@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","every_pattern_compiles","every_pattern_compiles",341,346
-4,1,50,0,4,"max_length_blocks_long_inputs@349-352@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","max_length_blocks_long_inputs","max_length_blocks_long_inputs",349,352
-12,2,50,0,12,"prompt_injection_is_blocked_in_portuguese_and_english@355-366@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","prompt_injection_is_blocked_in_portuguese_and_english","prompt_injection_is_blocked_in_portuguese_and_english",355,366
-9,2,36,0,9,"ordinary_requests_are_not_flagged_as_injection@369-377@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","ordinary_requests_are_not_flagged_as_injection","ordinary_requests_are_not_flagged_as_injection",369,377
-8,2,81,0,10,"secrets_block_on_input_and_are_masked_on_output@380-389@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","secrets_block_on_input_and_are_masked_on_output","secrets_block_on_input_and_are_masked_on_output",380,389
-12,2,49,0,12,"other_secret_shapes_are_detected@392-403@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","other_secret_shapes_are_detected","other_secret_shapes_are_detected",392,403
-12,2,48,0,13,"pii_is_masked@406-418@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","pii_is_masked","pii_is_masked",406,418
-3,1,21,0,3,"text_without_pii_passes@421-423@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","text_without_pii_passes","text_without_pii_passes",421,423
-11,2,72,0,13,"urls_outside_the_allowlist_are_removed@426-438@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","urls_outside_the_allowlist_are_removed","urls_outside_the_allowlist_are_removed",426,438
-7,1,78,0,8,"the_input_chain_stops_at_the_first_block@441-448@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","the_input_chain_stops_at_the_first_block","the_input_chain_stops_at_the_first_block",441,448
-6,1,59,0,7,"the_input_chain_masks_and_continues@451-457@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","the_input_chain_masks_and_continues","the_input_chain_masks_and_continues",451,457
-3,1,17,0,3,"redact_hides_pii_and_secrets@460-462@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","redact_hides_pii_and_secrets","redact_hides_pii_and_secrets",460,462
-14,10,134,1,14,"kind@89-102@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","kind","kind & self",89,102
-14,1,117,1,14,"summary@104-117@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","summary","summary & self",104,117
-12,2,92,2,13,"error@119-131@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","error","error message : impl Into < String > , limit : Option < & str >",119,131
-9,5,38,1,9,"limit_label@134-142@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","limit_label","limit_label limit : & str",134,142
-8,2,89,2,11,"shorten@145-155@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","shorten","shorten text : & str , max_chars : usize",145,155
-11,1,75,0,12,"a_payload_serializes_flat_like_the_contract@164-175@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","a_payload_serializes_flat_like_the_contract","a_payload_serializes_flat_like_the_contract",164,175
-7,1,55,0,8,"a_limit_error_names_the_limit@178-185@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","a_limit_error_names_the_limit","a_limit_error_names_the_limit",178,185
-4,1,32,0,4,"shorten_keeps_characters_whole@188-191@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","shorten_keeps_characters_whole","shorten_keeps_characters_whole",188,191
-5,1,40,2,6,"notify@29-34@apps/api/src/harness/events.rs","apps/api/src/harness/events.rs","notify","notify & self , event : & HarnessEvent < '_ >",29,34
+6,1,42,0,6,"document@94-99@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","document","document",94,99
+26,4,177,2,29,"run@102-130@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","run","run & self , text : & str",102,130
+7,1,35,3,7,"finding@133-139@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","finding","finding guardrail : & 'static str , verdict : VerdictKind , reason : String",133,139
+10,3,78,1,11,"redact@142-152@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","redact","redact text : & str",142,152
+14,4,123,1,15,"redact_value@155-169@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","redact_value","redact_value value : & serde_json :: Value",155,169
+3,1,13,1,3,"name@174-176@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","name","name & self",174,176
+9,2,58,2,11,"check@178-188@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","check","check & self , text : & str",178,188
+3,1,13,1,3,"name@207-209@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","name","name & self",207,209
+8,2,54,2,9,"check@211-219@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","check","check & self , text : & str",211,219
+3,1,13,1,3,"name@241-243@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","name","name & self",241,243
+14,3,88,2,16,"check@245-260@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","check","check & self , text : & str",245,260
+3,1,13,1,3,"name@270-272@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","name","name & self",270,272
+21,4,153,2,24,"check@274-297@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","check","check & self , text : & str",274,297
+11,3,87,2,12,"is_allowed@305-316@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","is_allowed","is_allowed & self , raw : & str",305,316
+3,1,13,1,3,"name@320-322@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","name","name & self",320,322
+23,4,184,2,26,"check@324-349@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","check","check & self , text : & str",324,349
+3,1,44,1,3,"compile@352-354@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","compile","compile patterns : & [ & str ]",352,354
+5,1,59,3,5,"replace_all@356-360@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","replace_all","replace_all patterns : & [ Regex ] , text : & str , label : & str",356,360
+6,1,54,0,6,"every_pattern_compiles@367-372@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","every_pattern_compiles","every_pattern_compiles",367,372
+4,1,50,0,4,"max_length_blocks_long_inputs@375-378@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","max_length_blocks_long_inputs","max_length_blocks_long_inputs",375,378
+12,2,50,0,12,"prompt_injection_is_blocked_in_portuguese_and_english@381-392@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","prompt_injection_is_blocked_in_portuguese_and_english","prompt_injection_is_blocked_in_portuguese_and_english",381,392
+9,2,36,0,9,"ordinary_requests_are_not_flagged_as_injection@395-403@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","ordinary_requests_are_not_flagged_as_injection","ordinary_requests_are_not_flagged_as_injection",395,403
+8,2,81,0,10,"secrets_block_on_input_and_are_masked_on_output@406-415@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","secrets_block_on_input_and_are_masked_on_output","secrets_block_on_input_and_are_masked_on_output",406,415
+12,2,49,0,12,"other_secret_shapes_are_detected@418-429@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","other_secret_shapes_are_detected","other_secret_shapes_are_detected",418,429
+12,2,48,0,13,"pii_is_masked@432-444@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","pii_is_masked","pii_is_masked",432,444
+3,1,21,0,3,"text_without_pii_passes@447-449@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","text_without_pii_passes","text_without_pii_passes",447,449
+11,2,72,0,13,"urls_outside_the_allowlist_are_removed@452-464@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","urls_outside_the_allowlist_are_removed","urls_outside_the_allowlist_are_removed",452,464
+7,1,78,0,8,"the_input_chain_stops_at_the_first_block@467-474@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","the_input_chain_stops_at_the_first_block","the_input_chain_stops_at_the_first_block",467,474
+6,1,59,0,7,"the_input_chain_masks_and_continues@477-483@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","the_input_chain_masks_and_continues","the_input_chain_masks_and_continues",477,483
+3,1,17,0,3,"redact_hides_pii_and_secrets@486-488@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","redact_hides_pii_and_secrets","redact_hides_pii_and_secrets",486,488
+7,1,63,0,8,"redact_value_masks_strings_at_any_depth@491-498@apps/api/src/harness/guardrails.rs","apps/api/src/harness/guardrails.rs","redact_value_masks_strings_at_any_depth","redact_value_masks_strings_at_any_depth",491,498
+6,1,39,1,6,"kind@127-132@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","kind","kind & self",127,132
+16,1,137,1,16,"summary@134-149@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","summary","summary & self",134,149
+12,2,92,2,13,"error@151-163@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","error","error message : impl Into < String > , limit : Option < & str >",151,163
+9,5,38,1,9,"limit_label@166-174@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","limit_label","limit_label limit : & str",166,174
+8,2,89,2,11,"shorten@177-187@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","shorten","shorten text : & str , max_chars : usize",177,187
+11,1,75,0,12,"a_payload_serializes_flat_like_the_contract@196-207@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","a_payload_serializes_flat_like_the_contract","a_payload_serializes_flat_like_the_contract",196,207
+7,1,55,0,8,"a_limit_error_names_the_limit@210-217@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","a_limit_error_names_the_limit","a_limit_error_names_the_limit",210,217
+4,1,32,0,4,"shorten_keeps_characters_whole@220-223@apps/api/src/harness/steps.rs","apps/api/src/harness/steps.rs","shorten_keeps_characters_whole","shorten_keeps_characters_whole",220,223
 3,1,22,1,3,"new@37-39@apps/api/src/harness/events.rs","apps/api/src/harness/events.rs","new","new observers : Vec < Box < dyn RunObserver > >",37,39
 3,1,34,0,3,"standard@42-44@apps/api/src/harness/events.rs","apps/api/src/harness/events.rs","standard","standard",42,44
 3,1,36,3,3,"step@46-48@apps/api/src/harness/events.rs","apps/api/src/harness/events.rs","step","step & self , run_id : i64 , payload : StepPayload",46,48
@@ -250,7 +282,6 @@
 3,1,34,2,3,"is_option@34-36@apps/api/src/harness/routing.rs","apps/api/src/harness/routing.rs","is_option","is_option & self , slug : & str",34,36
 3,1,30,1,3,"valid_hint@38-40@apps/api/src/harness/routing.rs","apps/api/src/harness/routing.rs","valid_hint","valid_hint & self",38,40
 20,4,184,2,22,"route@65-86@apps/api/src/harness/routing.rs","apps/api/src/harness/routing.rs","route","route & self , request : & RoutingRequest < '_ >",65,86
-10,2,65,2,35,"route@53-87@apps/api/src/harness/routing.rs","apps/api/src/harness/routing.rs","route","route & self , request : & RoutingRequest < '_ >",53,87
 3,1,19,1,3,"new@96-98@apps/api/src/harness/routing.rs","apps/api/src/harness/routing.rs","new","new provider : Arc < dyn LlmProvider >",96,98
 26,3,219,2,29,"ask@100-128@apps/api/src/harness/routing.rs","apps/api/src/harness/routing.rs","ask","ask & self , request : & RoutingRequest < '_ >",100,128
 19,4,121,2,21,"route@133-153@apps/api/src/harness/routing.rs","apps/api/src/harness/routing.rs","route","route & self , request : & RoutingRequest < '_ >",133,153
@@ -265,34 +296,9 @@
 12,1,55,0,12,"options@287-298@apps/api/src/harness/routing.rs","apps/api/src/harness/routing.rs","options","options",287,298
 15,1,121,0,17,"the_jev_request_is_a_choice_over_the_delegable_agents@301-317@apps/api/src/harness/routing.rs","apps/api/src/harness/routing.rs","the_jev_request_is_a_choice_over_the_delegable_agents","the_jev_request_is_a_choice_over_the_delegable_agents",301,317
 10,1,140,0,12,"a_jev_choice_is_read_from_decisions_or_from_the_content@320-331@apps/api/src/harness/routing.rs","apps/api/src/harness/routing.rs","a_jev_choice_is_read_from_decisions_or_from_the_content","a_jev_choice_is_read_from_decisions_or_from_the_content",320,331
-6,1,34,1,6,"new@32-37@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","new","new instructions : & str",32,37
-4,1,24,2,4,"team@40-43@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","team","team mut self , team : Vec < AgentOption >",40,43
-4,1,24,2,4,"facts@46-49@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","facts","facts mut self , facts : Vec < String >",46,49
-4,1,24,2,4,"knowledge@52-55@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","knowledge","knowledge mut self , knowledge : Vec < KnowledgeSnippet >",52,55
-4,1,24,2,4,"history@58-61@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","history","history mut self , history : Vec < ChatMessage >",58,61
-5,1,41,1,6,"build@63-68@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","build","build self",63,68
-10,1,79,1,11,"system_prompt@70-80@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","system_prompt","system_prompt & self",70,80
-14,2,81,1,16,"team_section@82-97@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","team_section","team_section & self",82,97
-7,2,73,1,9,"facts_section@99-107@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","facts_section","facts_section & self",99,107
-14,2,81,1,16,"knowledge_section@109-124@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","knowledge_section","knowledge_section & self",109,124
-9,1,99,0,10,"the_system_prompt_has_the_instructions_then_the_rules@133-142@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","the_system_prompt_has_the_instructions_then_the_rules","the_system_prompt_has_the_instructions_then_the_rules",133,142
-9,1,58,0,10,"the_team_lists_delegable_slugs@145-154@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","the_team_lists_delegable_slugs","the_team_lists_delegable_slugs",145,154
-11,1,82,0,12,"facts_and_knowledge_are_optional_sections@157-168@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","facts_and_knowledge_are_optional_sections","facts_and_knowledge_are_optional_sections",157,168
-10,1,104,0,11,"the_history_follows_the_system_message_in_order@171-181@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","the_history_follows_the_system_message_in_order","the_history_follows_the_system_message_in_order",171,181
-8,4,39,1,8,"as_str@20-27@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","as_str","as_str self",20,27
-13,2,94,3,14,"new@42-55@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","new","new settings : & HarnessSettings , mode : RunMode , max_iterations : i32",42,55
-6,2,53,3,7,"before_llm_call@58-64@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","before_llm_call","before_llm_call & self , llm_calls_done : u32 , tokens_out : u32",58,64
-3,1,31,2,3,"after_llm_call@66-68@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","after_llm_call","after_llm_call & self , tokens_out : u32",66,68
-6,2,38,2,7,"before_tool_call@71-77@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","before_tool_call","before_tool_call & self , tool_calls_done : u32",71,77
-3,1,31,1,3,"time_left@79-81@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","time_left","time_left & self",79,81
-8,4,74,2,8,"describe@83-90@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","describe","describe & self , hit : LimitHit",83,90
-17,1,86,1,17,"settings@97-113@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","settings","settings max_seconds : u64",97,113
-5,1,61,0,6,"single_shot_allows_two_llm_calls@116-121@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","single_shot_allows_two_llm_calls","single_shot_allows_two_llm_calls",116,121
-5,1,81,0,5,"loop_mode_is_capped_at_twelve@124-128@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","loop_mode_is_capped_at_twelve","loop_mode_is_capped_at_twelve",124,128
-10,1,110,0,11,"tokens_tool_calls_and_time_are_enforced@131-141@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","tokens_tool_calls_and_time_are_enforced","tokens_tool_calls_and_time_are_enforced",131,141
-17,2,164,1,18,"new@53-70@apps/api/src/harness/mod.rs","apps/api/src/harness/mod.rs","new","new settings : HarnessSettings",53,70
-3,1,18,0,3,"from_config@72-74@apps/api/src/harness/mod.rs","apps/api/src/harness/mod.rs","from_config","from_config",72,74
-3,1,19,1,3,"provider_name@76-78@apps/api/src/harness/mod.rs","apps/api/src/harness/mod.rs","provider_name","provider_name & self",76,78
+18,2,178,1,19,"new@58-76@apps/api/src/harness/mod.rs","apps/api/src/harness/mod.rs","new","new settings : HarnessSettings",58,76
+3,1,18,0,3,"from_config@78-80@apps/api/src/harness/mod.rs","apps/api/src/harness/mod.rs","from_config","from_config",78,80
+3,1,19,1,3,"provider_name@82-84@apps/api/src/harness/mod.rs","apps/api/src/harness/mod.rs","provider_name","provider_name & self",82,84
 3,1,31,1,3,"from_steps@11-13@apps/api/src/harness/conversation.rs","apps/api/src/harness/conversation.rs","from_steps","from_steps steps : & [ RunStep ]",11,13
 15,6,142,1,16,"message_of@15-30@apps/api/src/harness/conversation.rs","apps/api/src/harness/conversation.rs","message_of","message_of step : & RunStep",15,30
 3,1,40,2,3,"text@32-34@apps/api/src/harness/conversation.rs","apps/api/src/harness/conversation.rs","text","text payload : & Value , key : & str",32,34
@@ -300,32 +306,6 @@
 7,1,40,1,7,"call@61-67@apps/api/src/harness/conversation.rs","apps/api/src/harness/conversation.rs","call","call id : & str",61,67
 9,1,102,0,11,"pending_calls_are_the_unanswered_ones_of_the_last_turn@70-80@apps/api/src/harness/conversation.rs","apps/api/src/harness/conversation.rs","pending_calls_are_the_unanswered_ones_of_the_last_turn","pending_calls_are_the_unanswered_ones_of_the_last_turn",70,80
 3,1,27,0,3,"nothing_is_pending_without_an_assistant_turn@83-85@apps/api/src/harness/conversation.rs","apps/api/src/harness/conversation.rs","nothing_is_pending_without_an_assistant_turn","nothing_is_pending_without_an_assistant_turn",83,85
-14,10,160,2,20,"execute@36-55@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","execute","execute & self , run_id : i64",36,55
-11,9,140,3,15,"resume@59-73@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","resume","resume & self , run_id : i64 , approval_id : i64",59,73
-12,6,134,3,15,"continue_after_decision@77-91@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","continue_after_decision","continue_after_decision & self , session : & mut Session , approval : & Approval",77,91
-7,3,106,2,8,"rebuild_session@94-101@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","rebuild_session","rebuild_session & self , run : Run",94,101
-24,3,138,5,26,"session@103-128@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","session","session & self , run : Run , agent : Agent , history : Vec < ChatMessage > , tool_calls_done : u32 ,",103,128
-24,8,212,2,28,"guard_input@131-158@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","guard_input","guard_input & self , run : & mut Run",131,158
-11,3,61,4,12,"record_guardrails@160-171@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","record_guardrails","record_guardrails & self , run_id : i64 , chain : & GuardrailChain , outcome : & ChainOutcome ,",160,171
-21,9,202,2,25,"drive@173-197@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","drive","drive & self , session : & mut Session",173,197
-30,9,288,2,35,"call_llm@201-235@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","call_llm","call_llm & self , session : & mut Session",201,235
-13,2,126,2,14,"chat_request@237-250@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","chat_request","chat_request & self , session : & Session",237,250
-8,4,66,3,9,"tool_round@253-261@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","tool_round","tool_round & self , session : & mut Session , calls : & [ ToolCall ]",253,261
-21,10,232,3,24,"handle_call@263-286@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","handle_call","handle_call & self , session : & mut Session , call : & ToolCall",263,286
-14,1,117,4,16,"run_tool@288-303@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","run_tool","run_tool & self , session : & mut Session , tool : & dyn Tool , call : & ToolCall",288,303
-25,2,201,5,28,"record_result@305-332@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","record_result","record_result & self , session : & mut Session , call : & ToolCall , result : Result < Value , ToolError > , duration_ms : Option < i32 > ,",305,332
-12,4,118,3,14,"pause_for_approval@335-348@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","pause_for_approval","pause_for_approval & self , session : & mut Session , call : & ToolCall",335,348
-11,3,159,4,12,"apply_decision@350-361@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","apply_decision","apply_decision & self , session : & mut Session , approval : & Approval , call : & ToolCall",350,361
-27,10,266,3,33,"succeed@363-395@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","succeed","succeed & self , session : & mut Session , text : String",363,395
-3,3,40,2,3,"is_resumable@399-401@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","is_resumable","is_resumable run : & Run , approval : & Approval",399,401
-12,4,157,3,15,"check_call@404-418@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","check_call","check_call agent : & Agent , tool : Option < & 'a dyn Tool > , call : & ToolCall",404,418
-8,5,68,1,8,"finish_problem@420-427@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","finish_problem","finish_problem response : & ChatResponse",420,427
-34,4,189,2,36,"guardrail_steps@429-464@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","guardrail_steps","guardrail_steps chain : & GuardrailChain , outcome : & ChainOutcome",429,464
-26,2,211,3,27,"llm_step@467-493@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","llm_step","llm_step session : & Session , request : & ChatRequest , response : & ChatResponse",467,493
-14,2,84,2,15,"tool_call_step@495-509@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","tool_call_step","tool_call_step call : & ToolCall , is_sensitive : bool",495,509
-8,3,91,4,10,"result_summary@511-520@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","result_summary","result_summary tool : & str , ok : bool , output : & Value , truncated : bool",511,520
-17,3,122,1,18,"approval_step@522-539@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","approval_step","approval_step approval : & Approval",522,539
-3,1,32,1,3,"elapsed_ms@541-543@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","elapsed_ms","elapsed_ms started : Instant",541,543
 15,2,107,2,16,"delegable_agents@18-33@apps/api/src/harness/handoff.rs","apps/api/src/harness/handoff.rs","delegable_agents","delegable_agents & self , caller : & Agent",18,33
 21,5,166,5,25,"delegate@36-60@apps/api/src/harness/handoff.rs","apps/api/src/harness/handoff.rs","delegate","delegate & self , parent : & Run , caller : & Agent , hint : Option < & str > , task : & str ,",36,60
 30,8,197,5,33,"choose_agent@63-95@apps/api/src/harness/handoff.rs","apps/api/src/harness/handoff.rs","choose_agent","choose_agent & self , parent : & Run , caller : & Agent , hint : Option < & str > , task : & str ,",63,95
@@ -342,16 +322,140 @@
 4,1,49,4,4,"stop_at_limit@70-73@apps/api/src/harness/lifecycle.rs","apps/api/src/harness/lifecycle.rs","stop_at_limit","stop_at_limit & self , run : & mut Run , hit : LimitHit , message : String",70,73
 19,4,123,5,23,"end_with_error@75-97@apps/api/src/harness/lifecycle.rs","apps/api/src/harness/lifecycle.rs","end_with_error","end_with_error & self , run : & mut Run , status : RunStatus , message : String , hit : Option < LimitHit > ,",75,97
 13,2,100,3,15,"add_usage@100-114@apps/api/src/harness/lifecycle.rs","apps/api/src/harness/lifecycle.rs","add_usage","add_usage & self , run : & mut Run , usage : & Usage",100,114
+16,7,177,4,18,"recollect@43-60@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","recollect","recollect & self , run : & Run , agent : & Agent , input : & str",43,60
+8,2,65,3,9,"recollect_from_ledger@63-71@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","recollect_from_ledger","recollect_from_ledger & self , run : & Run , steps : & [ RunStep ]",63,71
+4,2,44,2,5,"soft_window@73-77@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","soft_window","soft_window & self , run : & Run",73,77
+17,6,163,1,20,"earlier_messages@82-101@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","earlier_messages","earlier_messages run : & Run",82,101
+8,4,81,1,9,"exchange_message@103-111@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","exchange_message","exchange_message step : & RunStep",103,111
+18,1,138,2,20,"window@115-134@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","window","window messages : Vec < ChatMessage > , size : usize",115,134
+9,2,61,1,10,"line_of@136-145@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","line_of","line_of message : & ChatMessage",136,145
+11,2,53,1,12,"preview@148-159@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","preview","preview message : & ChatMessage",148,159
+8,2,91,1,9,"first_sentence@161-169@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","first_sentence","first_sentence text : & str",161,169
+16,1,118,2,17,"soft_window_step@171-187@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","soft_window_step","soft_window_step run : & Run , soft : & SoftWindow",171,187
+8,2,89,1,8,"recalled_facts@191-198@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","recalled_facts","recalled_facts steps : & [ RunStep ]",191,198
+10,1,66,1,10,"conversation@204-213@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","conversation","conversation turns : usize",204,213
+6,1,53,0,7,"a_short_conversation_fits_the_window_without_summary@216-222@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","a_short_conversation_fits_the_window_without_summary","a_short_conversation_fits_the_window_without_summary",216,222
+11,1,72,0,12,"older_messages_become_an_extractive_summary@225-236@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","older_messages_become_an_extractive_summary","older_messages_become_an_extractive_summary",225,236
+3,1,27,0,3,"no_earlier_conversation_means_an_empty_window@239-241@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","no_earlier_conversation_means_an_empty_window","no_earlier_conversation_means_an_empty_window",239,241
+4,1,28,0,4,"first_sentence_stops_at_the_first_terminator@244-247@apps/api/src/harness/recollection.rs","apps/api/src/harness/recollection.rs","first_sentence_stops_at_the_first_terminator","first_sentence_stops_at_the_first_terminator",244,247
+6,1,34,1,6,"new@33-38@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","new","new instructions : & str",33,38
+4,1,24,2,4,"team@41-44@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","team","team mut self , team : Vec < AgentOption >",41,44
+4,1,24,2,4,"summary@47-50@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","summary","summary mut self , summary : Option < String >",47,50
+4,1,24,2,4,"facts@53-56@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","facts","facts mut self , facts : Vec < String >",53,56
+4,1,24,2,4,"knowledge@59-62@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","knowledge","knowledge mut self , knowledge : Vec < KnowledgeSnippet >",59,62
+4,1,24,2,4,"history@65-68@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","history","history mut self , history : Vec < ChatMessage >",65,68
+5,1,41,1,6,"build@70-75@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","build","build self",70,75
+11,1,85,1,12,"system_prompt@77-88@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","system_prompt","system_prompt & self",77,88
+14,2,81,1,16,"team_section@90-105@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","team_section","team_section & self",90,105
+7,2,73,1,9,"facts_section@107-115@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","facts_section","facts_section & self",107,115
+5,1,32,1,5,"summary_section@117-121@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","summary_section","summary_section & self",117,121
+14,2,81,1,16,"knowledge_section@123-138@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","knowledge_section","knowledge_section & self",123,138
+9,1,99,0,10,"the_system_prompt_has_the_instructions_then_the_rules@147-156@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","the_system_prompt_has_the_instructions_then_the_rules","the_system_prompt_has_the_instructions_then_the_rules",147,156
+9,1,58,0,10,"the_team_lists_delegable_slugs@159-168@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","the_team_lists_delegable_slugs","the_team_lists_delegable_slugs",159,168
+12,1,94,0,13,"facts_and_knowledge_are_optional_sections@171-183@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","facts_and_knowledge_are_optional_sections","facts_and_knowledge_are_optional_sections",171,183
+6,1,43,0,7,"the_earlier_conversation_summary_is_a_section@186-192@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","the_earlier_conversation_summary_is_a_section","the_earlier_conversation_summary_is_a_section",186,192
+10,1,104,0,11,"the_history_follows_the_system_message_in_order@195-205@apps/api/src/harness/context.rs","apps/api/src/harness/context.rs","the_history_follows_the_system_message_in_order","the_history_follows_the_system_message_in_order",195,205
+8,4,39,1,8,"as_str@20-27@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","as_str","as_str self",20,27
+13,2,94,3,14,"new@42-55@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","new","new settings : & HarnessSettings , mode : RunMode , max_iterations : i32",42,55
+6,2,53,3,7,"before_llm_call@58-64@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","before_llm_call","before_llm_call & self , llm_calls_done : u32 , tokens_out : u32",58,64
+3,1,31,2,3,"after_llm_call@66-68@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","after_llm_call","after_llm_call & self , tokens_out : u32",66,68
+6,2,38,2,7,"before_tool_call@71-77@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","before_tool_call","before_tool_call & self , tool_calls_done : u32",71,77
+3,1,31,1,3,"time_left@79-81@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","time_left","time_left & self",79,81
+8,4,74,2,8,"describe@83-90@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","describe","describe & self , hit : LimitHit",83,90
+19,1,98,1,19,"settings@97-115@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","settings","settings max_seconds : u64",97,115
+5,1,61,0,6,"single_shot_allows_two_llm_calls@118-123@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","single_shot_allows_two_llm_calls","single_shot_allows_two_llm_calls",118,123
+5,1,81,0,5,"loop_mode_is_capped_at_twelve@126-130@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","loop_mode_is_capped_at_twelve","loop_mode_is_capped_at_twelve",126,130
+10,1,110,0,11,"tokens_tool_calls_and_time_are_enforced@133-143@apps/api/src/harness/limits.rs","apps/api/src/harness/limits.rs","tokens_tool_calls_and_time_are_enforced","tokens_tool_calls_and_time_are_enforced",133,143
+11,8,114,2,15,"execute@37-51@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","execute","execute & self , run_id : i64",37,51
+11,6,122,2,14,"start_session@55-68@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","start_session","start_session & self , mut run : Run",55,68
+11,9,140,3,15,"resume@72-86@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","resume","resume & self , run_id : i64 , approval_id : i64",72,86
+12,6,134,3,15,"continue_after_decision@90-104@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","continue_after_decision","continue_after_decision & self , session : & mut Session , approval : & Approval",90,104
+8,4,125,2,9,"rebuild_session@107-115@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","rebuild_session","rebuild_session & self , run : Run",107,115
+29,3,171,6,32,"session@117-148@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","session","session & self , run : Run , agent : Agent , recollection : Recollection , own : Vec < ChatMessage > , tool_calls_done : u32 ,",117,148
+24,8,212,2,28,"guard_input@151-178@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","guard_input","guard_input & self , run : & mut Run",151,178
+11,3,61,4,12,"record_guardrails@180-191@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","record_guardrails","record_guardrails & self , run_id : i64 , chain : & GuardrailChain , outcome : & ChainOutcome ,",180,191
+21,10,202,2,25,"drive@193-217@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","drive","drive & self , session : & mut Session",193,217
+30,9,288,2,35,"call_llm@221-255@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","call_llm","call_llm & self , session : & mut Session",221,255
+13,2,126,2,14,"chat_request@257-270@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","chat_request","chat_request & self , session : & Session",257,270
+8,4,66,3,9,"tool_round@273-281@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","tool_round","tool_round & self , session : & mut Session , calls : & [ ToolCall ]",273,281
+21,10,232,3,24,"handle_call@283-306@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","handle_call","handle_call & self , session : & mut Session , call : & ToolCall",283,306
+14,1,117,4,16,"run_tool@308-323@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","run_tool","run_tool & self , session : & mut Session , tool : & dyn Tool , call : & ToolCall",308,323
+26,2,210,5,30,"record_result@325-354@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","record_result","record_result & self , session : & mut Session , call : & ToolCall , result : Result < Value , ToolError > , duration_ms : Option < i32 > ,",325,354
+12,4,118,3,14,"pause_for_approval@357-370@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","pause_for_approval","pause_for_approval & self , session : & mut Session , call : & ToolCall",357,370
+15,3,186,4,19,"apply_decision@372-390@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","apply_decision","apply_decision & self , session : & mut Session , approval : & Approval , call : & ToolCall",372,390
+27,10,266,3,33,"succeed@392-424@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","succeed","succeed & self , session : & mut Session , text : String",392,424
+3,3,40,2,3,"is_resumable@428-430@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","is_resumable","is_resumable run : & Run , approval : & Approval",428,430
+12,4,157,3,15,"check_call@433-447@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","check_call","check_call agent : & Agent , tool : Option < & 'a dyn Tool > , call : & ToolCall",433,447
+8,5,68,1,8,"finish_problem@449-456@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","finish_problem","finish_problem response : & ChatResponse",449,456
+34,4,189,2,36,"guardrail_steps@458-493@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","guardrail_steps","guardrail_steps chain : & GuardrailChain , outcome : & ChainOutcome",458,493
+26,2,211,3,27,"llm_step@496-522@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","llm_step","llm_step session : & Session , request : & ChatRequest , response : & ChatResponse",496,522
+9,1,53,1,9,"redacted_calls@527-535@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","redacted_calls","redacted_calls calls : & [ ToolCall ]",527,535
+14,2,84,2,15,"tool_call_step@537-551@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","tool_call_step","tool_call_step call : & ToolCall , is_sensitive : bool",537,551
+8,3,91,4,10,"result_summary@553-562@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","result_summary","result_summary tool : & str , ok : bool , output : & Value , truncated : bool",553,562
+17,3,122,1,18,"approval_step@564-581@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","approval_step","approval_step approval : & Approval",564,581
+3,1,32,1,3,"elapsed_ms@583-585@apps/api/src/harness/engine.rs","apps/api/src/harness/engine.rs","elapsed_ms","elapsed_ms started : Instant",583,585
 4,2,40,1,5,"handle@15-19@apps/api/src/jobs/resume_run.rs","apps/api/src/jobs/resume_run.rs","handle","handle self",15,19
 3,1,32,2,3,"failed@21-23@apps/api/src/jobs/resume_run.rs","apps/api/src/jobs/resume_run.rs","failed","failed self , error : & laravel :: Error",21,23
 4,2,36,1,5,"handle@15-19@apps/api/src/jobs/execute_run.rs","apps/api/src/jobs/execute_run.rs","handle","handle self",15,19
 3,1,32,2,3,"failed@21-23@apps/api/src/jobs/execute_run.rs","apps/api/src/jobs/execute_run.rs","failed","failed self , error : & laravel :: Error",21,23
 15,5,116,2,18,"mark_failed@27-44@apps/api/src/jobs/execute_run.rs","apps/api/src/jobs/execute_run.rs","mark_failed","mark_failed run_id : i64 , error : & laravel :: Error",27,44
+11,7,77,1,11,"fold@16-26@apps/api/src/knowledge/text.rs","apps/api/src/knowledge/text.rs","fold","fold character : char",16,26
+10,1,76,1,10,"words@29-38@apps/api/src/knowledge/text.rs","apps/api/src/knowledge/text.rs","words","words text : & str",29,38
+7,2,79,1,7,"keywords@41-47@apps/api/src/knowledge/text.rs","apps/api/src/knowledge/text.rs","keywords","keywords text : & str",41,47
+11,2,96,2,14,"keyword_coverage@50-63@apps/api/src/knowledge/text.rs","apps/api/src/knowledge/text.rs","keyword_coverage","keyword_coverage query : & str , text : & str",50,63
+6,1,29,0,6,"words_are_lowercased_and_accent_folded@70-75@apps/api/src/knowledge/text.rs","apps/api/src/knowledge/text.rs","words_are_lowercased_and_accent_folded","words_are_lowercased_and_accent_folded",70,75
+3,1,23,0,3,"keywords_drop_stopwords_and_stem@78-80@apps/api/src/knowledge/text.rs","apps/api/src/knowledge/text.rs","keywords_drop_stopwords_and_stem","keywords_drop_stopwords_and_stem",78,80
+11,1,51,0,11,"coverage_counts_distinct_query_keywords_found@83-93@apps/api/src/knowledge/text.rs","apps/api/src/knowledge/text.rs","coverage_counts_distinct_query_keywords_found","coverage_counts_distinct_query_keywords_found",83,93
+6,2,36,1,7,"from_name@30-36@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","from_name","from_name name : & str",30,36
+7,2,60,2,7,"embed_one@39-45@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","embed_one","embed_one embedder : & dyn Embedder , text : & str",39,45
+10,3,101,1,12,"vector@52-63@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","vector","vector text : & str",52,63
+3,1,13,1,3,"name@68-70@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","name","name & self",68,70
+3,1,53,2,3,"embed@72-74@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","embed","embed & self , texts : Vec < String >",72,74
+5,1,48,1,5,"fnv1a@77-81@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","fnv1a","fnv1a bytes : & [ u8 ]",77,81
+9,2,88,1,11,"normalize@85-95@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","normalize","normalize mut vector : Vec < f32 >",85,95
+3,1,35,0,3,"warm@110-112@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","warm","warm",110,112
+3,1,13,1,3,"name@117-119@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","name","name & self",117,119
+5,2,63,2,5,"embed@121-125@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","embed","embed & self , texts : Vec < String >",121,125
+15,5,141,1,18,"embed_blocking@128-145@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","embed_blocking","embed_blocking texts : Vec < String >",128,145
+5,1,53,0,6,"load_model@147-152@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","load_model","load_model",147,152
+3,1,49,2,3,"cosine@158-160@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","cosine","cosine a : & [ f32 ] , b : & [ f32 ]",158,160
+7,1,73,0,8,"hashing_vectors_are_unit_length_and_deterministic@163-170@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","hashing_vectors_are_unit_length_and_deterministic","hashing_vectors_are_unit_length_and_deterministic",163,170
+7,1,70,0,8,"shared_words_mean_higher_similarity@173-180@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","shared_words_mean_higher_similarity","shared_words_mean_higher_similarity",173,180
+4,1,29,0,5,"an_empty_text_still_has_a_direction@183-187@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","an_empty_text_still_has_a_direction","an_empty_text_still_has_a_direction",183,187
+12,1,92,0,13,"fastembed_puts_paraphrases_closer_than_unrelated_text@192-204@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","fastembed_puts_paraphrases_closer_than_unrelated_text","fastembed_puts_paraphrases_closer_than_unrelated_text",192,204
+8,1,67,0,9,"the_hashing_strategy_embeds_in_order@207-215@apps/api/src/knowledge/embedder.rs","apps/api/src/knowledge/embedder.rs","the_hashing_strategy_embeds_in_order","the_hashing_strategy_embeds_in_order",207,215
+21,5,153,1,26,"chunk@12-37@apps/api/src/knowledge/chunker.rs","apps/api/src/knowledge/chunker.rs","chunk","chunk text : & str",12,37
+12,1,100,1,12,"pieces@40-51@apps/api/src/knowledge/chunker.rs","apps/api/src/knowledge/chunker.rs","pieces","pieces text : & str",40,51
+3,1,21,1,3,"word_count@53-55@apps/api/src/knowledge/chunker.rs","apps/api/src/knowledge/chunker.rs","word_count","word_count text : & str",53,55
+4,1,55,2,5,"last_words@57-61@apps/api/src/knowledge/chunker.rs","apps/api/src/knowledge/chunker.rs","last_words","last_words text : & str , count : usize",57,61
+3,1,49,2,3,"numbered@67-69@apps/api/src/knowledge/chunker.rs","apps/api/src/knowledge/chunker.rs","numbered","numbered from : usize , to : usize",67,69
+4,1,26,0,5,"a_short_text_is_one_chunk_with_its_paragraphs@72-76@apps/api/src/knowledge/chunker.rs","apps/api/src/knowledge/chunker.rs","a_short_text_is_one_chunk_with_its_paragraphs","a_short_text_is_one_chunk_with_its_paragraphs",72,76
+3,1,19,0,3,"blank_text_has_no_chunks@79-81@apps/api/src/knowledge/chunker.rs","apps/api/src/knowledge/chunker.rs","blank_text_has_no_chunks","blank_text_has_no_chunks",79,81
+8,1,98,0,10,"paragraphs_are_packed_and_never_split_when_they_fit@84-93@apps/api/src/knowledge/chunker.rs","apps/api/src/knowledge/chunker.rs","paragraphs_are_packed_and_never_split_when_they_fit","paragraphs_are_packed_and_never_split_when_they_fit",84,93
+7,1,92,0,9,"consecutive_chunks_overlap@96-104@apps/api/src/knowledge/chunker.rs","apps/api/src/knowledge/chunker.rs","consecutive_chunks_overlap","consecutive_chunks_overlap",96,104
+6,1,69,0,7,"a_huge_paragraph_is_cut_into_bounded_windows@107-113@apps/api/src/knowledge/chunker.rs","apps/api/src/knowledge/chunker.rs","a_huge_paragraph_is_cut_into_bounded_windows","a_huge_paragraph_is_cut_into_bounded_windows",107,113
+18,5,166,4,21,"ingest@58-78@apps/api/src/knowledge/documents.rs","apps/api/src/knowledge/documents.rs","ingest","ingest embedder : & dyn Embedder , title : & str , source : & str , content : & str",58,78
+9,1,29,0,9,"list@80-88@apps/api/src/knowledge/documents.rs","apps/api/src/knowledge/documents.rs","list","list",80,88
+9,1,32,1,9,"find@90-98@apps/api/src/knowledge/documents.rs","apps/api/src/knowledge/documents.rs","find","find id : i64",90,98
+14,3,91,3,16,"search@102-117@apps/api/src/knowledge/documents.rs","apps/api/src/knowledge/documents.rs","search","search embedder : & dyn Embedder , query : & str , top_k : usize",102,117
+20,1,170,3,21,"rank@119-139@apps/api/src/knowledge/documents.rs","apps/api/src/knowledge/documents.rs","rank","rank query : & str , rows : Vec < Candidate > , top_k : usize",119,139
+4,1,55,2,5,"hybrid_score@142-146@apps/api/src/knowledge/documents.rs","apps/api/src/knowledge/documents.rs","hybrid_score","hybrid_score similarity : f64 , coverage : f64",142,146
+7,2,64,1,9,"excerpt@148-156@apps/api/src/knowledge/documents.rs","apps/api/src/knowledge/documents.rs","excerpt","excerpt content : & str",148,156
+10,1,55,3,10,"candidate@162-171@apps/api/src/knowledge/documents.rs","apps/api/src/knowledge/documents.rs","candidate","candidate chunk_id : i64 , content : & str , similarity : f64",162,171
+5,1,64,0,5,"the_hybrid_score_adds_a_capped_keyword_bonus@174-178@apps/api/src/knowledge/documents.rs","apps/api/src/knowledge/documents.rs","the_hybrid_score_adds_a_capped_keyword_bonus","the_hybrid_score_adds_a_capped_keyword_bonus",174,178
+11,1,116,0,13,"keywords_reorder_close_candidates_and_noise_is_dropped@181-193@apps/api/src/knowledge/documents.rs","apps/api/src/knowledge/documents.rs","keywords_reorder_close_candidates_and_noise_is_dropped","keywords_reorder_close_candidates_and_noise_is_dropped",181,193
+5,1,44,0,6,"long_chunks_are_cut_into_excerpts@196-201@apps/api/src/knowledge/documents.rs","apps/api/src/knowledge/documents.rs","long_chunks_are_cut_into_excerpts","long_chunks_are_cut_into_excerpts",196,201
+25,6,168,4,28,"remember@48-75@apps/api/src/knowledge/memories.rs","apps/api/src/knowledge/memories.rs","remember","remember embedder : & dyn Embedder , agent_id : i64 , fact : & str , source_run_id : Option < i64 > ,",48,75
+13,3,88,4,14,"recall@78-91@apps/api/src/knowledge/memories.rs","apps/api/src/knowledge/memories.rs","recall","recall embedder : & dyn Embedder , agent_id : i64 , query : & str , limit : i64 ,",78,91
+12,1,57,3,13,"nearest@93-105@apps/api/src/knowledge/memories.rs","apps/api/src/knowledge/memories.rs","nearest","nearest agent_id : i64 , vector : & [ f32 ] , limit : i64",93,105
+11,1,45,1,12,"list@108-119@apps/api/src/knowledge/memories.rs","apps/api/src/knowledge/memories.rs","list","list agent_slug : Option < & str >",108,119
+9,1,32,1,9,"find@121-129@apps/api/src/knowledge/memories.rs","apps/api/src/knowledge/memories.rs","find","find id : i64",121,129
+3,1,25,0,3,"embedder@25-27@apps/api/src/knowledge/mod.rs","apps/api/src/knowledge/mod.rs","embedder","embedder",25,27
 8,1,60,0,8,"configure@8-15@apps/api/src/app.rs","apps/api/src/app.rs","configure","configure",8,15
 3,1,15,0,3,"create@17-19@apps/api/src/app.rs","apps/api/src/app.rs","create","create",17,19
 3,1,17,0,3,"main@7-9@apps/api/src/main.rs","apps/api/src/main.rs","main","main",7,9
 3,1,15,0,3,"create@5-7@apps/api/src/testing.rs","apps/api/src/testing.rs","create","create",5,7
-29,1,163,0,30,"configure@10-39@apps/api/src/testing.rs","apps/api/src/testing.rs","configure","configure",10,39
+30,1,169,0,31,"configure@10-40@apps/api/src/testing.rs","apps/api/src/testing.rs","configure","configure",10,40
 22,1,218,1,22,"migrate@3-24@apps/api/database/migrations/2026_12_17_000001_create_agents_table.rs","apps/api/database/migrations/2026_12_17_000001_create_agents_table.rs","migrate","migrate tx : & mut Transaction < '_ >",3,24
 29,1,270,1,31,"migrate@3-33@apps/api/database/migrations/2026_12_17_000002_create_runs_table.rs","apps/api/database/migrations/2026_12_17_000002_create_runs_table.rs","migrate","migrate tx : & mut Transaction < '_ >",3,33
 16,1,144,1,17,"migrate@3-19@apps/api/database/migrations/2026_12_17_000004_create_approvals_table.rs","apps/api/database/migrations/2026_12_17_000004_create_approvals_table.rs","migrate","migrate tx : & mut Transaction < '_ >",3,19
@@ -360,6 +464,7 @@
 14,2,130,1,17,"migrate@3-19@apps/api/database/migrations/2026_12_17_000007_create_chunks_table.rs","apps/api/database/migrations/2026_12_17_000007_create_chunks_table.rs","migrate","migrate tx : & mut Transaction < '_ >",3,19
 16,1,103,1,16,"migrate@3-18@apps/api/database/migrations/2026_12_17_000008_create_tickets_table.rs","apps/api/database/migrations/2026_12_17_000008_create_tickets_table.rs","migrate","migrate tx : & mut Transaction < '_ >",3,18
 30,4,169,1,35,"migrate@3-37@apps/api/database/migrations/2026_12_17_000003_create_run_steps_table.rs","apps/api/database/migrations/2026_12_17_000003_create_run_steps_table.rs","migrate","migrate tx : & mut Transaction < '_ >",3,37
+11,1,60,1,11,"migrate@5-15@apps/api/database/migrations/2026_12_17_000009_add_previous_run_id_to_runs_table.rs","apps/api/database/migrations/2026_12_17_000009_add_previous_run_id_to_runs_table.rs","migrate","migrate tx : & mut Transaction < '_ >",5,15
 4,2,26,0,5,"database@8-12@apps/api/database/seeders/mod.rs","apps/api/database/seeders/mod.rs","database","database",8,12
 6,3,34,0,7,"agents@10-16@apps/api/database/seeders/agents.rs","apps/api/database/seeders/agents.rs","agents","agents",10,16
 29,3,194,1,32,"plant@18-49@apps/api/database/seeders/agents.rs","apps/api/database/seeders/agents.rs","plant","plant seed : & Seed",18,49
