@@ -59,3 +59,20 @@ completo, conferido com `grep` (sem chave). Roteiro, custos e limitações estã
 | `run-3179.json` | Maestro → `deepseek/deepseek-v4.1-flash` | JEV escolheu `operador` (confiança 1,0; US$ 0,0000083 somados ao run) → handoff → resposta 351 GB | 2.735 / 288 | 0,000452 |
 | `run-3180.json` | Operador (filho, handoff) → Luna | `calculator` | 1.214 / 72 | 0,000157 |
 | `run-3181.json` | Revisor (cadeia) → `anthropic/claude-haiku-5.5` | veredito "Precisa de ajustes": a resposta do Maestro não citava a delegação | 607 / 470 | 0,000296 |
+
+## Loop, teto e multiagente (18/12/2026)
+
+A pasta [`loop-e-multiagente/`](./loop-e-multiagente/) tem 6 runs reais (JSON) e 3 prints. Eles foram feitos
+para mostrar, de forma explícita, o que o enunciado cobra: iteração, teto de iterações, handoff e cadeia.
+A explicação iteração por iteração está em [`../LOOP-E-MULTIAGENTE.md`](../LOOP-E-MULTIAGENTE.md).
+
+| Run | Agente → modelo | O que mostra | Status | Iter. | Custo (US$) |
+|---|---|---|---|---|---|
+| `run-3182` | Operador → `openai/gpt-6-luna` | loop de 4 voltas: cada `calculator` usa o resultado da anterior | succeeded | 4/8 | 0,000345 |
+| `run-3183` | Operador → Luna, teto 2 | o mesmo pedido cortado pelo harness antes da 3ª chamada | limit_reached | 2/2 | 0,000152 |
+| `run-3184` | Maestro → `deepseek/deepseek-v4.1-flash` | JEV → Pesquisador (100%), depois JEV → Operador (82%), resposta combinada | succeeded | 3/6 | 0,000919 |
+| `run-3185` | Pesquisador (handoff) → `google/gemini-3.5-flash-lite` | `search_knowledge` na Política de plantão | succeeded | 2 | 0,000762 |
+| `run-3186` | Operador (handoff) → Luna | `calculator("7*1")`, sem inventar conversão para horas | succeeded | 2 | 0,000201 |
+| `run-3187` | Revisor (cadeia) → `anthropic/claude-haiku-5.5` | "Veredito: Aprovada" | succeeded | 1 | 0,000222 |
+
+Gasto da sessão, medido em `GET /api/v1/key`: **US$ 0,0026**. Depois, o stack voltou para `scripted`.

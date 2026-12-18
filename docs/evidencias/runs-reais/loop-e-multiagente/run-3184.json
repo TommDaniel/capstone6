@@ -1,0 +1,444 @@
+{
+  "id": 3184,
+  "agent_id": 1,
+  "agent_slug": "maestro",
+  "parent_run_id": null,
+  "previous_run_id": null,
+  "trigger": "manual",
+  "mode": "loop",
+  "status": "succeeded",
+  "input": "Tenho duas perguntas que precisam de especialistas diferentes. Primeiro: segundo a Política de plantão da Colmeia na base de conhecimento, como é a compensação de quem faz plantão? Depois, com base nessa regra, quantas horas de compensação somam 7 plantões? Delegue cada parte ao especialista certo e junte as respostas, dizendo quem fez cada parte.",
+  "output": "Aqui está a resposta, separada por quem fez cada parte:\n\n## 1) Como funciona a compensação de plantão — *Pesquisador*\nSegundo a **Política de plantão da Colmeia**:\n- **Compensação:** cada plantão rende **1 dia de folga compensatória**.\n- **Condição/limite:** essa folga deve ser usada em **até 30 dias**.\n\n**Fonte:** documento *Política de plantão da Colmeia* (`docs/evidencias/runs-reais`).\n\n## 2) Quantas horas somam 7 plantões — *Operador*\n- A regra define a compensação **em dias**, não em horas: 7 plantões × 1 dia = **7 dias de folga compensatória**.\n- **Não é possível converter isso em horas de forma objetiva**, porque a política **não define quantas horas equivalem a um dia de folga**. (Os 30 dias são o *prazo para uso*, não a duração da folga.)\n\n⚠️ Observação: se você quiser um número em horas, ele depende de uma premissa externa sobre a carga horária diária — por exemplo, com jornada de 8h/dia daria 56h, mas **isso não está na política** e não deve ser tratado como regra oficial.\n\n**Resumo:** a compensação é de **1 dia por plantão** (uso em até 30 dias), totalizando **7 dias** para 7 plantões — o valor em horas não é determinado pela política.",
+  "error": null,
+  "limit_hit": null,
+  "iterations": 3,
+  "tokens_in": 5469,
+  "tokens_out": 1371,
+  "cost_usd": 0.000919,
+  "started_at": "2026-12-18T11:59:40.072606Z",
+  "finished_at": "2026-12-18T11:59:55.428257Z",
+  "created_at": "2026-12-18T11:59:39.266648Z",
+  "steps": [
+    {
+      "id": 24791,
+      "run_id": 3184,
+      "seq": 1,
+      "kind": "input",
+      "payload": {
+        "mode": "loop",
+        "text": "Tenho duas perguntas que precisam de especialistas diferentes. Primeiro: segundo a Política de plantão da Colmeia na base de conhecimento, como é a compensação de quem faz plantão? Depois, com base nessa regra, quantas horas de compensação somam 7 plantões? Delegue cada parte ao especialista certo e junte as respostas, dizendo quem fez cada parte.",
+        "summary": "Pedido recebido: Tenho duas perguntas que precisam de especialistas diferentes. Primeiro: segundo…",
+        "trigger": "manual"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T11:59:40.074687Z"
+    },
+    {
+      "id": 24792,
+      "run_id": 3184,
+      "seq": 2,
+      "kind": "guardrail",
+      "payload": {
+        "stage": "input",
+        "reason": null,
+        "summary": "Guardrails de entrada: tudo certo",
+        "verdict": "pass",
+        "guardrail": "max_length,secrets,prompt_injection,pii"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T11:59:40.076507Z"
+    },
+    {
+      "id": 24793,
+      "run_id": 3184,
+      "seq": 3,
+      "kind": "llm_call",
+      "payload": {
+        "model": "deepseek/deepseek-v4.1-flash",
+        "effort": "low",
+        "content": "Vou primeiro buscar a regra na base de conhecimento e verificar se já tenho algo memorizado sobre isso.\n\n",
+        "summary": "LLM (iteração 1) pediu: recall_memory, delegate_to_agent",
+        "cost_usd": 0.00036624,
+        "provider": "River",
+        "iteration": 1,
+        "tokens_in": 1124,
+        "tokens_out": 482,
+        "tool_calls": [
+          {
+            "id": "call_0_8cd227da878cfd6f",
+            "name": "recall_memory",
+            "arguments": {
+              "query": "Política de plantão da Colmeia compensação horas"
+            }
+          },
+          {
+            "id": "call_1_9eafaca1c858e97",
+            "name": "delegate_to_agent",
+            "arguments": {
+              "task": "Consulte a base de conhecimento interna da Colmeia e responda: segundo a Política de plantão da Colmeia, como funciona a compensação de quem faz plantão? Preciso do detalhe exato da regra: quantas horas de compensação são devidas por plantão (ou a fórmula de cálculo), e quaisquer condições/limites aplicáveis. Cite as fontes (documento/seção) usadas.",
+              "agent": "pesquisador"
+            }
+          }
+        ],
+        "finish_reason": "tool_calls"
+      },
+      "duration_ms": 2733,
+      "created_at": "2026-12-18T11:59:42.836224Z"
+    },
+    {
+      "id": 24794,
+      "run_id": 3184,
+      "seq": 4,
+      "kind": "tool_call",
+      "payload": {
+        "tool": "recall_memory",
+        "summary": "Chamando recall_memory",
+        "arguments": {
+          "query": "Política de plantão da Colmeia compensação horas"
+        },
+        "is_sensitive": false,
+        "tool_call_id": "call_0_8cd227da878cfd6f"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T11:59:42.837585Z"
+    },
+    {
+      "id": 24795,
+      "run_id": 3184,
+      "seq": 5,
+      "kind": "memory",
+      "payload": {
+        "items": [],
+        "summary": "Memória: nenhum fato relevante lembrado",
+        "operation": "recall"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T11:59:42.856693Z"
+    },
+    {
+      "id": 24796,
+      "run_id": 3184,
+      "seq": 6,
+      "kind": "tool_result",
+      "payload": {
+        "ok": true,
+        "tool": "recall_memory",
+        "output": {
+          "facts": [],
+          "query": "Política de plantão da Colmeia compensação horas"
+        },
+        "summary": "recall_memory ok: {\"query\":\"Política de plantão da Colmeia compensação horas\",\"facts\":[]…",
+        "truncated": false,
+        "tool_call_id": "call_0_8cd227da878cfd6f"
+      },
+      "duration_ms": 19,
+      "created_at": "2026-12-18T11:59:42.858328Z"
+    },
+    {
+      "id": 24797,
+      "run_id": 3184,
+      "seq": 7,
+      "kind": "tool_call",
+      "payload": {
+        "tool": "delegate_to_agent",
+        "summary": "Chamando delegate_to_agent",
+        "arguments": {
+          "task": "Consulte a base de conhecimento interna da Colmeia e responda: segundo a Política de plantão da Colmeia, como funciona a compensação de quem faz plantão? Preciso do detalhe exato da regra: quantas horas de compensação são devidas por plantão (ou a fórmula de cálculo), e quaisquer condições/limites aplicáveis. Cite as fontes (documento/seção) usadas.",
+          "agent": "pesquisador"
+        },
+        "is_sensitive": false,
+        "tool_call_id": "call_1_9eafaca1c858e97"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T11:59:42.85964Z"
+    },
+    {
+      "id": 24798,
+      "run_id": 3184,
+      "seq": 8,
+      "kind": "routing",
+      "payload": {
+        "chosen": "pesquisador",
+        "router": "jev",
+        "options": [
+          "pesquisador",
+          "operador"
+        ],
+        "summary": "Roteador jev escolheu pesquisador (confiança 100%)",
+        "cost_usd": 0.000009219,
+        "confidence": 1.0,
+        "fallback_reason": null
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T11:59:43.159645Z"
+    },
+    {
+      "id": 24799,
+      "run_id": 3184,
+      "seq": 9,
+      "kind": "handoff",
+      "payload": {
+        "task": "Consulte a base de conhecimento interna da Colmeia e responda: segundo a Política de plantão da Colmeia, como funciona a compensação de quem faz plantão? Preciso do detalhe exato da regra: quantas horas de compensação são devidas por plantão (ou a fórmula de cálculo), e quaisquer condições/limites aplicáveis. Cite as fontes (documento/seção) usadas.",
+        "summary": "Handoff para pesquisador: Consulte a base de conhecimento interna da Colmeia e respond…",
+        "trigger": "handoff",
+        "to_agent": "pesquisador",
+        "child_run_id": 3185
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T11:59:43.164781Z"
+    },
+    {
+      "id": 24809,
+      "run_id": 3184,
+      "seq": 10,
+      "kind": "tool_result",
+      "payload": {
+        "ok": true,
+        "tool": "delegate_to_agent",
+        "output": {
+          "agent": "pesquisador",
+          "output": "Com base na **Política de plantão da Colmeia**, o funcionamento da compensação é o seguinte:\n\n* **Quantidade de compensação:** Cada plantão rende **1 dia de folga compensatória**.\n* **Condições e limites aplicáveis:** A folga compensatória gerada pelo plantão deve ser utilizada em até **30 dias**.\n\n**Fonte:** \n* Documento: *Política de plantão da Colmeia (evidência real)* (`docs/evidencias/runs-reais`).",
+          "status": "succeeded",
+          "child_run_id": 3185
+        },
+        "summary": "delegate_to_agent ok: {\"agent\":\"pesquisador\",\"child_run_id\":3185,\"status\":\"succeeded\",\"outpu…",
+        "truncated": false,
+        "tool_call_id": "call_1_9eafaca1c858e97"
+      },
+      "duration_ms": 3240,
+      "created_at": "2026-12-18T11:59:46.101533Z"
+    },
+    {
+      "id": 24810,
+      "run_id": 3184,
+      "seq": 11,
+      "kind": "llm_call",
+      "payload": {
+        "model": "deepseek/deepseek-v4.1-flash",
+        "effort": "low",
+        "content": "O pesquisador trouxe a regra. Agora vou pedir a conta ao operador, informando a regra na própria tarefa.\n\n",
+        "summary": "LLM (iteração 2) pediu: delegate_to_agent",
+        "cost_usd": 0.0002424576,
+        "provider": "River",
+        "iteration": 2,
+        "tokens_in": 1532,
+        "tokens_out": 373,
+        "tool_calls": [
+          {
+            "id": "call_0_3dc68c84474c3dce",
+            "name": "delegate_to_agent",
+            "arguments": {
+              "task": "Com base na seguinte regra da Política de plantão da Colmeia: \"cada plantão rende 1 dia de folga compensatória, que deve ser usada em até 30 dias\". Calcule quantas horas de compensação somam 7 plantões. Mostre o cálculo passo a passo e deixe explícita qualquer premissa de conversão que você usar (por exemplo, a carga horária considerada em 1 dia de folga). Se a regra não permitir converter dias em horas de forma objetiva, diga isso claramente em vez de inventar.",
+              "agent": "operador"
+            }
+          }
+        ],
+        "finish_reason": "tool_calls"
+      },
+      "duration_ms": 2538,
+      "created_at": "2026-12-18T11:59:48.641158Z"
+    },
+    {
+      "id": 24811,
+      "run_id": 3184,
+      "seq": 12,
+      "kind": "tool_call",
+      "payload": {
+        "tool": "delegate_to_agent",
+        "summary": "Chamando delegate_to_agent",
+        "arguments": {
+          "task": "Com base na seguinte regra da Política de plantão da Colmeia: \"cada plantão rende 1 dia de folga compensatória, que deve ser usada em até 30 dias\". Calcule quantas horas de compensação somam 7 plantões. Mostre o cálculo passo a passo e deixe explícita qualquer premissa de conversão que você usar (por exemplo, a carga horária considerada em 1 dia de folga). Se a regra não permitir converter dias em horas de forma objetiva, diga isso claramente em vez de inventar.",
+          "agent": "operador"
+        },
+        "is_sensitive": false,
+        "tool_call_id": "call_0_3dc68c84474c3dce"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T11:59:48.642496Z"
+    },
+    {
+      "id": 24812,
+      "run_id": 3184,
+      "seq": 13,
+      "kind": "routing",
+      "payload": {
+        "chosen": "operador",
+        "router": "jev",
+        "options": [
+          "pesquisador",
+          "operador"
+        ],
+        "summary": "Roteador jev escolheu operador (confiança 82%)",
+        "cost_usd": 0.000009828,
+        "confidence": 0.82,
+        "fallback_reason": null
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T11:59:48.888247Z"
+    },
+    {
+      "id": 24813,
+      "run_id": 3184,
+      "seq": 14,
+      "kind": "handoff",
+      "payload": {
+        "task": "Com base na seguinte regra da Política de plantão da Colmeia: \"cada plantão rende 1 dia de folga compensatória, que deve ser usada em até 30 dias\". Calcule quantas horas de compensação somam 7 plantões. Mostre o cálculo passo a passo e deixe explícita qualquer premissa de conversão que você usar (por exemplo, a carga horária considerada em 1 dia de folga). Se a regra não permitir converter dias em horas de forma objetiva, diga isso claramente em vez de inventar.",
+        "summary": "Handoff para operador: Com base na seguinte regra da Política de plantão da Colmeia…",
+        "trigger": "handoff",
+        "to_agent": "operador",
+        "child_run_id": 3186
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T11:59:48.892797Z"
+    },
+    {
+      "id": 24822,
+      "run_id": 3184,
+      "seq": 15,
+      "kind": "tool_result",
+      "payload": {
+        "ok": true,
+        "tool": "delegate_to_agent",
+        "output": {
+          "agent": "operador",
+          "output": "A regra informa que cada plantão rende **1 dia de folga compensatória**. Portanto:\n\n1. **7 plantões × 1 dia por plantão = 7 dias de folga compensatória.**\n\nA regra não define quantas horas correspondem a um dia de folga. Assim, **não é possível converter objetivamente os 7 dias em horas sem uma premissa adicional** sobre a carga horária diária. Os 30 dias indicam o prazo para usar a folga, não sua duração em horas.",
+          "status": "succeeded",
+          "child_run_id": 3186
+        },
+        "summary": "delegate_to_agent ok: {\"agent\":\"operador\",\"child_run_id\":3186,\"status\":\"succeeded\",\"output\":…",
+        "truncated": false,
+        "tool_call_id": "call_0_3dc68c84474c3dce"
+      },
+      "duration_ms": 2545,
+      "created_at": "2026-12-18T11:59:51.189354Z"
+    },
+    {
+      "id": 24823,
+      "run_id": 3184,
+      "seq": 16,
+      "kind": "llm_call",
+      "payload": {
+        "model": "deepseek/deepseek-v4.1-flash",
+        "effort": "low",
+        "content": "Aqui está a resposta, separada por quem fez cada parte:\n\n## 1) Como funciona a compensação de plantão — *Pesquisador*\nSegundo a **Política de plantão da Colmeia**:\n- **Compensação:** cada plantão rende **1 dia de folga compensatória**.\n- **Condição/limite:** essa folga deve ser usada em **até 30 dias**.\n\n**Fonte:** documento *Política de plantão da Colmeia* (`docs/evidencias/runs-reais`).\n\n## 2) Quantas horas somam 7 plantões — *Operador*\n- A regra define a compensação **em dias**, não em horas: 7 plantões × 1 dia = **7 dias de folga compensatória**.\n- **Não é possível converter isso em horas de forma objetiva**, porque a política **não define quantas horas equivalem a um dia de folga**. (Os 30 dias são o *prazo para uso*, não a duração da folga.)\n\n⚠️ Observação: se você quiser um número em horas, ele depende de uma premissa externa sobre a carga horária diária — por exemplo, com jornada de 8h/dia daria 56h, mas **isso não está na política** e não deve ser tratado como regra oficial.\n\n**Resumo:** a compensação é de **1 dia por plantão** (uso em até 30 dias), totalizando **7 dias** para 7 plantões — o valor em horas não é determinado pela política.",
+        "summary": "LLM (iteração 3) respondeu: Aqui está a resposta, separada por quem fez cada parte: ## 1) Como fun…",
+        "cost_usd": 0.000291792,
+        "provider": "River",
+        "iteration": 3,
+        "tokens_in": 1906,
+        "tokens_out": 445,
+        "tool_calls": [],
+        "finish_reason": "stop"
+      },
+      "duration_ms": 4226,
+      "created_at": "2026-12-18T11:59:55.416911Z"
+    },
+    {
+      "id": 24824,
+      "run_id": 3184,
+      "seq": 17,
+      "kind": "guardrail",
+      "payload": {
+        "stage": "output",
+        "reason": null,
+        "summary": "Guardrails de saída: tudo certo",
+        "verdict": "pass",
+        "guardrail": "pii,secrets,url_allowlist"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T11:59:55.418852Z"
+    },
+    {
+      "id": 24825,
+      "run_id": 3184,
+      "seq": 18,
+      "kind": "output",
+      "payload": {
+        "text": "Aqui está a resposta, separada por quem fez cada parte:\n\n## 1) Como funciona a compensação de plantão — *Pesquisador*\nSegundo a **Política de plantão da Colmeia**:\n- **Compensação:** cada plantão rende **1 dia de folga compensatória**.\n- **Condição/limite:** essa folga deve ser usada em **até 30 dias**.\n\n**Fonte:** documento *Política de plantão da Colmeia* (`docs/evidencias/runs-reais`).\n\n## 2) Quantas horas somam 7 plantões — *Operador*\n- A regra define a compensação **em dias**, não em horas: 7 plantões × 1 dia = **7 dias de folga compensatória**.\n- **Não é possível converter isso em horas de forma objetiva**, porque a política **não define quantas horas equivalem a um dia de folga**. (Os 30 dias são o *prazo para uso*, não a duração da folga.)\n\n⚠️ Observação: se você quiser um número em horas, ele depende de uma premissa externa sobre a carga horária diária — por exemplo, com jornada de 8h/dia daria 56h, mas **isso não está na política** e não deve ser tratado como regra oficial.\n\n**Resumo:** a compensação é de **1 dia por plantão** (uso em até 30 dias), totalizando **7 dias** para 7 plantões — o valor em horas não é determinado pela política.",
+        "summary": "Resposta final: Aqui está a resposta, separada por quem fez cada parte: ## 1) Como funciona a co…"
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T11:59:55.420516Z"
+    },
+    {
+      "id": 24826,
+      "run_id": 3184,
+      "seq": 19,
+      "kind": "handoff",
+      "payload": {
+        "task": "Aqui está a resposta, separada por quem fez cada parte:\n\n## 1) Como funciona a compensação de plantão — *Pesquisador*\nSegundo a **Política de plantão da Colmeia**:\n- **Compensação:** cada plantão rende **1 dia de folga compensatória**.\n- **Condição/limite:** essa folga deve ser usada em **até 30 dias**.\n\n**Fonte:** documento *Política de plantão da Colmeia* (`docs/evidencias/runs-reais`).\n\n## 2) Quantas horas somam 7 plantões — *Operador*\n- A regra define a compensação **em dias**, não em horas: 7 plantões × 1 dia = **7 dias de folga compensatória**.\n- **Não é possível converter isso em horas de forma objetiva**, porque a política **não define quantas horas equivalem a um dia de folga**. (Os 30 dias são o *prazo para uso*, não a duração da folga.)\n\n⚠️ Observação: se você quiser um número em horas, ele depende de uma premissa externa sobre a carga horária diária — por exemplo, com jornada de 8h/dia daria 56h, mas **isso não está na política** e não deve ser tratado como regra oficial.\n\n**Resumo:** a compensação é de **1 dia por plantão** (uso em até 30 dias), totalizando **7 dias** para 7 plantões — o valor em horas não é determinado pela política.",
+        "summary": "Cadeia: revisor vai revisar a resposta",
+        "trigger": "chain",
+        "to_agent": "revisor",
+        "child_run_id": 3187
+      },
+      "duration_ms": null,
+      "created_at": "2026-12-18T11:59:55.4246Z"
+    }
+  ],
+  "children": [
+    {
+      "id": 3185,
+      "agent_id": 2,
+      "agent_slug": "pesquisador",
+      "parent_run_id": 3184,
+      "previous_run_id": null,
+      "trigger": "handoff",
+      "mode": "loop",
+      "status": "succeeded",
+      "input": "Consulte a base de conhecimento interna da Colmeia e responda: segundo a Política de plantão da Colmeia, como funciona a compensação de quem faz plantão? Preciso do detalhe exato da regra: quantas horas de compensação são devidas por plantão (ou a fórmula de cálculo), e quaisquer condições/limites aplicáveis. Cite as fontes (documento/seção) usadas.",
+      "output": "Com base na **Política de plantão da Colmeia**, o funcionamento da compensação é o seguinte:\n\n* **Quantidade de compensação:** Cada plantão rende **1 dia de folga compensatória**.\n* **Condições e limites aplicáveis:** A folga compensatória gerada pelo plantão deve ser utilizada em até **30 dias**.\n\n**Fonte:** \n* Documento: *Política de plantão da Colmeia (evidência real)* (`docs/evidencias/runs-reais`).",
+      "error": null,
+      "limit_hit": null,
+      "iterations": 2,
+      "tokens_in": 1451,
+      "tokens_out": 131,
+      "cost_usd": 0.000762,
+      "started_at": "2026-12-18T11:59:43.166225Z",
+      "finished_at": "2026-12-18T11:59:46.099188Z",
+      "created_at": "2026-12-18T11:59:43.163103Z"
+    },
+    {
+      "id": 3186,
+      "agent_id": 3,
+      "agent_slug": "operador",
+      "parent_run_id": 3184,
+      "previous_run_id": null,
+      "trigger": "handoff",
+      "mode": "loop",
+      "status": "succeeded",
+      "input": "Com base na seguinte regra da Política de plantão da Colmeia: \"cada plantão rende 1 dia de folga compensatória, que deve ser usada em até 30 dias\". Calcule quantas horas de compensação somam 7 plantões. Mostre o cálculo passo a passo e deixe explícita qualquer premissa de conversão que você usar (por exemplo, a carga horária considerada em 1 dia de folga). Se a regra não permitir converter dias em horas de forma objetiva, diga isso claramente em vez de inventar.",
+      "output": "A regra informa que cada plantão rende **1 dia de folga compensatória**. Portanto:\n\n1. **7 plantões × 1 dia por plantão = 7 dias de folga compensatória.**\n\nA regra não define quantas horas correspondem a um dia de folga. Assim, **não é possível converter objetivamente os 7 dias em horas sem uma premissa adicional** sobre a carga horária diária. Os 30 dias indicam o prazo para usar a folga, não sua duração em horas.",
+      "error": null,
+      "limit_hit": null,
+      "iterations": 2,
+      "tokens_in": 1350,
+      "tokens_out": 132,
+      "cost_usd": 0.000201,
+      "started_at": "2026-12-18T11:59:48.89432Z",
+      "finished_at": "2026-12-18T11:59:51.188001Z",
+      "created_at": "2026-12-18T11:59:48.891438Z"
+    },
+    {
+      "id": 3187,
+      "agent_id": 4,
+      "agent_slug": "revisor",
+      "parent_run_id": 3184,
+      "previous_run_id": null,
+      "trigger": "chain",
+      "mode": "single_shot",
+      "status": "succeeded",
+      "input": "Pedido original:\nTenho duas perguntas que precisam de especialistas diferentes. Primeiro: segundo a Política de plantão da Colmeia na base de conhecimento, como é a compensação de quem faz plantão? Depois, com base nessa regra, quantas horas de compensação somam 7 plantões? Delegue cada parte ao especialista certo e junte as respostas, dizendo quem fez cada parte.\n\nResposta a revisar:\nAqui está a resposta, separada por quem fez cada parte:\n\n## 1) Como funciona a compensação de plantão — *Pesquisador*\nSegundo a **Política de plantão da Colmeia**:\n- **Compensação:** cada plantão rende **1 dia de folga compensatória**.\n- **Condição/limite:** essa folga deve ser usada em **até 30 dias**.\n\n**Fonte:** documento *Política de plantão da Colmeia* (`docs/evidencias/runs-reais`).\n\n## 2) Quantas horas somam 7 plantões — *Operador*\n- A regra define a compensação **em dias**, não em horas: 7 plantões × 1 dia = **7 dias de folga compensatória**.\n- **Não é possível converter isso em horas de forma objetiva**, porque a política **não define quantas horas equivalem a um dia de folga**. (Os 30 dias são o *prazo para uso*, não a duração da folga.)\n\n⚠️ Observação: se você quiser um número em horas, ele depende de uma premissa externa sobre a carga horária diária — por exemplo, com jornada de 8h/dia daria 56h, mas **isso não está na política** e não deve ser tratado como regra oficial.\n\n**Resumo:** a compensação é de **1 dia por plantão** (uso em até 30 dias), totalizando **7 dias** para 7 plantões — o valor em horas não é determinado pela política.",
+      "output": "**Veredito: Aprovada**\n\nObservações:\n1. A resposta atende ao pedido: separa as duas partes, identifica quem fez cada uma (Pesquisador e Operador) e responde corretamente que a política fala em dias, não em horas.\n2. As afirmações da parte 1 estão ligadas à fonte citada (*Política de plantão da Colmeia*). Não tenho acesso ao documento nesta revisão, então não confirmo o texto literal, apenas a coerência com o que foi declarado.\n3. O exemplo de 8h/dia (56h) está claramente marcado como premissa externa e não como regra oficial, o que é adequado. Não há dados sensíveis expostos.",
+      "error": null,
+      "limit_hit": null,
+      "iterations": 1,
+      "tokens_in": 1038,
+      "tokens_out": 237,
+      "cost_usd": 0.000222,
+      "started_at": "2026-12-18T11:59:55.436138Z",
+      "finished_at": "2026-12-18T11:59:57.229476Z",
+      "created_at": "2026-12-18T11:59:55.42261Z"
+    }
+  ]
+}

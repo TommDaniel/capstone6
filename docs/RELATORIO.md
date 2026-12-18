@@ -212,6 +212,10 @@ guardrails de entrada ─► janela soft (se previous_run_id) ─► recall de f
 instruções ruins; o servidor não deixa um agente rodar para sempre. O step `error` grava **qual** limite bateu
 (evidência: [`06-loop-infinito.json`](./evidencias/runs/06-loop-infinito.json), "teto de 8 chamadas ao LLM
 atingido").
+Com modelo real, o mesmo corte aparece em
+[`LOOP-E-MULTIAGENTE.md`](./evidencias/LOOP-E-MULTIAGENTE.md#b-teto-de-iterações-com-modelo-real-run-3183):
+o GPT-6 Luna precisava de 4 iterações, o teto era 2, e o harness parou antes da 3ª chamada (`limit_reached`,
+metade do custo).
 
 ### 4.3 Guardrails (Chain of Responsibility)
 
@@ -509,7 +513,7 @@ exemplo, a skill oficial do Laravel for Rust desencoraja abstrações especulati
 | Harness: execução ponta a ponta; runs com I/O/status; loop com limite | sim | seções 3 e 4; evidências 01, 06 |
 | Tools: ≥2 reais invocadas; I/O coerente | sim (8 tools, 6 reais em qualquer modo) | seção 5; evidências 01, 03, 10, 11 |
 | Memória/conhecimento: soft + (hard ou RAG com efeito observável) | sim (os três) | seção 6; evidências 09–13 |
-| Multi-agente: ≥2 papéis; handoff/cadeia/orquestração | sim (os três mecanismos) | seção 4.5; evidência 05 |
+| Multi-agente: ≥2 papéis; handoff/cadeia/orquestração | sim (os três mecanismos) | seção 4.5; evidência 05; com modelos reais: [`LOOP-E-MULTIAGENTE.md`](./evidencias/LOOP-E-MULTIAGENTE.md) (2 handoffs + cadeia num pedido) |
 | Governança: guardrail ou HITL; limites explícitos | sim (os dois + limites) | seções 4.2–4.4; evidências 02–04, 07, 08, 14 |
 | Engenharia: código organizado, README claro, limitações honestas | sim | seções 9, 11, 13; [README](../README.md) |
 
