@@ -41,6 +41,17 @@ describe("useRunStream", () => {
     expect(cached()?.status).toBe("awaiting_approval");
   });
 
+  it("ao pausar para aprovação, busca o cartão na hora (não espera o polling das aprovações)", () => {
+    const { client } = setup();
+    const invalidate = vi.spyOn(client, "invalidateQueries");
+    const source = MockEventSource.latest();
+    act(() => source.open());
+    act(() => source.emit("status", { run_id: 42, status: "running" }));
+    expect(invalidate).not.toHaveBeenCalledWith({ queryKey: ["approvals"] });
+    act(() => source.emit("status", { run_id: 42, status: "awaiting_approval" }));
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: ["approvals"] });
+  });
+
   it("fecha a conexão no done e aplica os números finais", () => {
     const { hook, cached } = setup();
     const source = MockEventSource.latest();

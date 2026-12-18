@@ -37,6 +37,9 @@ function applyToCache({ client, id }: Connection, event: RunEvent) {
   client.setQueryData<RunWithSteps>(runKeys.detail(id), (run) => (run ? applyRunEvent(run, event) : run));
   const spawnsChild = event.type === "step" && event.step.kind === "handoff";
   if (spawnsChild) void client.invalidateQueries({ queryKey: runKeys.detail(id) });
+  // Pausa para HITL: busca o cartão de aprovação na hora, sem esperar o próximo ciclo de polling.
+  const paused = event.type === "status" && event.status === "awaiting_approval";
+  if (paused) void client.invalidateQueries({ queryKey: ["approvals"] });
 }
 
 /** Ao terminar: busca o run final (filhos, cadeia) e atualiza lista de runs e aprovações. */
