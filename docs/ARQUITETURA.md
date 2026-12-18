@@ -112,12 +112,12 @@ grava-se um novo step. Isso também é a **evidência de runs com tools invocada
 |---|---|---|
 | `LlmProvider` (`OpenRouterProvider`, `ScriptedProvider`) | **Strategy** + **Adapter** | Trocar o LLM real por um "roteirizado" nos testes e no modo demo sem chave. O Adapter isola o formato do OpenRouter do resto do domínio |
 | `AgentRouter` (`JevRouter`, `LlmRouter`) | **Strategy** + fallback | O Maestro decide para quem delegar com o JEV (decisão tipada, rápida, barata). Se a confiança for baixa, usa o LLM |
-| `Embedder` (`FastEmbedEmbedder`, `FakeEmbedder`) | **Strategy** | Embeddings locais em produção. Vetores determinísticos e leves nos testes |
+| `Embedder` (`FastEmbedEmbedder`, `HashingEmbedder`) | **Strategy** | Embeddings locais em produção (modelo MiniLM). Vetores determinísticos por *feature hashing* nos testes, com similaridade lexical de verdade |
 | `Tool` trait + `ToolRegistry` | **Command** + **Registry** | Cada tool é um objeto com `name`, `schema`, `is_sensitive`, `execute`. O harness não conhece tools específicas: adicionar uma tool não muda o loop (aberto/fechado) |
 | `GuardrailChain` | **Chain of Responsibility** | Guardrails independentes (tamanho, injeção de prompt, PII, segredos, lista de domínios) em sequência. Cada um pode passar, mascarar ou bloquear |
 | `RunStatus` | **State** | Transições válidas centralizadas e testáveis |
 | `EventBus` → `LedgerWriter`, `SseBroadcaster` | **Observer** | O harness emite eventos. Gravar no banco e transmitir ao vivo são assinantes separados |
-| `ContextBuilder` | **Builder** | Monta o pedido ao LLM por partes (system, memória soft, fatos hard, trechos RAG), cada parte testável |
+| `ContextBuilder` | **Builder** | Monta o pedido ao LLM por partes (system, fatos hard, resumo da conversa anterior, memória soft), cada parte testável |
 | `AgentFactory` | **Factory** | Cria o agente executável a partir da config (semente ou do banco) e valida as tools permitidas |
 | Front: hooks `useRun`, `useRunStream` + componentes de apresentação | **Container/Presentational** | Lógica de dados separada da UI, o que facilita teste e regressão visual |
 
@@ -125,12 +125,23 @@ grava-se um novo step. Isso também é a **evidência de runs com tools invocada
 
 | Tipo | Onde fica | Como entra no contexto | Efeito observável |
 |---|---|---|---|
-| **Soft** (curto prazo) | `run_steps` da sessão | últimas N mensagens + resumo das anteriores | o agente lembra o que foi dito antes na mesma sessão |
-| **Hard** (longo prazo) | tabela `memories` (por agente) | `remember_fact` grava; os fatos relevantes entram no system prompt | um run de amanhã usa um fato aprendido hoje (teste E2E prova) |
-| **RAG** | `documents` + `chunks.embedding vector` (pgvector) | `search_knowledge` busca top-k por similaridade (cosseno) + filtro de palavras | resposta cita o trecho/fonte. Sem o documento ingerido a resposta muda (teste A/B) |
+| **Soft** (curto prazo) | `run_steps` do run e da cadeia `runs.previous_run_id` | conversa do run + das conversas anteriores: últimas N mensagens na íntegra + resumo extrativo das mais antigas (step `memory/soft_window`) | o agente retoma o que foi dito num run anterior (`#continuar`) |
+| **Hard** (longo prazo) | tabela `memories` (por agente, com embedding) | `remember_fact` grava (PII/segredos mascarados, sem duplicar); no início de cada run os até 3 fatos mais parecidos com o pedido entram no system prompt (step `memory/recall`); `recall_memory` busca sob demanda | um run de amanhã usa um fato aprendido hoje (`#lembrar` → `#recordar`) |
+| **RAG** | `documents` + `chunks.embedding vector(384)` (pgvector, HNSW cosseno) | `search_knowledge` faz busca híbrida: top-k por cosseno + bônus de palavra-chave (step `retrieval`) | a resposta cita trecho e fonte; sem o documento a resposta muda (teste A/B) |
 
-Embeddings: `paraphrase-multilingual-MiniLM-L12-v2` rodando **local** dentro da API (384 dimensões),
-sem chave e sem custo. → [`adr/0009-embeddings-locais.md`](./adr/0009-embeddings-locais.md)
+**Onde fica no código.** `apps/api/src/knowledge/` (embedder, chunker, documentos, memórias) é usado
+pelas tools (`harness/tools/knowledge.rs`), pelo harness (`harness/recollection.rs`: recall automático e
+janela soft) e pelos endpoints (`/api/knowledge/*`, `/api/memories`).
+
+**Ordem no início de um run:** guardrails de entrada → janela soft (se houver `previous_run_id`) →
+recall de fatos → `ContextBuilder` (instruções, regras, time, fatos, resumo da conversa anterior) →
+loop. Ao retomar após HITL, a janela soft é recalculada (os runs anteriores já terminaram, então é a
+mesma) e os fatos são relidos do próprio ledger (não do banco, que pode ter mudado).
+
+Embeddings: `paraphrase-multilingual-MiniLM-L12-v2` rodando **local** dentro da API (384 dimensões,
+ONNX int8 via `fastembed`, modelo embutido na imagem Docker), sem chave e sem custo. Nos testes,
+`HashingEmbedder` (determinístico, sem modelo). → [`adr/0009-embeddings-locais.md`](./adr/0009-embeddings-locais.md),
+[`adr/0012-memoria-e-rag.md`](./adr/0012-memoria-e-rag.md)
 
 ## 5. Governança
 

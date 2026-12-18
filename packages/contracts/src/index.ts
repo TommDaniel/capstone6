@@ -85,6 +85,8 @@ export interface Run {
   agent_id: number;
   agent_slug: string;
   parent_run_id: number | null;
+  /** Fase 3 (memória soft entre runs): run anterior desta conversa, se o run continua uma. */
+  previous_run_id: number | null;
   trigger: RunTrigger;
   mode: RunMode;
   status: RunStatus;
@@ -120,6 +122,8 @@ export interface StartRunInput {
   agent_slug: string;
   input: string;
   mode?: RunMode; // sobrescreve o modo do agente neste run
+  /** Fase 3: continua a conversa de um run anterior do MESMO agente (memória soft). */
+  previous_run_id?: number;
 }
 
 export interface Approval {
@@ -135,6 +139,49 @@ export interface Approval {
   created_at: string;
 }
 
+/* ───────────────────────── Memória e conhecimento (fase 3) ───────────────────────── */
+
+/** GET /api/knowledge/documents (lista) e resposta 201 de POST. */
+export interface KnowledgeDocument {
+  id: number;
+  title: string;
+  source: string; // ex.: "manual-onboarding.md" ou URL; citado nas respostas
+  chars: number;
+  chunks_count: number;
+  created_at: string;
+}
+
+/** POST /api/knowledge/documents (JSON). `content` em texto/markdown, até 200 000 caracteres. */
+export interface IngestDocumentInput {
+  title: string;
+  source?: string; // padrão: o título
+  content: string;
+}
+
+/** GET /api/knowledge/search?q=&top_k= — o mesmo que a tool `search_knowledge` vê. */
+export interface KnowledgeHit {
+  document_id: number;
+  document: string; // título
+  source: string;
+  chunk_id: number;
+  score: number; // score híbrido 0..1: cosseno + bônus de palavra-chave (maior = mais parecido; < 0,3 é descartado)
+  excerpt: string;
+}
+
+/** GET /api/memories?agent=<slug> — memória hard (longo prazo) por agente. */
+export interface Memory {
+  id: number;
+  agent_slug: string;
+  content: string;
+  source_run_id: number | null; // run que gravou (null = cadastro manual)
+  created_at: string;
+}
+
+/** POST /api/memories (cadastro manual pelo painel). */
+export interface MemoryInput {
+  agent_slug: string;
+  content: string; // 5..1000 caracteres
+}
 
 export interface ModelInfo {
   id: string; // inclui "typesafe/jev-router" (opção "Automático")

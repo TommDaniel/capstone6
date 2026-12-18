@@ -54,7 +54,7 @@
   resultado de erro (o agente se adapta), nunca derruba o run.
 - Checar `finish_reason` (`length`, `content_filter`, `error`) antes de executar tools.
 - Gravar `usage` (tokens e `cost`) de cada chamada no ledger.
-- Testes e CI **nunca** chamam o OpenRouter: usam `ScriptedProvider`/`FakeEmbedder`. A API real só
+- Testes e CI **nunca** chamam o OpenRouter: usam `ScriptedProvider`/`HashingEmbedder` (`EMBEDDER=hashing`). A API real só
   roda nos runs de evidência.
 - Chaves só por variável de ambiente (`.env`, nunca commitado).
 

@@ -16,3 +16,4 @@ Cada ADR responde: **contexto** (qual problema), **decisão** (o que escolhemos)
 | [0009](0009-embeddings-locais.md) | Embeddings locais: paraphrase-multilingual-MiniLM-L12-v2 (384d) | Aceita |
 | [0010](0010-execucao-em-fila.md) | Runs em fila (worker), pausa/retomada HITL reconstruindo do ledger, SSE por polling | Aceita |
 | [0011](0011-provider-roteirizado.md) | ScriptedProvider: cenários JSON determinísticos para testes e demo | Aceita |
+| [0012](0012-memoria-e-rag.md) | Memória hard/soft e RAG: recall automático, conversa continuada por `previous_run_id`, guardrail na ingestão | Aceita |
