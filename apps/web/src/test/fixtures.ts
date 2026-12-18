@@ -148,6 +148,7 @@ export const typedSteps = {
     confidence: 0.87,
     options: ["pesquisador", "operador"],
     fallback_reason: null,
+    cost_usd: 0.000007,
   }),
   approval: typedStep(7, "approval", { summary: "Pediu aprovação para create_ticket", approval_id: 9, tool: "create_ticket", decision: "requested", reason: null }),
   handoff: typedStep(8, "handoff", { summary: "Delegou ao operador", to_agent: "operador", child_run_id: 43, task: "Calcular réplicas", trigger: "handoff" }),

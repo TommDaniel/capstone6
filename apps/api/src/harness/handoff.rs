@@ -87,6 +87,7 @@ impl Harness {
         };
         let decision = self.router.route(&request).await?;
         self.bus.step(parent.id, routing_step(&decision, &options)).await?;
+        self.add_side_usage(&mut parent.clone(), &decision.usage).await?;
 
         Ok(Agent::query()
             .filter(Agent::slug.eq(&decision.chosen))
@@ -184,6 +185,7 @@ fn routing_step(decision: &super::routing::RoutingDecision, options: &[AgentOpti
         confidence: decision.confidence,
         options: options.iter().map(|option| option.slug.clone()).collect(),
         fallback_reason: decision.fallback_reason.clone(),
+        cost_usd: decision.usage.cost_usd,
     }
 }
 

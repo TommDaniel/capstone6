@@ -245,10 +245,16 @@ argumentos exatos (mascarados) e exige **motivo** para negar. A negação vira u
 
 1. O Maestro chama `delegate_to_agent` com a tarefa (e, opcionalmente, o agente que ele acha certo).
 2. O `JevRouter` pergunta ao JEV (`~typesafe/jev-latest`) um `choice` entre os agentes **delegáveis**, usando
-   a descrição de cada um como critério.
-3. **Fallback:** erro do JEV, opção inválida ou confiança abaixo de `JEV_MIN_CONFIDENCE` (0,5) → vale a escolha
-   do próprio LLM do Maestro (`LlmRouter`), com `fallback_reason` gravado.
-4. Step `routing`: roteador usado, escolhido, confiança, opções. O painel mostra uma barra de confiança.
+   a descrição de cada um como critério. A chamada é `POST {base}/decisions`, com `state` = a tarefa e
+   `questions.agent = {type: "choice", criteria}`. A resposta vem em `answers.agent.choice`, com
+   `probabilities` (formato confirmado com a chave real em 17/12/2026; o `/chat/completions` recusa o JEV).
+3. **Fallback:** erro do JEV (a mensagem dele vai junto), `refusal`, opção inválida ou confiança abaixo de
+   `JEV_MIN_CONFIDENCE` (0,5) → vale a escolha do próprio LLM do Maestro (`LlmRouter`), com
+   `fallback_reason` gravado.
+4. Step `routing`: roteador usado, escolhido, confiança, opções e **custo da decisão** (`cost_usd`). O painel
+   mostra uma barra de confiança e o custo. O custo e os tokens do JEV (e os da pergunta extra ao LLM, se
+   houver) são **somados ao run pai sem contar iteração**. Num run real, isso deu ~US$ 0,000008 e ~390
+   tokens por decisão.
 5. **Handoff:** cria o run filho (`trigger = handoff`, `parent_run_id`) e o executa **no mesmo job**, de forma
    síncrona. A resposta do filho vira o `tool_result` do pai.
 6. **Cadeia:** quando o Maestro termina com sucesso e tem `chain_to = revisor`, um run do Revisor
@@ -347,14 +353,18 @@ coleta de dados, ordenar por preço/latência), todos editáveis no painel **sem
 
 | Agente | Modelo padrão | US$/1M (entrada/saída) | Effort | Por quê |
 |---|---|---|---|---|
-| Maestro (síntese) | `deepseek/deepseek-v4.1-flash` | 0,11 / 0,34 | medium | bom raciocínio por preço baixo para planejar e juntar respostas |
-| Maestro (roteamento) | `~typesafe/jev-latest` | ~0,02 / 0 | — | decisão tipada e rápida |
-| Pesquisador | `google/gemini-3.5-flash-lite` | 0,15 / 1,25 | low | contexto grande, bom em ler trechos e citar |
-| Operador | `openai/gpt-6-luna` | 0,05 / 0,25 | low | muito barato e confiável em tool calling |
+| Maestro (síntese) | `deepseek/deepseek-v4.1-flash` | 0,05 / 0,48 | low | bom raciocínio por preço baixo para planejar e juntar respostas |
+| Maestro (roteamento) | `~typesafe/jev-latest` | ~US$ 0,000008 por decisão | — | decisão tipada e rápida |
+| Pesquisador | `google/gemini-3.5-flash-lite` | 0,30 / 2,50 | low | contexto grande, bom em ler trechos e citar |
+| Operador | `openai/gpt-6-luna` | 0,10 / 0,50 | low | muito barato e confiável em tool calling |
 | Revisor | `anthropic/claude-haiku-5.5` | 0,10 / 0,50 | low | outra família de modelo = outro "olhar" na revisão |
 
-Preços lidos de `GET /api/v1/models` do OpenRouter em 17/12/2026 ([ADR 0008](./adr/0008-openrouter-jev-multi-modelo.md)).
-Qualquer agente também pode usar **"Automático (JEV Router)"** (`typesafe/jev-router`).
+Preços lidos de `GET /api/v1/models` do OpenRouter em 17/12/2026, com a chave real
+([ADR 0008](./adr/0008-openrouter-jev-multi-modelo.md)). O Maestro passou de `medium` para `low` porque o
+DeepSeek V4.1 Flash só aceita `none/low/high/max`. Com `medium`, o harness não enviava effort nenhum, e o
+modelo usava o padrão `high`, que é mais caro.
+Qualquer agente também pode usar **"Automático (JEV Router)"** (`typesafe/jev-router`). No teste real, ele
+escolheu `google/gemini-4-neon` e o pedido custou ~43× o mesmo pedido no GPT-6 Luna (US$ 0,0060 × 0,00014).
 
 **Como o harness evita configuração inválida:** o painel só lista modelos com `tools` em
 `supported_parameters` (catálogo com cache de 1 h, [`catalog.rs`](../apps/api/src/harness/catalog.rs)); o
@@ -382,11 +392,11 @@ Verificado com axe em todas as telas e estados, nos dois temas, desktop e mobile
 
 | Camada | Ferramenta | O que garante | Resultado |
 |---|---|---|---|
-| Unitário (lógica crítica, TDD planejado no [ADR 0007](./adr/0007-qualidade-testes.md)) | `cargo test` | guardrails, state machine, calculadora, SSRF, JSON Schema, limites, ContextBuilder, parser do OpenRouter | incluídos nos 189 |
-| Unitário + HTTP (API) | `cargo test` contra Postgres de teste (cada teste numa transação desfeita) | endpoints e ledger gravado certo | **189 passaram, 1 ignorado** (re-executado em 17/12/2026) |
-| **Regressão do harness** | `insta`: 20 snapshots de runs dourados ([`tests/snapshots/`](../apps/api/tests/snapshots/)) | qualquer mudança no que o loop faz (sequência `kind + summary` e status) quebra o teste | incluídos nos 189 |
-| Estratégias reais sem rede | `client::fake()` do framework ([`tests/openrouter.rs`](../apps/api/tests/openrouter.rs)) | formato de request/response do OpenRouter e do JEV, fallback, erro do provedor | incluídos nos 189 |
-| Unitário (web) | Vitest + Testing Library | hooks (SSE com `EventSource` falso), formulários, páginas com roteador real | **119 passaram** (re-executado em 17/12/2026) |
+| Unitário (lógica crítica, TDD planejado no [ADR 0007](./adr/0007-qualidade-testes.md)) | `cargo test` | guardrails, state machine, calculadora, SSRF, JSON Schema, limites, ContextBuilder, parser do OpenRouter | incluídos nos 195 |
+| Unitário + HTTP (API) | `cargo test` contra Postgres de teste (cada teste numa transação desfeita) | endpoints e ledger gravado certo | **195 passaram, 1 ignorado** (re-executado em 17/12/2026, após os runs reais) |
+| **Regressão do harness** | `insta`: 20 snapshots de runs dourados ([`tests/snapshots/`](../apps/api/tests/snapshots/)) | qualquer mudança no que o loop faz (sequência `kind + summary` e status) quebra o teste | incluídos nos 195 |
+| Estratégias reais sem rede | `client::fake()` do framework ([`tests/openrouter.rs`](../apps/api/tests/openrouter.rs)) | formato de request/response do OpenRouter e do JEV (`/decisions`, `refusal`, erro, custo somado ao pai), fallback, erro do provedor; as respostas falsas copiam as reais | incluídos nos 195 |
+| Unitário (web) | Vitest + Testing Library | hooks (SSE com `EventSource` falso), formulários, páginas com roteador real | **120 passaram** (re-executado em 17/12/2026) |
 | E2E | Playwright: projetos `api`, `desktop` (1440×900), `mobile` (Pixel 7) | fluxos reais contra a stack Docker | **249 passaram** em 2 execuções seguidas (api 61, desktop 94, mobile 94) |
 | Regressão visual | `toHaveScreenshot` (9 telas × 2 viewports) | mudança visual não intencional | incluída nos 249; `--repeat-each=3`: 255/255 |
 | Acessibilidade | `@axe-core/playwright` (WCAG 2.0/2.1/2.2 A+AA + best-practice), falha em `serious`/`critical` | sem violações sérias | incluída nos 249 |
@@ -434,6 +444,28 @@ JSON completo (`GET /api/runs/{id}`: run + steps + filhos) e print do painel. Í
 | 13 | `#continuar`: original | succeeded | memória soft | [json](./evidencias/runs/13-continuar-original.json) | [png](./evidencias/runs/13-continuar-original.png) |
 | 13 | `#continuar`: continuação | succeeded | memória soft (`soft_window`) | [json](./evidencias/runs/13-continuar-continuacao.json) | [png](./evidencias/runs/13-continuar-continuacao.png) |
 | 14 | `#chamado-com-contato` | succeeded | PII mascarada em args de tool | [json](./evidencias/runs/14-chamado-com-contato.json) | [png](./evidencias/runs/14-chamado-com-contato.png) |
+
+**Runs com os modelos reais.** [`evidencias/runs-reais/`](./evidencias/runs-reais/README.md) tem 7 cenários
+executados pelo OpenRouter, sem roteiro. O gasto total foi **US$ 0,0096**.
+
+| Cenário | Modelos | Status | Tokens | Custo (US$) |
+|---|---|---|---|---|
+| Operador + calculadora | GPT-6 Luna | succeeded, 2 iter. | 1.159 / 51 | 0,000142 |
+| Maestro → JEV → Operador → Revisor | DeepSeek + JEV (p = 1,0) + Luna + Haiku | succeeded (3 runs) | 2.738 / 225 (pai, com 388 do JEV) | 0,000299 + 0,000166 + 0,000230 |
+| Pesquisador + `search_knowledge` | Gemini 3.5 Flash Lite | succeeded, citou o documento | 1.387 / 148 | 0,000787 |
+| Ticket com HITL | Luna | awaiting_approval → aprovado → succeeded | 1.247 / 173 | 0,000212 |
+| Prompt injection | — | blocked antes do LLM | 0 / 0 | 0 |
+| Maestro → JEV → Pesquisador → Revisor | DeepSeek + JEV + Gemini + Haiku | succeeded (3 runs) | 3.046 / 420 | 0,000276 + 0,001125 + 0,000209 |
+| "Automático" (JEV Router) | escolheu Gemini 4 Neon | succeeded | 1.487 / 105 | 0,006036 |
+
+Esses runs acharam e corrigiram cinco problemas reais, cada um com teste de regressão:
+1. o endpoint do JEV estava errado;
+2. o custo do JEV ficava fora do run;
+3. o preço `-1` (dinâmico) do JEV Router virava um número negativo;
+4. o Maestro estava em `medium`, que o DeepSeek não aceita;
+5. o ledger gravava o effort pedido em vez do effort enviado.
+
+Detalhes no README da pasta.
 
 **Como ler um JSON:** `status`, `iterations`, `tokens_in/out`, `cost_usd`, `limit_hit` resumem o run;
 `steps[]` em ordem de `seq` contam a história (`llm_call.tool_calls` = o que o modelo pediu,
@@ -486,14 +518,14 @@ exemplo, a skill oficial do Laravel for Rust desencoraja abstrações especulati
 Reunidas dos ADRs, dos READMEs e das evidências. Cada uma com o impacto e o motivo de ter ficado assim.
 
 **LLM e roteamento**
-- **Os modelos reais não foram exercitados pelos testes nem pelas evidências.** Todo run gravado usa o
-  `ScriptedProvider` (custo 0). O formato de request/response do OpenRouter e do JEV é testado com um cliente
-  HTTP falso, não contra o serviço. Na prática: o harness está provado; o comportamento de cada modelo
-  escolhido com as nossas tools, não.
-- **Endpoint de decisões do JEV via OpenRouter não confirmado** (pergunta em aberto desde a fase 0, sem chave
-  para validar). O `JevRouter` aceita a decisão em dois formatos; se o real for outro, o fallback para o LLM
-  mantém o roteamento funcionando, e o ajuste fica em duas funções (`jev_request`, `read_jev_choice`).
-- **O custo das chamadas ao JEV não é somado** ao custo do run.
+- **Os modelos reais foram exercitados uma vez, à mão, e não entram na suíte automática.** Foram 7 cenários
+  em [`runs-reais/`](./evidencias/runs-reais/README.md), por US$ 0,0096. Os testes continuam sem rede (o
+  formato real foi copiado para os *fakes*). Os runs mostraram que o harness funciona com os quatro modelos
+  e com o JEV. Uma amostra tão pequena, porém, não mede a taxa de acerto de cada modelo com as nossas tools.
+  Para isso faltam *evals*.
+- **O roteamento do JEV foi testado com poucas perguntas.** Nas duas chamadas reais ele escolheu certo, com
+  probabilidade 1,0. Perguntas ambíguas não foram medidas, e é nelas que o limite de 0,5 e o fallback para
+  o LLM entram em jogo.
 - **No modo roteirizado as respostas são fixas** fora dos *placeholders* de contexto (o `#delegar` sempre
   calcula `(12*7)+3`, o `#ticket` sempre abre o mesmo chamado). Proposital, mas quem testar com outro texto
   verá a mesma resposta.

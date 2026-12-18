@@ -71,7 +71,8 @@ const SEEDS: [Seed; 4] = [
         description: "Orquestrador: entende o pedido, divide em partes e delega aos especialistas.",
         instructions: MAESTRO_INSTRUCTIONS,
         model: "deepseek/deepseek-v4.1-flash",
-        effort: Effort::Medium,
+        // DeepSeek V4.1 Flash accepts none/low/high/max (no "medium"; GET /models, 17/12/2026).
+        effort: Effort::Low,
         mode: RunMode::Loop,
         max_iterations: 6,
         tools: &["delegate_to_agent", "recall_memory"],

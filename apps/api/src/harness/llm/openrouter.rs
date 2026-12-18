@@ -59,8 +59,10 @@ impl LlmProvider for OpenRouterProvider {
         };
 
         let payload = self.post(build_body(request, send_effort)).await?;
+        let mut response = parse_response(&payload, &request.model)?;
+        response.effort = request.effort.filter(|_| send_effort);
 
-        parse_response(&payload, &request.model)
+        Ok(response)
     }
 }
 
@@ -158,6 +160,7 @@ pub fn parse_response(payload: &Value, requested_model: &str) -> Result<ChatResp
             .and_then(Value::as_str)
             .unwrap_or(requested_model)
             .to_owned(),
+        effort: None,
     })
 }
 

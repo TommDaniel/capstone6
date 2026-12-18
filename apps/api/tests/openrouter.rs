@@ -57,12 +57,12 @@ fn fake_openrouter(jev: client::FakeResponse) -> client::HttpFake {
                                "pricing": { "prompt": "0", "completion": "0" },
                                "reasoning": { "supported_efforts": ["low"] } }] }),
         )
+        .with("openrouter.test/api/v1/decisions", jev)
         .with("openrouter.test/api/v1/chat/completions", move |request: &Request| {
             let model = request.data()["model"].as_str().unwrap_or_default().to_owned();
             let answered = last_role(request) == "tool";
 
             match (model.as_str(), answered) {
-                (JEV, _) => jev.clone(),
                 ("openai/gpt-6-luna", false) => tool_call("calculator", json!({ "expression": "2*3" })),
                 ("openai/gpt-6-luna", true) => answer("2*3 = 6"),
                 ("deepseek/deepseek-v4.1-flash", false) => tool_call(
@@ -74,6 +74,18 @@ fn fake_openrouter(jev: client::FakeResponse) -> client::HttpFake {
             }
         })
         .prevent_stray_requests()
+}
+
+/// The real `/decisions` reply shape (confirmed with a real call on 17/12/2026).
+fn jev_choice(choice: &str, probability: f64) -> client::FakeResponse {
+    client::response().json(json!({
+        "model": "typesafe/jev-1.16-20261216",
+        "answers": { "agent": { "type": "choice", "choice": choice,
+                                "probabilities": { "pesquisador": 1.0 - probability, "operador": probability },
+                                "confidence": 0.99 } },
+        "usage": { "input_tokens": 345, "output_tokens": 35, "cost": 0.000007 },
+        "provider": "TypeSafe"
+    }))
 }
 
 async fn start(slug: &str, input: &str) -> laravel::Result<Run> {
@@ -99,7 +111,7 @@ async fn step(run_id: i64, kind: StepKind) -> laravel::Result<RunStep> {
 
 #[laravel::test(app = real_provider)]
 async fn the_openrouter_provider_drives_the_loop(_app: Application) -> laravel::Result<()> {
-    let http = fake_openrouter(answer("{}"));
+    let http = fake_openrouter(jev_choice("operador", 1.0));
 
     let run = start("operador", "quanto é 2*3?").await?;
 
@@ -110,6 +122,10 @@ async fn the_openrouter_provider_drives_the_loop(_app: Application) -> laravel::
 
     let llm = step(run.id, StepKind::LlmCall).await?;
     assert_eq!(llm.payload["provider"], "FakeUpstream");
+    assert_eq!(
+        llm.payload["effort"], "low",
+        "the catalog lists low for this model: sent"
+    );
     assert_eq!(
         llm.payload["tool_calls"][0]["arguments"],
         json!({ "expression": "2*3" })
@@ -133,8 +149,7 @@ async fn the_openrouter_provider_drives_the_loop(_app: Application) -> laravel::
 
 #[laravel::test(app = real_provider)]
 async fn the_maestro_routes_with_jev(_app: Application) -> laravel::Result<()> {
-    let jev = client::response().json(json!({ "decisions": [{ "choice": "operador", "probability": 0.87 }] }));
-    let _http = fake_openrouter(jev);
+    let http = fake_openrouter(jev_choice("operador", 0.87));
 
     let run = start("maestro", "Quanto dá 2*3?").await?;
 
@@ -144,6 +159,62 @@ async fn the_maestro_routes_with_jev(_app: Application) -> laravel::Result<()> {
     assert_eq!(routing.payload["chosen"], "operador");
     assert_eq!(routing.payload["confidence"], 0.87);
     assert_eq!(routing.payload["fallback_reason"], Value::Null);
+    assert_eq!(routing.payload["cost_usd"], 0.000007);
+
+    // The Maestro's model is not in the (fake) catalog, so its effort was not sent: the ledger says so.
+    let maestro_call = step(run.id, StepKind::LlmCall).await?;
+    assert_eq!(maestro_call.payload["effort"], Value::Null);
+    http.assert_sent(|request| {
+        request.data()["model"] == "deepseek/deepseek-v4.1-flash" && request.data().get("reasoning").is_none()
+    });
+
+    http.assert_sent(|request| {
+        let body = request.data();
+        request.url().ends_with("/decisions")
+            && body["model"] == JEV
+            && body["state"] == "quanto é 2*3?"
+            && body["questions"]["agent"]["type"] == "choice"
+            && body["questions"]["agent"]["criteria"]["operador"].is_string()
+            && request.has_header("authorization", "Bearer test-key")
+    });
+
+    Ok(())
+}
+
+#[laravel::test(app = real_provider)]
+async fn the_jev_cost_is_added_to_the_parent_run_without_an_iteration(_app: Application) -> laravel::Result<()> {
+    let _http = fake_openrouter(jev_choice("operador", 0.87));
+
+    let run = start("maestro", "Quanto dá 2*3?").await?;
+    let run = Run::find_or_fail(run.id).await?;
+
+    // Two Maestro LLM calls (0.0001 each, 50+10 tokens) plus the JEV decision (0.000007, 345+35).
+    assert_eq!(run.iterations, 2);
+    assert_eq!(run.tokens_in, 2 * 50 + 345);
+    assert_eq!(run.tokens_out, 2 * 10 + 35);
+    assert_eq!(run.cost_usd.to_f64(), Some(0.000207));
+
+    Ok(())
+}
+
+#[laravel::test(app = real_provider)]
+async fn a_jev_refusal_falls_back_to_the_maestros_llm(_app: Application) -> laravel::Result<()> {
+    let refusal = client::response().json(json!({
+        "answers": { "agent": { "type": "refusal" } },
+        "usage": { "input_tokens": 300, "output_tokens": 5, "cost": 0.000006 }
+    }));
+    let _http = fake_openrouter(refusal);
+
+    let run = start("maestro", "Quanto dá 2*3?").await?;
+
+    let routing = step(run.id, StepKind::Routing).await?;
+    assert_eq!(routing.payload["router"], "llm");
+    assert_eq!(routing.payload["chosen"], "operador");
+    assert_eq!(
+        routing.payload["fallback_reason"],
+        "JEV: resposta sem uma escolha reconhecível"
+    );
+    assert_eq!(routing.payload["cost_usd"], 0.000006, "a refusal still costs");
 
     Ok(())
 }
@@ -164,8 +235,9 @@ async fn a_failing_jev_falls_back_to_the_maestros_llm(_app: Application) -> lara
     assert_eq!(routing.payload["chosen"], "operador");
     assert_eq!(
         routing.payload["fallback_reason"],
-        "JEV respondeu 503 Service Unavailable"
+        "JEV respondeu 503 Service Unavailable: down"
     );
+    assert_eq!(routing.payload["cost_usd"], 0.0);
 
     let children = Run::query().filter(Run::parent_run_id.eq(run.id)).count().await?;
     assert_eq!(children, 2, "handoff child + chained reviewer");
@@ -175,8 +247,7 @@ async fn a_failing_jev_falls_back_to_the_maestros_llm(_app: Application) -> lara
 
 #[laravel::test(app = real_provider)]
 async fn a_low_confidence_jev_choice_is_not_trusted(_app: Application) -> laravel::Result<()> {
-    let jev = client::response().json(json!({ "decisions": [{ "choice": "pesquisador", "probability": 0.2 }] }));
-    let _http = fake_openrouter(jev);
+    let _http = fake_openrouter(jev_choice("pesquisador", 0.8));
 
     let run = start("maestro", "Quanto dá 2*3?").await?;
 
@@ -184,6 +255,10 @@ async fn a_low_confidence_jev_choice_is_not_trusted(_app: Application) -> larave
     assert_eq!(routing.payload["router"], "llm");
     assert_eq!(routing.payload["chosen"], "operador");
     assert_eq!(routing.payload["fallback_reason"], "confiança do JEV baixa (0.20)");
+    assert_eq!(
+        routing.payload["cost_usd"], 0.000007,
+        "the JEV call was paid even if ignored"
+    );
 
     Ok(())
 }

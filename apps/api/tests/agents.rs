@@ -32,7 +32,7 @@ async fn the_four_seed_agents_are_listed(app: Application) {
         .assert_json(json!([
             { "slug": "maestro", "role": "orchestrator", "mode": "loop", "max_iterations": 6,
               "tools": ["delegate_to_agent", "recall_memory"], "is_seed": true,
-              "is_delegable": false, "chain_to": "revisor", "effort": "medium",
+              "is_delegable": false, "chain_to": "revisor", "effort": "low",
               "model": "deepseek/deepseek-v4.1-flash", "provider_prefs": {} },
             { "slug": "pesquisador", "role": "researcher", "is_delegable": true,
               "tools": ["search_knowledge", "fetch_url", "remember_fact", "recall_memory"] },

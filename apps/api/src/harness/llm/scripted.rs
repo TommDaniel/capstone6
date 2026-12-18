@@ -174,6 +174,7 @@ fn play(scenario: &Scenario, index: usize, request: &ChatRequest, scope: &Scope)
         tool_calls,
         provider: Some("scripted".into()),
         model: request.model.clone(),
+        effort: request.effort,
     }
 }
 

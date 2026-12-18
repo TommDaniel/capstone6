@@ -65,9 +65,10 @@ async fn fetch_models(settings: &HarnessSettings) -> laravel::Result<Vec<ModelIn
         .map(|data| data.iter().filter_map(model_from_openrouter).collect())
         .unwrap_or_default();
 
-    if !models.iter().any(|model| model.id == JEV_ROUTER_MODEL) {
-        models.push(jev_router());
-    }
+    // Listed upstream as "TypeSafe: Jev Router" with a dynamic price (-1): always shown as our
+    // "Automático" option, whether OpenRouter lists it or not.
+    models.retain(|model| model.id != JEV_ROUTER_MODEL);
+    models.push(jev_router());
 
     Ok(models)
 }
@@ -83,13 +84,23 @@ pub fn model_from_openrouter(raw: &Value) -> Option<ModelInfo> {
         price_out_per_m: per_million(raw.pointer("/pricing/completion")),
         supported_efforts: raw
             .pointer("/reasoning/supported_efforts")
-            .and_then(|efforts| serde_json::from_value(efforts.clone()).ok()),
+            .and_then(Value::as_array)
+            .map(|efforts| known_efforts(efforts)),
         supports_tools: supported.is_some_and(|params| params.iter().any(|param| param == "tools")),
         id,
     })
 }
 
-/// OpenRouter prices are USD per token, as strings ("0.00000011").
+/// Efforts we do not model yet (a new level upstream) are skipped instead of dropping the list.
+fn known_efforts(efforts: &[Value]) -> Vec<Effort> {
+    efforts
+        .iter()
+        .filter_map(|effort| serde_json::from_value(effort.clone()).ok())
+        .collect()
+}
+
+/// OpenRouter prices are USD per token, as strings ("0.00000011"). `-1` means "dynamic" (the
+/// JEV Router bills the model it picks), shown as 0 because there is no fixed price.
 fn per_million(price: Option<&Value>) -> f64 {
     let per_token = match price {
         Some(Value::String(text)) => text.parse::<f64>().unwrap_or(0.0),
@@ -97,7 +108,7 @@ fn per_million(price: Option<&Value>) -> f64 {
         _ => 0.0,
     };
 
-    (per_token * 1_000_000.0 * 10_000.0).round() / 10_000.0
+    (per_token.max(0.0) * 1_000_000.0 * 10_000.0).round() / 10_000.0
 }
 
 fn jev_router() -> ModelInfo {
@@ -112,52 +123,39 @@ fn jev_router() -> ModelInfo {
     }
 }
 
-/// Fixed list for the keyless demo and tests: the four seed models plus the JEV Router (ADR 0008 prices).
+/// Fixed list for the keyless demo and tests: the four seed models plus the JEV Router, with the
+/// prices, context and efforts read from GET /api/v1/models on 17/12/2026 (ADR 0008).
 fn scripted_models() -> Vec<ModelInfo> {
-    let model = |id: &str, name: &str, context: u64, price_in: f64, price_out: f64, efforts: &[Effort]| ModelInfo {
+    use Effort::{High, Low, Max, Medium, Minimal, None as NoEffort, Xhigh};
+
+    let model = |id: &str, name: &str, price_in: f64, price_out: f64, efforts: &[Effort]| ModelInfo {
         id: id.into(),
         name: name.into(),
-        context_length: context,
+        context_length: 1_000_000,
         price_in_per_m: price_in,
         price_out_per_m: price_out,
         supported_efforts: Some(efforts.to_vec()),
         supports_tools: true,
     };
-    let reasoning = [Effort::Low, Effort::Medium, Effort::High];
+    let full = [Max, Xhigh, High, Medium, Low, NoEffort];
 
     vec![
         model(
             "deepseek/deepseek-v4.1-flash",
             "DeepSeek V4.1 Flash",
-            128_000,
-            0.11,
-            0.34,
-            &reasoning,
+            0.05,
+            0.48,
+            &[Max, High, Low, NoEffort],
         ),
         model(
             "google/gemini-3.5-flash-lite",
             "Gemini 3.5 Flash Lite",
-            1_000_000,
-            0.15,
-            1.25,
-            &reasoning,
+            0.30,
+            2.50,
+            &[High, Medium, Low, Minimal],
         ),
-        model(
-            "openai/gpt-6-luna",
-            "GPT-6 Luna",
-            256_000,
-            0.05,
-            0.25,
-            &[Effort::Minimal, Effort::Low, Effort::Medium, Effort::High],
-        ),
-        model(
-            "anthropic/claude-haiku-5.5",
-            "Claude Haiku 5.5",
-            200_000,
-            0.10,
-            0.50,
-            &reasoning,
-        ),
+        model("openai/gpt-6-luna", "GPT-6 Luna", 0.10, 0.50, &full),
+        model("anthropic/claude-haiku-5.5", "Claude Haiku 5.5", 0.10, 0.50, &full),
         jev_router(),
     ]
 }
@@ -185,6 +183,38 @@ mod tests {
         assert_eq!(
             model.supported_efforts,
             Some(vec![Effort::Low, Effort::Medium, Effort::High])
+        );
+    }
+
+    #[test]
+    fn the_real_openrouter_shape_is_read_dynamic_prices_and_unknown_efforts_included() {
+        // Shapes copied from GET /api/v1/models on 17/12/2026.
+        let router = json!({
+            "id": "typesafe/jev-router", "name": "TypeSafe: JEV Router",
+            "pricing": { "prompt": "-1", "completion": "-1" },
+            "supported_parameters": ["tools", "reasoning"]
+        });
+        let deepseek = json!({
+            "id": "deepseek/deepseek-v4.1-flash",
+            "pricing": { "prompt": "0.00000005", "completion": "0.00000048" },
+            "supported_parameters": ["tools"],
+            "reasoning": { "mandatory": false, "supported_efforts": ["max", "high", "low", "none", "ultra"], "default_effort": "high" }
+        });
+
+        let router = model_from_openrouter(&router).unwrap();
+        assert_eq!(
+            (router.price_in_per_m, router.price_out_per_m),
+            (0.0, 0.0),
+            "-1 = dynamic price"
+        );
+        assert_eq!(router.supported_efforts, None);
+
+        let deepseek = model_from_openrouter(&deepseek).unwrap();
+        assert_eq!(deepseek.price_out_per_m, 0.48);
+        assert_eq!(
+            deepseek.supported_efforts,
+            Some(vec![Effort::Max, Effort::High, Effort::Low, Effort::None]),
+            "an effort we do not know is skipped, not the whole list"
         );
     }
 

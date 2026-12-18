@@ -41,13 +41,15 @@ describe("StepDetail: renderização por kind", () => {
     expect(screen.getByText("87%")).toBeInTheDocument();
     const options = screen.getByRole("list", { name: "Opções do roteador" });
     expect(within(options).getByText(/escolhido/)).toBeInTheDocument();
+    expect(screen.getByText("decisão < US$ 0,0001")).toBeInTheDocument();
   });
 
   it("routing com fallback para o LLM explica o motivo", () => {
-    show(makeStep(6, "routing", { summary: "LLM decidiu", router: "llm", chosen: "pesquisador", confidence: null, options: [], fallback_reason: "confiança baixa (0,41)" }));
+    show(makeStep(6, "routing", { summary: "LLM decidiu", router: "llm", chosen: "pesquisador", confidence: null, options: [], fallback_reason: "confiança baixa (0,41)", cost_usd: 0 }));
     expect(screen.getByText("LLM do Maestro")).toBeInTheDocument();
     expect(screen.getByText(/caiu para o llm: confiança baixa/i)).toBeInTheDocument();
     expect(screen.queryByRole("meter")).not.toBeInTheDocument();
+    expect(screen.queryByText(/^decisão/)).not.toBeInTheDocument();
   });
 
   it("guardrail mostra veredito (pass/mask/block), estágio e regra", () => {

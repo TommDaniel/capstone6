@@ -184,4 +184,11 @@ preços em [`adr/0008`](./adr/0008-openrouter-jev-multi-modelo.md).
 
 ## 8. Perguntas em aberto
 
-1. Endpoint exato de *decisões* do JEV via OpenRouter: **ainda não confirmado**, porque depende da `OPENROUTER_API_KEY` (os testes nunca chamam o OpenRouter). O código já trata a falha: se o JEV não responder ou vier com confiança baixa, o roteamento cai para o LLM (`LlmRouter`). Plano B: API da TypeSafe.
+1. ~~Endpoint exato de *decisões* do JEV via OpenRouter~~ **Resolvida em 17/12/2026 com a chave real.**
+   **O que:** é `POST {base}/decisions` (o `/chat/completions` responde 400 para o JEV), com `state` (a tarefa) e
+   uma pergunta `choice` (`questions.agent`, critérios = descrição de cada agente delegável). A resposta é
+   `answers.agent.choice` + `probabilities`, ou `refusal`, e traz `usage.cost`. **Como:** `JevRouter`
+   (`jev_request`/`read_jev_choice`/`read_jev_usage`), com o mesmo fallback para o `LlmRouter`. O custo da
+   decisão (~US$ 0,000008) é somado ao run pai sem contar iteração e aparece no step `routing`.
+   **Por que importa:** sem isso, todo roteamento real cairia no fallback. Evidência:
+   `docs/evidencias/runs-reais/` e [ADR 0008](adr/0008-openrouter-jev-multi-modelo.md).

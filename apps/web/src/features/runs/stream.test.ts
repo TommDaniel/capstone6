@@ -41,6 +41,13 @@ describe("mergeStep / applyRunEvent", () => {
     expect(next).toMatchObject({ iterations: 1, tokens_in: 420, tokens_out: 18, cost_usd: 0.000025 });
   });
 
+  it("routing soma o custo da decisão do JEV sem contar iteração", () => {
+    const run = makeRunWithSteps({ steps: [], iterations: 1, tokens_in: 10, tokens_out: 2, cost_usd: 0.00001 });
+    const next = mergeStep(run, typedSteps.routing);
+    expect(next).toMatchObject({ iterations: 1, tokens_in: 10, tokens_out: 2 });
+    expect(next.cost_usd).toBeCloseTo(0.000017, 12);
+  });
+
   it("status troca o status; done traz números finais e preserva steps e filhos", () => {
     const run = makeRunWithSteps({ status: "running" });
     expect(applyRunEvent(run, { type: "status", run_id: 42, status: "awaiting_approval" }).status).toBe("awaiting_approval");

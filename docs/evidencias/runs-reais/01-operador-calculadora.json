@@ -1,0 +1,166 @@
+{
+    "id": 2401,
+    "agent_id": 3,
+    "agent_slug": "operador",
+    "parent_run_id": null,
+    "previous_run_id": null,
+    "trigger": "manual",
+    "mode": "loop",
+    "status": "succeeded",
+    "input": "Quanto é (127*43)+19? Use a calculadora.",
+    "output": "O resultado de (127 × 43) + 19 é **5.480**. Fonte: calculadora.",
+    "error": null,
+    "limit_hit": null,
+    "iterations": 2,
+    "tokens_in": 1159,
+    "tokens_out": 51,
+    "cost_usd": 0.000142,
+    "started_at": "2026-12-18T01:48:33.788818Z",
+    "finished_at": "2026-12-18T01:48:37.496741Z",
+    "created_at": "2026-12-18T01:48:32.990288Z",
+    "steps": [
+        {
+            "id": 18712,
+            "run_id": 2401,
+            "seq": 1,
+            "kind": "input",
+            "payload": {
+                "mode": "loop",
+                "text": "Quanto é (127*43)+19? Use a calculadora.",
+                "summary": "Pedido recebido: Quanto é (127*43)+19? Use a calculadora.",
+                "trigger": "manual"
+            },
+            "duration_ms": null,
+            "created_at": "2026-12-18T01:48:33.795895Z"
+        },
+        {
+            "id": 18713,
+            "run_id": 2401,
+            "seq": 2,
+            "kind": "guardrail",
+            "payload": {
+                "stage": "input",
+                "reason": null,
+                "summary": "Guardrails de entrada: tudo certo",
+                "verdict": "pass",
+                "guardrail": "max_length,secrets,prompt_injection,pii"
+            },
+            "duration_ms": null,
+            "created_at": "2026-12-18T01:48:33.798364Z"
+        },
+        {
+            "id": 18714,
+            "run_id": 2401,
+            "seq": 3,
+            "kind": "llm_call",
+            "payload": {
+                "model": "openai/gpt-6-luna",
+                "effort": "low",
+                "content": null,
+                "summary": "LLM (iteração 1) pediu: calculator",
+                "cost_usd": 6.66e-05,
+                "provider": "OpenAI",
+                "iteration": 1,
+                "tokens_in": 551,
+                "tokens_out": 23,
+                "tool_calls": [
+                    {
+                        "id": "call_3e56705418144565ab17724074f665cd",
+                        "name": "calculator",
+                        "arguments": {
+                            "expression": "(127*43)+19"
+                        }
+                    }
+                ],
+                "finish_reason": "tool_calls"
+            },
+            "duration_ms": 2064,
+            "created_at": "2026-12-18T01:48:36.757395Z"
+        },
+        {
+            "id": 18715,
+            "run_id": 2401,
+            "seq": 4,
+            "kind": "tool_call",
+            "payload": {
+                "tool": "calculator",
+                "summary": "Chamando calculator",
+                "arguments": {
+                    "expression": "(127*43)+19"
+                },
+                "is_sensitive": false,
+                "tool_call_id": "call_3e56705418144565ab17724074f665cd"
+            },
+            "duration_ms": null,
+            "created_at": "2026-12-18T01:48:36.760242Z"
+        },
+        {
+            "id": 18716,
+            "run_id": 2401,
+            "seq": 5,
+            "kind": "tool_result",
+            "payload": {
+                "ok": true,
+                "tool": "calculator",
+                "output": {
+                    "result": 5480.0,
+                    "expression": "(127*43)+19"
+                },
+                "summary": "calculator ok: {\"expression\":\"(127*43)+19\",\"result\":5480.0}",
+                "truncated": false,
+                "tool_call_id": "call_3e56705418144565ab17724074f665cd"
+            },
+            "duration_ms": 0,
+            "created_at": "2026-12-18T01:48:36.762687Z"
+        },
+        {
+            "id": 18717,
+            "run_id": 2401,
+            "seq": 6,
+            "kind": "llm_call",
+            "payload": {
+                "model": "openai/gpt-6-luna",
+                "effort": "low",
+                "content": "O resultado de (127 × 43) + 19 é **5.480**. Fonte: calculadora.",
+                "summary": "LLM (iteração 2) respondeu: O resultado de (127 × 43) + 19 é **5.480**. Fonte: calculadora.",
+                "cost_usd": 7.48e-05,
+                "provider": "OpenAI",
+                "iteration": 2,
+                "tokens_in": 608,
+                "tokens_out": 28,
+                "tool_calls": [],
+                "finish_reason": "stop"
+            },
+            "duration_ms": 722,
+            "created_at": "2026-12-18T01:48:37.48727Z"
+        },
+        {
+            "id": 18718,
+            "run_id": 2401,
+            "seq": 7,
+            "kind": "guardrail",
+            "payload": {
+                "stage": "output",
+                "reason": null,
+                "summary": "Guardrails de saída: tudo certo",
+                "verdict": "pass",
+                "guardrail": "pii,secrets,url_allowlist"
+            },
+            "duration_ms": null,
+            "created_at": "2026-12-18T01:48:37.48994Z"
+        },
+        {
+            "id": 18719,
+            "run_id": 2401,
+            "seq": 8,
+            "kind": "output",
+            "payload": {
+                "text": "O resultado de (127 × 43) + 19 é **5.480**. Fonte: calculadora.",
+                "summary": "Resposta final: O resultado de (127 × 43) + 19 é **5.480**. Fonte: calculadora."
+            },
+            "duration_ms": null,
+            "created_at": "2026-12-18T01:48:37.492291Z"
+        }
+    ],
+    "children": []
+}

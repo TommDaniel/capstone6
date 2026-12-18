@@ -57,10 +57,14 @@ function numberField(payload: JsonObject, key: string): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
-/** Um `llm_call` novo já move o cabeçalho (iterações, tokens, custo) antes do `done` chegar. */
+/**
+ * Um `llm_call` novo já move o cabeçalho (iterações, tokens, custo) antes do `done` chegar.
+ * Um `routing` soma só o custo da decisão (JEV/LLM): não é iteração do loop.
+ */
 function withLlmTotals(run: RunWithSteps, step: RunStep): RunWithSteps {
-  if (step.kind !== "llm_call") return run;
   const { payload } = step;
+  if (step.kind === "routing") return { ...run, cost_usd: run.cost_usd + numberField(payload, "cost_usd") };
+  if (step.kind !== "llm_call") return run;
   return {
     ...run,
     iterations: Math.max(run.iterations, numberField(payload, "iteration")),

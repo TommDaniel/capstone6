@@ -109,6 +109,19 @@ pub struct Usage {
     pub cost_usd: f64,
 }
 
+/// Side calls (JEV, the LLM router) add their usage to the call that needed them.
+impl std::ops::Add for Usage {
+    type Output = Usage;
+
+    fn add(self, other: Usage) -> Usage {
+        Usage {
+            tokens_in: self.tokens_in + other.tokens_in,
+            tokens_out: self.tokens_out + other.tokens_out,
+            cost_usd: self.cost_usd + other.cost_usd,
+        }
+    }
+}
+
 #[derive(Clone, Debug)]
 pub struct ChatResponse {
     pub content: Option<String>,
@@ -118,6 +131,8 @@ pub struct ChatResponse {
     /// Upstream provider that served the request (OpenRouter's `provider` field).
     pub provider: Option<String>,
     pub model: String,
+    /// The `reasoning.effort` actually sent (None when the model does not accept the requested one).
+    pub effort: Option<Effort>,
 }
 
 impl ChatResponse {

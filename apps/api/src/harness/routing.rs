@@ -10,7 +10,7 @@ use laravel::http::client;
 use laravel::prelude::*;
 use serde_json::{Value, json};
 
-use crate::harness::llm::{ChatMessage, ChatRequest, LlmProvider};
+use crate::harness::llm::{ChatMessage, ChatRequest, LlmProvider, Usage};
 use crate::harness::settings::HarnessSettings;
 use crate::models::ProviderPrefs;
 
@@ -46,6 +46,8 @@ pub struct RoutingDecision {
     pub chosen: String,
     pub confidence: Option<f64>,
     pub fallback_reason: Option<String>,
+    /// What deciding cost (JEV and/or the LLM router's extra call); added to the parent run.
+    pub usage: Usage,
 }
 
 #[async_trait]
@@ -82,6 +84,7 @@ impl AgentRouter for ScriptedRouter {
             chosen: chosen.to_owned(),
             confidence: Some(if chosen == preferred { 0.9 } else { 0.5 }),
             fallback_reason: None,
+            usage: Usage::default(),
         })
     }
 }
@@ -97,7 +100,7 @@ impl LlmRouter {
         Self { provider }
     }
 
-    async fn ask(&self, request: &RoutingRequest<'_>) -> Option<String> {
+    async fn ask(&self, request: &RoutingRequest<'_>) -> (Option<String>, Usage) {
         let options: Vec<String> = request
             .options
             .iter()
@@ -118,21 +121,25 @@ impl LlmRouter {
             agent_slug: request.caller_slug.to_owned(),
         };
 
-        let answer = self.provider.complete(&chat).await.ok()?.content?.to_lowercase();
-
-        request
+        let Ok(response) = self.provider.complete(&chat).await else {
+            return (None, Usage::default());
+        };
+        let answer = response.content.unwrap_or_default().to_lowercase();
+        let chosen = request
             .options
             .iter()
             .find(|option| answer.contains(&option.slug))
-            .map(|option| option.slug.clone())
+            .map(|option| option.slug.clone());
+
+        (chosen, response.usage)
     }
 }
 
 #[async_trait]
 impl AgentRouter for LlmRouter {
     async fn route(&self, request: &RoutingRequest<'_>) -> laravel::Result<RoutingDecision> {
-        let chosen = match request.valid_hint() {
-            Some(hint) => Some(hint.to_owned()),
+        let (chosen, usage) = match request.valid_hint() {
+            Some(hint) => (Some(hint.to_owned()), Usage::default()),
             None => self.ask(request).await,
         };
 
@@ -149,6 +156,7 @@ impl AgentRouter for LlmRouter {
             chosen,
             confidence: None,
             fallback_reason,
+            usage,
         })
     }
 }
@@ -161,23 +169,34 @@ fn first_option(request: &RoutingRequest<'_>) -> laravel::Result<String> {
         .ok_or_else(|| laravel::Error::msg("nenhum agente delegável disponível"))
 }
 
-/// JEV via OpenRouter. The exact decision endpoint is not confirmed yet, so the request is built
-/// in `jev_request` and read in `read_jev_choice` only; any surprise falls back to the LLM router.
+/// JEV via OpenRouter's decisions endpoint (`POST {base}/decisions`, confirmed 17/12/2026): one
+/// typed `choice` question. Any error, refusal, invalid option or low confidence falls back to the
+/// LLM router; whatever JEV charged is still added to the decision's usage.
 pub struct JevRouter {
     settings: HarnessSettings,
     fallback: LlmRouter,
 }
+
+type JevChoice = (String, Option<f64>);
 
 impl JevRouter {
     pub fn new(settings: HarnessSettings, fallback: LlmRouter) -> Self {
         Self { settings, fallback }
     }
 
-    async fn ask_jev(&self, request: &RoutingRequest<'_>) -> Result<(String, Option<f64>), String> {
-        let url = format!(
-            "{}/chat/completions",
-            self.settings.openrouter_base_url.trim_end_matches('/')
-        );
+    async fn ask_jev(&self, request: &RoutingRequest<'_>) -> (Result<JevChoice, String>, Usage) {
+        let payload = match self.post_decision(request).await {
+            Ok(payload) => payload,
+            Err(reason) => return (Err(reason), Usage::default()),
+        };
+
+        let choice = read_jev_choice(&payload).ok_or_else(|| "JEV: resposta sem uma escolha reconhecível".to_owned());
+
+        (choice, read_jev_usage(&payload))
+    }
+
+    async fn post_decision(&self, request: &RoutingRequest<'_>) -> Result<Value, String> {
+        let url = format!("{}/decisions", self.settings.openrouter_base_url.trim_end_matches('/'));
 
         let response = client::post(url)
             .token(self.settings.openrouter_api_key.clone().unwrap_or_default())
@@ -187,20 +206,38 @@ impl JevRouter {
             .await
             .map_err(|error| format!("JEV indisponível: {error}"))?;
 
+        let payload: Value = response.json().unwrap_or(Value::Null);
+
         if !response.successful() {
-            return Err(format!("JEV respondeu {}", response.status()));
+            return Err(jev_error(&response.status().to_string(), &payload));
         }
 
-        let payload: Value = response
-            .json()
-            .map_err(|error| format!("JEV: resposta inválida ({error})"))?;
-
-        read_jev_choice(&payload).ok_or_else(|| "JEV: resposta sem uma escolha reconhecível".to_owned())
+        Ok(payload)
     }
 
-    async fn fall_back(&self, request: &RoutingRequest<'_>, reason: String) -> laravel::Result<RoutingDecision> {
+    /// The JEV's own verdict: valid option and confident enough, or the reason it is not trusted.
+    fn judge(&self, request: &RoutingRequest<'_>, answer: Result<JevChoice, String>) -> Result<JevChoice, String> {
+        let (chosen, confidence) = answer?;
+
+        if !request.is_option(&chosen) {
+            return Err(format!("JEV escolheu uma opção inválida: {chosen}"));
+        }
+
+        match confidence.filter(|probability| *probability < self.settings.jev_min_confidence) {
+            Some(probability) => Err(format!("confiança do JEV baixa ({probability:.2})")),
+            None => Ok((chosen, confidence)),
+        }
+    }
+
+    async fn fall_back(
+        &self,
+        request: &RoutingRequest<'_>,
+        reason: String,
+        jev_usage: Usage,
+    ) -> laravel::Result<RoutingDecision> {
         let mut decision = self.fallback.route(request).await?;
         decision.fallback_reason = Some(reason);
+        decision.usage = jev_usage + decision.usage;
 
         Ok(decision)
     }
@@ -209,33 +246,31 @@ impl JevRouter {
 #[async_trait]
 impl AgentRouter for JevRouter {
     async fn route(&self, request: &RoutingRequest<'_>) -> laravel::Result<RoutingDecision> {
-        let (chosen, confidence) = match self.ask_jev(request).await {
-            Ok(choice) => choice,
-            Err(reason) => return self.fall_back(request, reason).await,
-        };
+        let (answer, usage) = self.ask_jev(request).await;
 
-        if !request.is_option(&chosen) {
-            return self
-                .fall_back(request, format!("JEV escolheu uma opção inválida: {chosen}"))
-                .await;
+        match self.judge(request, answer) {
+            Ok((chosen, confidence)) => Ok(RoutingDecision {
+                router: "jev",
+                chosen,
+                confidence,
+                fallback_reason: None,
+                usage,
+            }),
+            Err(reason) => self.fall_back(request, reason, usage).await,
         }
-
-        if let Some(probability) = confidence.filter(|probability| *probability < self.settings.jev_min_confidence) {
-            return self
-                .fall_back(request, format!("confiança do JEV baixa ({probability:.2})"))
-                .await;
-        }
-
-        Ok(RoutingDecision {
-            router: "jev",
-            chosen,
-            confidence,
-            fallback_reason: None,
-        })
     }
 }
 
-/// A `choice` decision: the options are the delegable agents, the criteria their descriptions.
+/// `"JEV respondeu 400 Bad Request: <error.message>"` (the message only when there is one).
+fn jev_error(status: &str, payload: &Value) -> String {
+    match payload.pointer("/error/message").and_then(Value::as_str) {
+        Some(message) => format!("JEV respondeu {status}: {message}"),
+        None => format!("JEV respondeu {status}"),
+    }
+}
+
+/// The decision body: `state` is the task, one `choice` question whose criteria are the delegable
+/// agents' descriptions.
 pub fn jev_request(model: &str, request: &RoutingRequest<'_>) -> Value {
     let criteria: serde_json::Map<String, Value> = request
         .options
@@ -243,41 +278,50 @@ pub fn jev_request(model: &str, request: &RoutingRequest<'_>) -> Value {
         .map(|option| (option.slug.clone(), json!(option.description)))
         .collect();
 
-    let decision = json!({
-        "primitive": "choice",
-        "question": format!("Qual agente deve executar esta tarefa? {}", request.task),
-        "criteria": criteria,
-    });
-
     json!({
         "model": model,
-        "messages": [{ "role": "user", "content": decision.to_string() }],
+        "state": request.task,
+        "questions": {
+            "agent": {
+                "type": "choice",
+                "instructions": "Qual agente deve executar esta tarefa?",
+                "criteria": criteria,
+            }
+        },
     })
 }
 
-/// Accepts `decisions[0]` at the top level or as JSON in the message content, with the choice under
-/// `choice`/`option`/`answer` and the probability under `probability`/`confidence`/`score`.
-pub fn read_jev_choice(payload: &Value) -> Option<(String, Option<f64>)> {
-    let decision = payload
-        .pointer("/decisions/0")
-        .cloned()
-        .or_else(|| decision_in_content(payload))?;
+/// Reads `answers.agent`: the `choice`, with `probabilities[choice]` (or `confidence`) as the
+/// probability. A `refusal` or any other shape is "no answer" (`None`).
+pub fn read_jev_choice(payload: &Value) -> Option<JevChoice> {
+    let answer = payload.pointer("/answers/agent")?;
+    if answer.get("type").and_then(Value::as_str) != Some("choice") {
+        return None;
+    }
 
-    let choice = ["choice", "option", "answer"]
-        .iter()
-        .find_map(|key| decision.get(*key).and_then(Value::as_str))?;
-    let probability = ["probability", "confidence", "score"]
-        .iter()
-        .find_map(|key| decision.get(*key).and_then(Value::as_f64));
+    let choice = answer.get("choice")?.as_str()?;
+    let probability = answer
+        .pointer(&format!("/probabilities/{choice}"))
+        .and_then(Value::as_f64)
+        .or_else(|| answer.get("confidence").and_then(Value::as_f64));
 
     Some((choice.to_owned(), probability))
 }
 
-fn decision_in_content(payload: &Value) -> Option<Value> {
-    let content = payload.pointer("/choices/0/message/content")?.as_str()?;
-    let parsed: Value = serde_json::from_str(content.trim()).ok()?;
+/// The decisions endpoint reports `input_tokens`/`output_tokens`/`cost` (not the chat names).
+pub fn read_jev_usage(payload: &Value) -> Usage {
+    let count = |key: &str| {
+        payload
+            .pointer(&format!("/usage/{key}"))
+            .and_then(Value::as_u64)
+            .unwrap_or(0) as u32
+    };
 
-    parsed.pointer("/decisions/0").cloned().or(Some(parsed))
+    Usage {
+        tokens_in: count("input_tokens"),
+        tokens_out: count("output_tokens"),
+        cost_usd: payload.pointer("/usage/cost").and_then(Value::as_f64).unwrap_or(0.0),
+    }
 }
 
 #[cfg(test)]
@@ -309,24 +353,60 @@ mod tests {
         };
 
         let body = jev_request("~typesafe/jev-latest", &request);
-        let decision: Value = serde_json::from_str(body["messages"][0]["content"].as_str().unwrap()).unwrap();
 
         assert_eq!(body["model"], "~typesafe/jev-latest");
-        assert_eq!(decision["primitive"], "choice");
-        assert_eq!(decision["criteria"]["operador"], "contas e tickets");
+        assert_eq!(body["state"], "quanto é 2+2?");
+        assert_eq!(body["questions"]["agent"]["type"], "choice");
+        assert_eq!(body["questions"]["agent"]["criteria"]["operador"], "contas e tickets");
     }
 
     #[test]
-    fn a_jev_choice_is_read_from_decisions_or_from_the_content() {
-        let top = json!({ "decisions": [{ "choice": "operador", "probability": 0.82 }] });
-        assert_eq!(read_jev_choice(&top), Some(("operador".into(), Some(0.82))));
+    fn a_jev_choice_is_read_from_the_answers_with_its_probability() {
+        let real = json!({ "answers": { "agent": { "type": "choice", "choice": "operador",
+            "probabilities": { "pesquisador": 0, "operador": 1 }, "confidence": 1 } } });
+        assert_eq!(read_jev_choice(&real), Some(("operador".into(), Some(1.0))));
 
-        let content = json!({ "choices": [{ "message": { "content": "{\"decisions\":[{\"option\":\"pesquisador\",\"score\":0.4}]}" } }] });
-        assert_eq!(read_jev_choice(&content), Some(("pesquisador".into(), Some(0.4))));
+        let only_confidence =
+            json!({ "answers": { "agent": { "type": "choice", "choice": "pesquisador", "confidence": 0.4 } } });
+        assert_eq!(
+            read_jev_choice(&only_confidence),
+            Some(("pesquisador".into(), Some(0.4)))
+        );
+    }
 
+    #[test]
+    fn a_refusal_or_an_unknown_shape_is_no_answer() {
+        assert_eq!(
+            read_jev_choice(&json!({ "answers": { "agent": { "type": "refusal" } } })),
+            None
+        );
         assert_eq!(
             read_jev_choice(&json!({ "choices": [{ "message": { "content": "operador" } }] })),
             None
+        );
+    }
+
+    #[test]
+    fn the_jev_usage_uses_the_decisions_field_names() {
+        let usage =
+            read_jev_usage(&json!({ "usage": { "input_tokens": 345, "output_tokens": 35, "cost": 0.000007245 } }));
+
+        assert_eq!((usage.tokens_in, usage.tokens_out), (345, 35));
+        assert!((usage.cost_usd - 0.000007245).abs() < 1e-12);
+        assert_eq!(read_jev_usage(&json!({})), Usage::default());
+    }
+
+    #[test]
+    fn an_http_error_keeps_the_jev_message() {
+        let payload = json!({ "error": { "code": 400, "message": "bad state" } });
+
+        assert_eq!(
+            jev_error("400 Bad Request", &payload),
+            "JEV respondeu 400 Bad Request: bad state"
+        );
+        assert_eq!(
+            jev_error("503 Service Unavailable", &Value::Null),
+            "JEV respondeu 503 Service Unavailable"
         );
     }
 }

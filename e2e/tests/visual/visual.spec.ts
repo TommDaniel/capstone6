@@ -19,7 +19,7 @@ test.use({ colorScheme: "dark" });
 
 /** Runtime de fábrica das sementes (apps/api/database/seeders/agents.rs). */
 const SEED_RUNTIME: Record<string, Record<string, unknown>> = {
-  maestro: { model: "deepseek/deepseek-v4.1-flash", effort: "medium", mode: "loop", max_iterations: 6, provider_prefs: {} },
+  maestro: { model: "deepseek/deepseek-v4.1-flash", effort: "low", mode: "loop", max_iterations: 6, provider_prefs: {} },
   pesquisador: { model: "google/gemini-3.5-flash-lite", effort: "low", mode: "loop", max_iterations: 8, provider_prefs: {} },
   operador: { model: "openai/gpt-6-luna", effort: "low", mode: "loop", max_iterations: 8, provider_prefs: {} },
   revisor: { model: "anthropic/claude-haiku-5.5", effort: "low", mode: "single_shot", max_iterations: 1, provider_prefs: {} },

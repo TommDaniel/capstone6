@@ -249,6 +249,7 @@ export interface StepPayloads {
     confidence: number | null; // 0..1 (JEV)
     options: string[];
     fallback_reason: string | null;
+    cost_usd: number; // custo da decisão (JEV e/ou pergunta extra ao LLM), já somado ao run pai
   };
   approval: { summary: string; approval_id: number; tool: string; decision: "requested" | "approved" | "denied"; reason: string | null };
   handoff: { summary: string; to_agent: string; child_run_id: number; task: string; trigger: "handoff" | "chain" };

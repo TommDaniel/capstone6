@@ -231,7 +231,7 @@ impl Harness {
         };
 
         self.add_usage(&mut session.run, &response.usage).await?;
-        let payload = llm_step(session, &request, &response);
+        let payload = llm_step(session, &response);
         self.bus
             .step_timed(session.run.id, payload, elapsed_ms(started))
             .await?;
@@ -493,7 +493,7 @@ fn guardrail_steps(chain: &GuardrailChain, outcome: &ChainOutcome) -> Vec<StepPa
 }
 
 /// The model's raw text may carry PII or secrets; the ledger (and the panel) only get it redacted.
-fn llm_step(session: &Session, request: &ChatRequest, response: &ChatResponse) -> StepPayload {
+fn llm_step(session: &Session, response: &ChatResponse) -> StepPayload {
     let iteration = session.run.iterations;
     let content = response.content.as_deref().map(redact);
     let summary = if response.wants_tools() {
@@ -511,7 +511,7 @@ fn llm_step(session: &Session, request: &ChatRequest, response: &ChatResponse) -
         iteration,
         model: response.model.clone(),
         provider: response.provider.clone(),
-        effort: request.effort,
+        effort: response.effort,
         finish_reason: response.finish_reason.clone(),
         content,
         tool_calls: redacted_calls(&response.tool_calls),

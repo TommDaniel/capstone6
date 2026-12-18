@@ -1,6 +1,7 @@
 import type { StepPayloads } from "@colmeia/contracts";
 import { Check, CornerDownRight } from "lucide-react";
 import { Link } from "react-router";
+import { formatCost } from "@/lib/format";
 import { Badge } from "@/ui/Badge";
 import { cn } from "@/ui/cn";
 import { TONE_CHIP } from "@/ui/tone";
@@ -46,6 +47,9 @@ export function RoutingDetail({ payload }: { payload: StepPayloads["routing"] })
           </Link>
         </span>
         {payload.confidence !== null ? <ConfidenceBar value={payload.confidence} /> : null}
+        {payload.cost_usd > 0 ? (
+          <span className="font-mono text-ink-faint tabular-nums">decisão {formatCost(payload.cost_usd)}</span>
+        ) : null}
       </div>
       {options.length > 0 ? (
         <ul aria-label="Opções do roteador" className="flex flex-wrap gap-1.5">

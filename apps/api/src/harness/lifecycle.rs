@@ -98,12 +98,22 @@ impl Harness {
 
     /// Usage of every LLM call is added to the run as it happens, so the panel sees cost live.
     pub(crate) async fn add_usage(&self, run: &mut Run, usage: &Usage) -> laravel::Result<()> {
+        self.charge(run, usage, 1).await
+    }
+
+    /// A side call (the JEV decision, the LLM router's question) costs money but is not a loop
+    /// iteration, so it adds tokens and cost only.
+    pub(crate) async fn add_side_usage(&self, run: &mut Run, usage: &Usage) -> laravel::Result<()> {
+        self.charge(run, usage, 0).await
+    }
+
+    async fn charge(&self, run: &mut Run, usage: &Usage, iterations: i32) -> laravel::Result<()> {
         let cost: Decimal = format!("{:.8}", usage.cost_usd).parse().unwrap_or_default();
         let tokens_in = usage.tokens_in as i32;
         let tokens_out = usage.tokens_out as i32;
 
         update!(run {
-            iterations += 1,
+            iterations += iterations,
             tokens_in += tokens_in,
             tokens_out += tokens_out,
             cost_usd += cost,

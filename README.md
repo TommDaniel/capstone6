@@ -268,13 +268,13 @@ rodadas de novo ao escrever este README e deram os mesmos números.
 
 | Suíte | Como rodar | Resultado |
 |---|---|---|
-| API (Rust): unitários, HTTP contra Postgres, **regressão do harness** (20 snapshots `insta` de runs "dourados") | `cd apps/api && cargo test` | **189 passaram**, 0 falharam, 1 ignorado (o único teste que usa o modelo real de embeddings) |
-| Web (Vitest + Testing Library) | `cd apps/web && bun run test` | **119 passaram** (24 arquivos) |
+| API (Rust): unitários, HTTP contra Postgres, **regressão do harness** (20 snapshots `insta` de runs "dourados") | `cd apps/api && cargo test` | **195 passaram**, 0 falharam, 1 ignorado (o único teste que usa o modelo real de embeddings) |
+| Web (Vitest + Testing Library) | `cd apps/web && bun run test` | **120 passaram** (24 arquivos) |
 | E2E Playwright (API + desktop 1440×900 + mobile Pixel 7) com regressão visual e acessibilidade (axe) | `docker compose up -d --build && cd e2e && bun run e2e` | **249 passaram** em duas execuções seguidas (api 61, desktop 94, mobile 94); `--repeat-each=3`: 255/255; nenhum teste instável |
 | Complexidade ciclomática (lizard, limite CCN ≤ 10, falha o build) | `scripts/complexity.sh` | **PASSOU**: api 470 funções (média 2,24, máx. 10), web 654 funções (média 2,01, máx. 10), 0 acima do limite |
 | Lint + tipos (ESLint `complexity: 10`, `cargo fmt`, `clippy -D warnings`, `tsc` strict) | `bun run lint && bun run typecheck` | passaram |
 | Tudo de uma vez (menos E2E) | `bun run check` | — |
-| Evidências de runs (JSON + print) | `node scripts/evidencias.mjs` (stack de pé) | 17 runs em [`docs/evidencias/runs/`](docs/evidencias/runs/README.md) |
+| Evidências de runs (JSON + print) | `node scripts/evidencias.mjs` (stack de pé) | 17 runs em [`docs/evidencias/runs/`](docs/evidencias/runs/README.md) + 7 cenários com modelos reais em [`runs-reais/`](docs/evidencias/runs-reais/README.md) |
 
 **Por quê tantas camadas:** unitários provam peças; os snapshots do harness pegam qualquer mudança no que o
 loop **faz** (a sequência de steps); o E2E prova que as peças conversam de verdade (portas, CORS, fila, SSE,
@@ -305,12 +305,18 @@ READMEs por app: [`apps/api`](apps/api/README.md), [`apps/web`](apps/web/README.
 
 ## 9. Limitações honestas
 
-- **Os modelos reais não foram exercitados pelos testes nem pelas evidências.** Tudo foi gravado no modo
-  `scripted` (custo 0). O formato do OpenRouter e do JEV é testado com um cliente HTTP falso
-  (`tests/openrouter.rs`), mas não contra a API real.
-- **Endpoint de decisões do JEV via OpenRouter não confirmado** (não havia chave na fase de desenvolvimento).
-  Se o formato real for outro, o fallback para o LLM do Maestro mantém o roteamento funcionando. O custo das
-  chamadas ao JEV ainda **não é somado** ao custo do run.
+- **Os modelos reais rodaram uma vez, à mão, e não fazem parte da suíte automática.** Em
+  [`docs/evidencias/runs-reais/`](docs/evidencias/runs-reais/README.md) há 7 cenários feitos com os modelos
+  de verdade, por **US$ 0,0096** no total:
+  - loop com calculadora (US$ 0,00014);
+  - Maestro → JEV → Operador → Revisor;
+  - RAG citando o documento;
+  - ticket com aprovação humana;
+  - injeção bloqueada a custo 0;
+  - o "Automático" (JEV Router).
+
+  Os testes continuam sem rede, mas os *fakes* agora copiam o formato real. Com uma amostra tão pequena,
+  não dá para medir a taxa de acerto de cada modelo. Para isso faltam *evals*.
 - **Sem *reaper*:** se o worker morrer no meio de um run, ele fica `running` para sempre.
 - **Tool calls paralelas rodam em sequência** (ordem determinística no ledger, porém mais lento).
 - **Handoff com filho pausado:** se o run filho pedir aprovação, o pai recebe um resultado de erro e segue;
@@ -336,8 +342,9 @@ Lista completa, com o porquê de cada uma, no [relatório](docs/RELATORIO.md#13-
 2. **Execução:** fila dedicada (Redis/SQS, o framework já suporta) e workers escaláveis; *reaper* de runs
    travados com *heartbeat*; tool calls paralelas com `join` e limites por tool.
 3. **Tempo real:** `LISTEN/NOTIFY` do Postgres (ou Redis pub/sub) no lugar do *polling* do SSE.
-4. **LLM:** validar o JEV com chave real e somar o custo dele ao run; orçamento por agente/time; *evals*
-   automáticos com os modelos reais (os mesmos cenários dos snapshots).
+4. **LLM:** orçamento por agente/time; *evals* automáticos com os modelos reais (os mesmos cenários dos
+   snapshots) e um conjunto de pedidos ambíguos para calibrar o `JEV_MIN_CONFIDENCE`. O JEV já foi validado
+   com a chave real, e o custo dele já entra no run.
 5. **Conhecimento:** pgvector gerenciado (Neon, Aurora) ou vetor dedicado (Pinecone/Weaviate) se o volume
    crescer; recalibrar os limiares com um conjunto maior de perguntas; reranqueador.
 6. **Guardrails:** somar um classificador de prompt injection (modelo pequeno) às heurísticas.

@@ -25,7 +25,7 @@ async fn the_scripted_model_list_has_the_seed_models_and_the_jev_router(app: App
         .assert_ok()
         .assert_json_count(5)
         .assert_json(json!([
-            { "id": "deepseek/deepseek-v4.1-flash", "supports_tools": true, "price_in_per_m": 0.11 },
+            { "id": "deepseek/deepseek-v4.1-flash", "supports_tools": true, "price_in_per_m": 0.05 },
             { "id": "google/gemini-3.5-flash-lite" },
             { "id": "openai/gpt-6-luna" },
             { "id": "anthropic/claude-haiku-5.5" },

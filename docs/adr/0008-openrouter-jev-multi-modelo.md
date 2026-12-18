@@ -24,13 +24,19 @@ Também pediu o **JEV** (TypeSafe AI, visto em aula) para orquestrar os agentes.
 
    | Agente | Modelo | US$/1M (entrada/saída) | Effort | Por quê |
    |---|---|---|---|---|
-   | Maestro (síntese/plano) | `deepseek/deepseek-v4.1-flash` | 0,11 / 0,34 | medium | bom raciocínio por preço baixo para planejar e juntar respostas |
-   | Maestro (roteamento) | `~typesafe/jev-latest` (`choice`) | ~0,02 / 0 | — | decisão tipada e rápida: "qual especialista?" |
-   | Pesquisador | `google/gemini-3.5-flash-lite` | 0,15 / 1,25 | low | contexto grande e bom em ler trechos do RAG e citar |
-   | Operador | `openai/gpt-6-luna` | 0,05 / 0,25 | low | muito barato e confiável em tool calling estruturado |
+   | Maestro (síntese/plano) | `deepseek/deepseek-v4.1-flash` | 0,05 / 0,48 | low | bom raciocínio por preço baixo para planejar e juntar respostas |
+   | Maestro (roteamento) | `~typesafe/jev-latest` (`choice`) | ~US$ 0,000008 por decisão | — | decisão tipada e rápida: "qual especialista?" |
+   | Pesquisador | `google/gemini-3.5-flash-lite` | 0,30 / 2,50 | low | contexto grande e bom em ler trechos do RAG e citar |
+   | Operador | `openai/gpt-6-luna` | 0,10 / 0,50 | low | muito barato e confiável em tool calling estruturado |
    | Revisor | `anthropic/claude-haiku-5.5` | 0,10 / 0,50 | low | revisão crítica criteriosa, outro "olhar" (outra família de modelo) |
 
-   Preços lidos da API `/models` do OpenRouter em 17/12/2026. Podem mudar. O painel mostra o preço atual.
+   Preços, contexto e efforts lidos de `GET /api/v1/models` em 17/12/2026, já com a chave real. Os
+   preços podem mudar, e o painel sempre mostra o atual. A primeira versão desta tabela trazia preços
+   estimados e o Maestro em `medium`. O catálogo real mostrou que o DeepSeek V4.1 Flash só aceita
+   `none/low/high/max`. Como o harness só envia um effort aceito, o `medium` era descartado e o modelo
+   usava o padrão `high`, que é mais caro. Por isso a semente passou para `low`. Os quatro modelos listam
+   `tools` em `supported_parameters`. O catálogo fixo do modo `scripted` (`catalog::scripted_models`)
+   copia esses valores.
 3. **JEV no orquestrador (Strategy `AgentRouter`):** antes de delegar, o Maestro pergunta ao JEV um
    `choice` entre os agentes delegáveis (critérios = descrição de cada agente). Se a confiança for
    baixa ou o JEV falhar, o roteamento cai para o próprio LLM do Maestro (tool `delegate_to_agent`).
@@ -47,8 +53,27 @@ relatório: JEV × LLM no roteamento (acerto, latência, custo).
 (`usage.cost`). Trocar modelo/provedor sem deploy. (−) Modelos diferentes se comportam diferente
 com tools: por isso o painel só oferece modelos com `tools` e o harness valida toda entrada de tool.
 (−) Os parâmetros de effort variam por modelo: o harness só envia `reasoning.effort` se o modelo
-aceitar aquele valor. (−) O endpoint exato de *decisões* do JEV via OpenRouter será confirmado na
-fase 1. Se não houver, usamos a API do JEV diretamente (exige chave própria da TypeSafe).
+aceitar aquele valor. (−) O `typesafe/jev-router` ("Automático") escolhe modelos mais caros: no run real, escolheu
+`google/gemini-4-neon` e o pedido custou ~43× o mesmo pedido no GPT-6 Luna. É uma opção, não o padrão.
+
+**Confirmado com a chave real (17/12/2026)** (evidência em `docs/evidencias/runs-reais/`).
+- **O que:** o JEV é um modelo de *decisões* e **não** usa `/chat/completions`. Nesse endpoint, o OpenRouter
+  responde 400 "Use the /api/v1/decisions endpoint instead". O formato certo é
+  `POST {base}/decisions` com
+  `{"model":"~typesafe/jev-latest","state":"<tarefa>","questions":{"agent":{"type":"choice","instructions":"Qual agente deve executar esta tarefa?","criteria":{"<slug>":"<descrição>"}}}}`.
+  A resposta traz `answers.agent = {type:"choice", choice, probabilities:{slug: p}, confidence}`, ou então
+  `{type:"refusal"}`, além de `usage = {input_tokens, output_tokens, cost}`. O modelo servido foi
+  `typesafe/jev-1.16-20261216`, pelo provedor `TypeSafe`.
+- **Custo real:** de US$ 0,0000072 a 0,0000095 por decisão (≈ 345–390 tokens de entrada), ou seja, menos
+  de 3% do custo de uma chamada do Maestro.
+- **Como o código usa:** `jev_request` monta o corpo e `read_jev_choice` lê `answers.agent`. A probabilidade
+  é `probabilities[choice]`, ou `confidence` se faltar. Recusa, erro HTTP (a mensagem vai junto no
+  motivo), opção inválida ou confiança abaixo de `JEV_MIN_CONFIDENCE` → fallback para o LLM do Maestro.
+  A `usage` do JEV (e a da pergunta extra ao LLM, quando houver) é **somada ao run pai sem contar
+  iteração** e aparece no step `routing` (`cost_usd`).
+- **Por que assim:** o custo do roteamento faz parte do custo do pedido. Deixá-lo de fora escondia
+  justamente a comparação JEV × LLM que este ADR propõe. Contar o roteamento como iteração mudaria o
+  sentido do limite do loop, que conta voltas do agente, não decisões auxiliares.
 
 **Alternativas.** API da Anthropic direta (descartada pelo usuário), LiteLLM self-hosted (mais um
 serviço), um único modelo para todos (não atende o pedido de modelos por agente).

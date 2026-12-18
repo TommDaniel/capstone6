@@ -1,0 +1,222 @@
+{
+    "id": 2405,
+    "agent_id": 2,
+    "agent_slug": "pesquisador",
+    "parent_run_id": null,
+    "previous_run_id": null,
+    "trigger": "manual",
+    "mode": "loop",
+    "status": "succeeded",
+    "input": "Pela política de plantão, em quanto tempo preciso responder a um incidente P2 e quantos dias de folga o plantão rende?",
+    "output": "Com base na **Política de plantão da Colmeia**:\n\n* **Tempo de resposta para incidente P2:** Você deve responder em até **2 horas**. (Incidentes P1 exigem resposta em até 15 minutos, enquanto P3 entram na fila normal para o próximo dia útil).\n* **Dias de folga:** Cada semana de plantão rende **1 dia de folga compensatória**, que deve ser usada em até 30 dias.\n\n*Fonte: Política de plantão da Colmeia (documento `docs/evidencias/runs-reais`).*",
+    "error": null,
+    "limit_hit": null,
+    "iterations": 2,
+    "tokens_in": 1387,
+    "tokens_out": 148,
+    "cost_usd": 0.000787,
+    "started_at": "2026-12-18T01:49:02.710991Z",
+    "finished_at": "2026-12-18T01:49:05.612645Z",
+    "created_at": "2026-12-18T01:49:02.37753Z",
+    "steps": [
+        {
+            "id": 18744,
+            "run_id": 2405,
+            "seq": 1,
+            "kind": "input",
+            "payload": {
+                "mode": "loop",
+                "text": "Pela política de plantão, em quanto tempo preciso responder a um incidente P2 e quantos dias de folga o plantão rende?",
+                "summary": "Pedido recebido: Pela política de plantão, em quanto tempo preciso responder a um incidente P2 e…",
+                "trigger": "manual"
+            },
+            "duration_ms": null,
+            "created_at": "2026-12-18T01:49:02.713251Z"
+        },
+        {
+            "id": 18745,
+            "run_id": 2405,
+            "seq": 2,
+            "kind": "guardrail",
+            "payload": {
+                "stage": "input",
+                "reason": null,
+                "summary": "Guardrails de entrada: tudo certo",
+                "verdict": "pass",
+                "guardrail": "max_length,secrets,prompt_injection,pii"
+            },
+            "duration_ms": null,
+            "created_at": "2026-12-18T01:49:02.715093Z"
+        },
+        {
+            "id": 18746,
+            "run_id": 2405,
+            "seq": 3,
+            "kind": "memory",
+            "payload": {
+                "items": [
+                    "O deploy de produção acontece às sextas-feiras"
+                ],
+                "summary": "Memória: 1 fato(s) lembrado(s): O deploy de produção acontece às sextas-feiras",
+                "operation": "recall"
+            },
+            "duration_ms": null,
+            "created_at": "2026-12-18T01:49:02.739775Z"
+        },
+        {
+            "id": 18747,
+            "run_id": 2405,
+            "seq": 4,
+            "kind": "llm_call",
+            "payload": {
+                "model": "google/gemini-3.5-flash-lite",
+                "effort": "low",
+                "content": null,
+                "summary": "LLM (iteração 1) pediu: search_knowledge",
+                "cost_usd": 0.0002266,
+                "provider": "Google",
+                "iteration": 1,
+                "tokens_in": 547,
+                "tokens_out": 25,
+                "tool_calls": [
+                    {
+                        "id": "call_15675226768094234586",
+                        "name": "search_knowledge",
+                        "arguments": {
+                            "query": "plantão incidente P2 folga tempo de resposta"
+                        }
+                    }
+                ],
+                "finish_reason": "tool_calls"
+            },
+            "duration_ms": 1372,
+            "created_at": "2026-12-18T01:49:04.115587Z"
+        },
+        {
+            "id": 18748,
+            "run_id": 2405,
+            "seq": 5,
+            "kind": "tool_call",
+            "payload": {
+                "tool": "search_knowledge",
+                "summary": "Chamando search_knowledge",
+                "arguments": {
+                    "query": "plantão incidente P2 folga tempo de resposta"
+                },
+                "is_sensitive": false,
+                "tool_call_id": "call_15675226768094234586"
+            },
+            "duration_ms": null,
+            "created_at": "2026-12-18T01:49:04.11725Z"
+        },
+        {
+            "id": 18749,
+            "run_id": 2405,
+            "seq": 6,
+            "kind": "retrieval",
+            "payload": {
+                "hits": [
+                    {
+                        "score": 0.754,
+                        "excerpt": "Política de plantão da equipe Colmeia. O plantão dura 7 dias e começa toda segunda-feira às 9h. Quem está de plantão deve responder a incidentes P1 em até 15 minutos e a incidentes P2 em até 2 horas.…",
+                        "chunk_id": 529,
+                        "document": "Política de plantão da Colmeia (evidência real)"
+                    },
+                    {
+                        "score": 0.355,
+                        "excerpt": "Política de reembolso da Colmeia. O prazo para pedir reembolso é de 30 dias corridos a partir da compra. O pedido é feito pelo portal do cliente e o dinheiro volta em até 5 dias úteis. Deploys de prod…",
+                        "chunk_id": 2,
+                        "document": "Política de reembolso"
+                    }
+                ],
+                "query": "plantão incidente P2 folga tempo de resposta",
+                "summary": "RAG: 2 trecho(s) para \"plantão incidente P2 folga tempo de resp…\" (melhor: Política de plantão da Colmeia (evidência real), score 0.75)"
+            },
+            "duration_ms": null,
+            "created_at": "2026-12-18T01:49:04.136304Z"
+        },
+        {
+            "id": 18750,
+            "run_id": 2405,
+            "seq": 7,
+            "kind": "tool_result",
+            "payload": {
+                "ok": true,
+                "tool": "search_knowledge",
+                "output": {
+                    "hits": [
+                        {
+                            "score": 0.754,
+                            "source": "docs/evidencias/runs-reais",
+                            "excerpt": "Política de plantão da equipe Colmeia. O plantão dura 7 dias e começa toda segunda-feira às 9h. Quem está de plantão deve responder a incidentes P1 em até 15 minutos e a incidentes P2 em até 2 horas. Incidentes P3 entram na fila normal e são tratados no próximo dia útil. A troca de plantão é registrada no canal #plantao com pelo menos 48 horas de antecedência. Cada plantão rende 1 dia de folga compensatória, a ser usada em até 30 dias.",
+                            "chunk_id": 529,
+                            "document": "Política de plantão da Colmeia (evidência real)"
+                        },
+                        {
+                            "score": 0.355,
+                            "source": "politica-reembolso.md",
+                            "excerpt": "Política de reembolso da Colmeia.\n\nO prazo para pedir reembolso é de 30 dias corridos a partir da compra. O pedido é feito pelo portal do cliente e o dinheiro volta em até 5 dias úteis.\n\nDeploys de produção acontecem às terças e quintas, com aprovação do time de plataforma.",
+                            "chunk_id": 2,
+                            "document": "Política de reembolso"
+                        }
+                    ],
+                    "query": "plantão incidente P2 folga tempo de resposta"
+                },
+                "summary": "search_knowledge ok: {\"query\":\"plantão incidente P2 folga tempo de resposta\",\"hits\":[{\"docu…",
+                "truncated": false,
+                "tool_call_id": "call_15675226768094234586"
+            },
+            "duration_ms": 19,
+            "created_at": "2026-12-18T01:49:04.138272Z"
+        },
+        {
+            "id": 18751,
+            "run_id": 2405,
+            "seq": 8,
+            "kind": "llm_call",
+            "payload": {
+                "model": "google/gemini-3.5-flash-lite",
+                "effort": "low",
+                "content": "Com base na **Política de plantão da Colmeia**:\n\n* **Tempo de resposta para incidente P2:** Você deve responder em até **2 horas**. (Incidentes P1 exigem resposta em até 15 minutos, enquanto P3 entram na fila normal para o próximo dia útil).\n* **Dias de folga:** Cada semana de plantão rende **1 dia de folga compensatória**, que deve ser usada em até 30 dias.\n\n*Fonte: Política de plantão da Colmeia (documento `docs/evidencias/runs-reais`).*",
+                "summary": "LLM (iteração 2) respondeu: Com base na **Política de plantão da Colmeia**: * **Tempo de resposta…",
+                "cost_usd": 0.0005595,
+                "provider": "Google",
+                "iteration": 2,
+                "tokens_in": 840,
+                "tokens_out": 123,
+                "tool_calls": [],
+                "finish_reason": "stop"
+            },
+            "duration_ms": 1464,
+            "created_at": "2026-12-18T01:49:05.605247Z"
+        },
+        {
+            "id": 18752,
+            "run_id": 2405,
+            "seq": 9,
+            "kind": "guardrail",
+            "payload": {
+                "stage": "output",
+                "reason": null,
+                "summary": "Guardrails de saída: tudo certo",
+                "verdict": "pass",
+                "guardrail": "pii,secrets,url_allowlist"
+            },
+            "duration_ms": null,
+            "created_at": "2026-12-18T01:49:05.607223Z"
+        },
+        {
+            "id": 18753,
+            "run_id": 2405,
+            "seq": 10,
+            "kind": "output",
+            "payload": {
+                "text": "Com base na **Política de plantão da Colmeia**:\n\n* **Tempo de resposta para incidente P2:** Você deve responder em até **2 horas**. (Incidentes P1 exigem resposta em até 15 minutos, enquanto P3 entram na fila normal para o próximo dia útil).\n* **Dias de folga:** Cada semana de plantão rende **1 dia de folga compensatória**, que deve ser usada em até 30 dias.\n\n*Fonte: Política de plantão da Colmeia (documento `docs/evidencias/runs-reais`).*",
+                "summary": "Resposta final: Com base na **Política de plantão da Colmeia**: * **Tempo de resposta para incid…"
+            },
+            "duration_ms": null,
+            "created_at": "2026-12-18T01:49:05.60913Z"
+        }
+    ],
+    "children": []
+}

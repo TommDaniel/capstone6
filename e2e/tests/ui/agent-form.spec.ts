@@ -44,11 +44,13 @@ test("critério criar agentes: formulário com combobox de modelo e effort filtr
   await expect(page.getByRole("combobox", { name: "Modelo" })).toHaveValue(/Automático \(JEV Router\)/);
   await expect(effortOptions(page)).toHaveCount(7); // JEV: null = todos
   await chooseModel(page, /^DeepSeek V4\.1 Flash/);
-  await expect(effortOptions(page)).toHaveCount(3);
-  await expect(page.getByRole("radio", { name: "mínimo" })).toHaveCount(0);
-  await chooseModel(page, /^GPT-6 Luna/);
+  // efforts reais do GET /models (17/12/2026): DeepSeek aceita none/low/high/max (sem "médio")
   await expect(effortOptions(page)).toHaveCount(4);
-  await pick(page.getByRole("radio", { name: "mínimo" }));
+  await expect(page.getByRole("radio", { name: "médio" })).toHaveCount(0);
+  await chooseModel(page, /^GPT-6 Luna/);
+  await expect(effortOptions(page)).toHaveCount(6);
+  await expect(page.getByRole("radio", { name: "mínimo" })).toHaveCount(0);
+  await pick(page.getByRole("radio", { name: "sem raciocínio" }));
 
   // busca no combobox filtra a lista
   await page.getByRole("combobox", { name: "Modelo" }).fill("gemini");
@@ -56,7 +58,7 @@ test("critério criar agentes: formulário com combobox de modelo e effort filtr
   await page.getByRole("combobox", { name: "Modelo" }).press("Escape");
   // Esc fecha a lista e volta a mostrar o modelo escolhido (a busca não troca a escolha)
   await expect(page.getByRole("combobox", { name: "Modelo" })).toHaveValue("openai/gpt-6-luna");
-  await expect(page.getByRole("radio", { name: "mínimo" })).toBeChecked();
+  await expect(page.getByRole("radio", { name: "sem raciocínio" })).toBeChecked();
 
   await pick(page.getByRole("group", { name: "Priorizar" }).getByRole("radio", { name: "Menor preço" }));
   await page.getByRole("button", { name: "Criar agente" }).click();
@@ -64,7 +66,7 @@ test("critério criar agentes: formulário com combobox de modelo e effort filtr
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
   const slug = slugFromUrl(page);
   const saved = await (await page.request.get(`${API_URL}/api/agents/${slug}`, { headers: JSON_HEADERS })).json();
-  expect(saved).toMatchObject({ name, model: "openai/gpt-6-luna", effort: "minimal", tools: ["calculator"], is_seed: false, provider_prefs: { sort: "price" } });
+  expect(saved).toMatchObject({ name, model: "openai/gpt-6-luna", effort: "none", tools: ["calculator"], is_seed: false, provider_prefs: { sort: "price" } });
 
   await openPage(page, "/agentes", "Agentes");
   await expect(page.getByRole("list", { name: "Agentes" }).getByRole("article", { name })).toBeVisible();
@@ -134,7 +136,7 @@ test("critério um modelo por agente: editar semente deixa campos do código só
     // runtime continua editável
     await expect(form.getByRole("combobox", { name: "Modelo" })).toBeEditable();
 
-    await pick(form.getByRole("group", { name: "Effort (raciocínio)" }).getByRole("radio", { name: seed.label }));
+    await pick(form.getByRole("group", { name: "Effort (raciocínio)" }).getByRole("radio", { name: seed.label, exact: true }));
     await expect(page.getByText("Alterações não salvas")).toBeVisible();
     await page.getByRole("button", { name: "Salvar alterações" }).click();
 

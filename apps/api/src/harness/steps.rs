@@ -69,6 +69,7 @@ pub enum StepPayload {
         confidence: Option<f64>,
         options: Vec<String>,
         fallback_reason: Option<String>,
+        cost_usd: f64,
     },
     Approval {
         summary: String,
