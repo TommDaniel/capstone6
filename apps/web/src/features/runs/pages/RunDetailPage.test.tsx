@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { installMockEventSource } from "@/test/eventSource";
-import { makeApproval, makeRunWithSteps, seedAgents, typedSteps } from "@/test/fixtures";
+import { makeApproval, makeRun, makeRunWithSteps, seedAgents, typedSteps } from "@/test/fixtures";
 import { mockFetch, nth, renderRoute, sentRequests } from "@/test/render";
 
 function serve() {
@@ -90,5 +90,44 @@ describe("detalhe do run ao vivo (fase 2)", () => {
     expect(within(card).queryByRole("link", { name: /run #42/i })).not.toBeInTheDocument();
     await userEvent.click(within(card).getByRole("button", { name: "Aprovar" }));
     await waitFor(() => expect(sentRequests(spy, "POST")).toEqual([{ path: "/api/approvals/9/approve", body: {} }]));
+  });
+});
+
+describe("conversa encadeada (memória soft, fase 3)", () => {
+  it("run terminado tem o compositor: valida, posta previous_run_id e abre o run novo", async () => {
+    const spy = mockFetch((url, request) => {
+      if (url.pathname === "/api/runs/42") return { body: makeRunWithSteps() };
+      if (url.pathname === "/api/runs" && request.method === "POST") return { status: 202, body: makeRun({ id: 50, status: "queued", previous_run_id: 42, output: null }) };
+      if (url.pathname === "/api/runs/50") return { body: makeRunWithSteps({ id: 50, status: "succeeded", previous_run_id: 42, input: "E se forem 3000 req/s?", output: "20 réplicas.", children: [] }) };
+      if (url.pathname === "/api/agents/maestro") return { body: seedAgents[0] };
+      return undefined;
+    });
+    const { router } = renderRoute("/runs/42");
+    const composer = await screen.findByRole("region", { name: "Continuar conversa" });
+    await userEvent.click(within(composer).getByRole("button", { name: "Continuar conversa" }));
+    expect(within(composer).getByText("Escreva a próxima mensagem.")).toBeInTheDocument();
+    await userEvent.type(within(composer).getByRole("textbox", { name: "Próxima mensagem para Maestro" }), "E se forem 3000 req/s?");
+    await userEvent.click(within(composer).getByRole("button", { name: "Continuar conversa" }));
+    await waitFor(() => expect(sentRequests(spy, "POST")).toEqual([{ path: "/api/runs", body: { agent_slug: "maestro", input: "E se forem 3000 req/s?", previous_run_id: 42 } }]));
+    expect(await screen.findByRole("heading", { level: 1, name: "Run #50" })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe("/runs/50");
+
+    const thread = screen.getByRole("region", { name: "Conversa anterior" });
+    expect(within(thread).getByRole("link", { name: /continua o run #42/i })).toHaveAttribute("href", "/runs/42");
+    expect(await within(thread).findByText(/8 réplicas \(1200/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Run anterior da conversa #42" })).toHaveAttribute("href", "/runs/42");
+  });
+
+  it("run ativo não mostra o compositor", async () => {
+    installMockEventSource();
+    mockFetch((url) => {
+      if (url.pathname === "/api/runs/42") return { body: makeRunWithSteps({ status: "running", output: null, finished_at: null, children: [] }) };
+      if (url.pathname === "/api/agents/maestro") return { body: seedAgents[0] };
+      if (url.pathname === "/api/approvals") return { body: [] };
+      return undefined;
+    });
+    renderRoute("/runs/42");
+    await screen.findByRole("heading", { level: 1, name: "Run #42" });
+    expect(screen.queryByRole("region", { name: "Continuar conversa" })).not.toBeInTheDocument();
   });
 });

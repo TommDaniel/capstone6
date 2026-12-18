@@ -84,6 +84,11 @@ export function RunFacts({ run }: { run: RunWithSteps }) {
             <Link to={`/runs/${run.parent_run_id}`} className="font-mono text-honey underline-offset-4 hover:underline">#{run.parent_run_id}</Link>
           </Fact>
         ) : null}
+        {run.previous_run_id ? (
+          <Fact term="Continua">
+            <Link to={`/runs/${run.previous_run_id}`} aria-label={`Run anterior da conversa #${run.previous_run_id}`} className="font-mono text-honey underline-offset-4 hover:underline">#{run.previous_run_id}</Link>
+          </Fact>
+        ) : null}
         <Fact term="Criado">{formatDateTime(run.created_at)}</Fact>
         {run.finished_at ? <Fact term="Terminou">{formatDateTime(run.finished_at)}</Fact> : null}
       </dl>

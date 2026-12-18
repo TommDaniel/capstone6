@@ -85,12 +85,38 @@ describe("StepDetail: renderização por kind", () => {
     expect(screen.getByText("O resultado é 87.")).toBeInTheDocument();
   });
 
-  it("retrieval e memory listam trechos e itens", () => {
-    show(makeStep(3, "retrieval", { summary: "achou", query: "deploy", hits: [{ document: "guia.md", chunk_id: 1, score: 0.82, excerpt: "Use docker compose" }] }));
-    expect(screen.getByText("guia.md")).toBeInTheDocument();
-    expect(screen.getByText("82%")).toBeInTheDocument();
+  it("retrieval mostra a consulta, cada trecho com score (meter), documento e termos destacados", () => {
+    show(makeStep(3, "retrieval", {
+      summary: "achou 2 trechos",
+      query: "como fazer deploy",
+      hits: [
+        { document: "guia.md", chunk_id: 1, score: 0.82, excerpt: "Use docker compose para o deploy." },
+        { document: "faq.md", chunk_id: 9, score: 0.4, excerpt: "Outra coisa." },
+      ],
+    }));
+    expect(screen.getByText("como fazer deploy")).toBeInTheDocument();
+    const hits = screen.getByRole("list", { name: "Trechos encontrados" });
+    expect(within(hits).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(hits).getByText("guia.md")).toBeInTheDocument();
+    expect(within(hits).getByRole("meter", { name: "Similaridade do trecho 1" })).toHaveAttribute("aria-valuenow", "82");
+    expect(within(hits).getByText("82%")).toBeInTheDocument();
+    expect(hits.querySelector("mark")).toHaveTextContent("deploy");
+    show(makeStep(4, "retrieval", { summary: "nada", query: "x", hits: [] }));
+    expect(screen.getByText(/nenhum trecho passou do limiar/i)).toBeInTheDocument();
+  });
+
+  it("memory mostra a operação e os itens (recall, remember, soft_window)", () => {
     show(makeStep(4, "memory", { summary: "lembrou", operation: "recall", items: ["prefere respostas curtas"] }));
-    expect(screen.getByText("prefere respostas curtas")).toBeInTheDocument();
+    expect(screen.getByText("lembrou")).toBeInTheDocument();
+    expect(within(screen.getByRole("list", { name: "Fatos lembrados" })).getByText("prefere respostas curtas")).toBeInTheDocument();
+    show(makeStep(5, "memory", { summary: "guardou", operation: "remember", items: ["deploy às terças"] }));
+    expect(screen.getByRole("list", { name: "Fatos guardados" })).toBeInTheDocument();
+    const window = Array.from({ length: 8 }, (_, index) => `troca ${index + 1}`);
+    show(makeStep(6, "memory", { summary: "janela", operation: "soft_window", items: window }));
+    const turns = screen.getByRole("list", { name: "Trocas anteriores" });
+    expect(turns.tagName).toBe("OL");
+    expect(within(turns).getAllByRole("listitem")).toHaveLength(6);
+    expect(screen.getByText("e mais 2 no payload")).toBeInTheDocument();
   });
 
   it("payload antigo (sem summary) não renderiza detalhe", () => {

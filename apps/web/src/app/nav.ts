@@ -12,7 +12,7 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/agentes", label: "Agentes", icon: Bot },
   { to: "/runs", label: "Runs", icon: Waypoints },
   { to: "/aprovacoes", label: "Aprovações", icon: Hand },
-  { to: "/conhecimento", label: "Conhecimento", icon: Library, soon: true },
+  { to: "/conhecimento", label: "Conhecimento", icon: Library },
 ];
 
 export function sectionFor(pathname: string): NavItem | undefined {

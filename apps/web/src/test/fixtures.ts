@@ -1,5 +1,5 @@
 /** Dados SINTÉTICOS de teste (não são runs reais). Espelham os agentes semente de docs/CONTEXTO.md. */
-import type { Agent, Approval, ModelInfo, Paginated, Run, RunStep, RunWithSteps, StepKind, StepPayloads, ToolInfo, TypedRunStep } from "@colmeia/contracts";
+import type { Agent, Approval, KnowledgeDocument, KnowledgeHit, Memory, ModelInfo, Paginated, Run, RunStep, RunWithSteps, StepKind, StepPayloads, ToolInfo, TypedRunStep } from "@colmeia/contracts";
 
 const NOW = "2026-12-17T12:00:00Z";
 
@@ -73,6 +73,7 @@ export function makeRun(overrides: Partial<Run> = {}): Run {
     agent_id: 1,
     agent_slug: "maestro",
     parent_run_id: null,
+    previous_run_id: null,
     trigger: "manual",
     mode: "loop",
     status: "succeeded",
@@ -183,3 +184,25 @@ export const modelCatalog: ModelInfo[] = [
   { id: "typesafe/jev-router", name: "JEV Router", context_length: 200_000, price_in_per_m: 0.02, price_out_per_m: 0, supported_efforts: null, supports_tools: true },
   { id: "deepseek/deepseek-v4.1-flash", name: "DeepSeek V4.1 Flash", context_length: 64_000, price_in_per_m: 0.11, price_out_per_m: 0.34, supported_efforts: ["none", "high"], supports_tools: true },
 ];
+
+/* ───────────── Fase 3: conhecimento e memória (sintéticos) ───────────── */
+
+export function makeDocument(overrides: Partial<KnowledgeDocument> = {}): KnowledgeDocument {
+  return { id: 1, title: "Manual de deploy", source: "docs/deploy.md", chars: 12_480, chunks_count: 7, created_at: NOW, ...overrides };
+}
+
+export function makeHit(overrides: Partial<KnowledgeHit> = {}): KnowledgeHit {
+  return {
+    document_id: 1,
+    document: "Manual de deploy",
+    source: "docs/deploy.md",
+    chunk_id: 12,
+    score: 0.83,
+    excerpt: "O deploy de produção roda às terças, depois da janela de configuração.",
+    ...overrides,
+  };
+}
+
+export function makeMemory(overrides: Partial<Memory> = {}): Memory {
+  return { id: 1, agent_slug: "pesquisador", content: "O time prefere respostas com link do runbook.", source_run_id: 42, created_at: NOW, ...overrides };
+}

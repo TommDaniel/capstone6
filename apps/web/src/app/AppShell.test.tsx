@@ -8,7 +8,7 @@ describe("app shell", () => {
     renderRoute("/aprovacoes");
     const navs = await screen.findAllByRole("navigation", { name: "Principal" });
     const links = within(nth(navs, 0)).getAllByRole("link");
-    expect(links.map((l) => l.textContent)).toEqual(["Agentes", "Runs", "Aprovações", "Conhecimentoem breve"]);
+    expect(links.map((l) => l.textContent)).toEqual(["Agentes", "Runs", "Aprovações", "Conhecimento"]);
     expect(within(nth(navs, 0)).getByRole("link", { name: /aprovações/i })).toHaveAttribute("aria-current", "page");
     expect(await screen.findByRole("heading", { level: 1, name: "Aprovações" })).toBeInTheDocument();
   });

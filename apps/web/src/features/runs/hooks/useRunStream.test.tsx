@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import type { RunWithSteps } from "@colmeia/contracts";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { act, renderHook } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { makeRun, makeRunWithSteps, makeStep } from "@/test/fixtures";
 import { installMockEventSource, MockEventSource } from "@/test/eventSource";
 import { createTestQueryClient } from "@/test/render";
 import { runKeys } from "../api";
+import { isActiveStatus } from "../status";
+import { useRun } from "./useRun";
 import { MAX_RECONNECTS, useRunStream } from "./useRunStream";
 
 function setup(run: RunWithSteps = makeRunWithSteps({ status: "running", steps: [makeStep(1, "input", { text: "oi" })] })) {
@@ -48,6 +50,35 @@ describe("useRunStream", () => {
     expect(source.readyState).toBe(MockEventSource.CLOSED);
     expect(cached()?.status).toBe("succeeded");
     expect(cached()?.cost_usd).toBe(0.5);
+  });
+
+  it("status final sem done (a tela desliga o SSE ao ver o status): ainda busca o run final com a resposta", async () => {
+    // Regressão (QA fase 3): o servidor manda `status` e `done` em sequência; ao aplicar o `status`
+    // terminal a página passa `enabled: false`, o efeito fecha o EventSource e o `done` se perde.
+    // Sem refetch, a tela ficava com "Este run terminou sem resposta" num run Concluído.
+    installMockEventSource();
+    const running = makeRunWithSteps({ status: "running", steps: [makeStep(1, "input", { text: "oi" })] });
+    const final = makeRunWithSteps({ status: "succeeded", output: "resposta final", steps: [makeStep(1, "input", { text: "oi" })] });
+    let server = running;
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify(server), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const client = createTestQueryClient();
+    const cached = () => client.getQueryData<RunWithSteps>(runKeys.detail(42));
+    // como a RunDetailPage: useRun observa o detalhe e o SSE só fica ligado enquanto o run está ativo
+    const wrapper = ({ children }: { children: ReactNode }) => <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+    renderHook(() => {
+      const query = useRun(42);
+      return useRunStream(42, { enabled: isActiveStatus(query.data?.status) });
+    }, { wrapper });
+    await waitFor(() => expect(cached()?.status).toBe("running"));
+    server = final; // o worker terminou: o GET agora traz a resposta
+    const source = MockEventSource.latest();
+    act(() => source.open());
+    act(() => source.emit("status", { run_id: 42, status: "succeeded" }));
+    // a tela re-renderiza com o status final e desliga o SSE antes do `done` chegar (tarefas separadas)
+    await waitFor(() => expect(source.readyState).toBe(MockEventSource.CLOSED));
+    act(() => source.emit("done", { type: "done", run: makeRun({ status: "succeeded", output: "resposta final" }) })); // já fechado: perdido
+    await waitFor(() => expect(cached()?.output).toBe("resposta final"));
   });
 
   it("reconecta com espera e desiste para o polling depois de várias falhas", () => {

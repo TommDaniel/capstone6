@@ -1,6 +1,10 @@
 import "@testing-library/jest-dom/vitest";
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach } from "vitest";
+
+// As rotas carregam sob demanda (lazy): com a CPU cheia (turbo compilando o Rust em paralelo) o
+// primeiro `findBy*` passava de 1 s (padrão) e falhava sem bug real. 5 s tira a intermitência.
+configure({ asyncUtilTimeout: 5000 });
 
 afterEach(() => {
   cleanup();

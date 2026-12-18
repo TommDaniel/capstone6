@@ -3,6 +3,7 @@ import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import type { RunEvent, RunWithSteps } from "@colmeia/contracts";
 import { runEventsUrl, runKeys } from "../api";
 import { applyRunEvent, toRunEvent } from "../stream";
+import { isActiveStatus } from "../status";
 
 /**
  * - `idle`: run parado ou terminado, nada para ouvir.
@@ -72,6 +73,9 @@ export function useRunStream(id: number | undefined, { enabled }: { enabled: boo
       const event = toRunEvent(message.type, message.data);
       if (!event) return;
       applyToCache(connection, event);
+      // Status final: a página desliga o SSE ao re-renderizar e o `done` (que vem logo depois) pode se
+      // perder. Buscar o run final já aqui garante a resposta e os números oficiais na tela.
+      if (event.type === "status" && !isActiveStatus(event.status)) finish(connection);
       if (event.type !== "done") return;
       source?.close();
       publish(connection, "closed");

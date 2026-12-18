@@ -11,6 +11,8 @@ import { ErrorState } from "@/ui/ErrorState";
 import { PageHeader } from "@/ui/PageHeader";
 import { LoadingRegion, Skeleton } from "@/ui/Skeleton";
 import { Button } from "@/ui/Button";
+import { ContinueConversation } from "../components/ContinueConversation";
+import { ConversationThread } from "../components/ConversationThread";
 import { RunApprovals } from "../components/RunApprovals";
 import { RunFacts, RunIO, RunMetrics } from "../components/RunOverview";
 import { RunStatusBadge } from "../components/RunStatusBadge";
@@ -47,7 +49,8 @@ export function RunDetailPage() {
       </>
     );
   }
-  return <RunDetailView run={query.data} stream={stream} />;
+  // `key`: trocar de run (filho, continuação) recomeça a tela (linha do tempo, compositor).
+  return <RunDetailView key={query.data.id} run={query.data} stream={stream} />;
 }
 
 function RunDetailView({ run, stream }: { run: RunWithSteps; stream: StreamState }) {
@@ -55,6 +58,7 @@ function RunDetailView({ run, stream }: { run: RunWithSteps; stream: StreamState
   const maxIterations = agent.data?.max_iterations ?? HARD_ITERATION_CAP;
   const live = STATUS_META[run.status].active;
   const elapsed = useElapsed(run.started_at, run.finished_at, live);
+  const agentName = agent.data?.name ?? run.agent_slug;
   return (
     <>
       <PageHeader
@@ -68,7 +72,7 @@ function RunDetailView({ run, stream }: { run: RunWithSteps; stream: StreamState
         }
         description={
           <span>
-            {agent.data?.name ?? run.agent_slug} · {TRIGGER_LABEL[run.trigger]} · iniciado {formatRelative(run.created_at)}
+            {agentName} · {TRIGGER_LABEL[run.trigger]} · iniciado {formatRelative(run.created_at)}
           </span>
         }
         actions={live ? <CancelRunButton id={run.id} /> : null}
@@ -77,7 +81,9 @@ function RunDetailView({ run, stream }: { run: RunWithSteps; stream: StreamState
       <RunMetrics run={run} maxIterations={maxIterations} durationMs={elapsed} />
       <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-4">
+          {run.previous_run_id ? <PreviousRun id={run.previous_run_id} agentName={agentName} /> : null}
           <RunIO run={run} />
+          {live ? null : <ContinueConversation run={run} agentName={agentName} />}
           <SectionCard heading="Passos do harness" aside={<span className="font-mono text-xs text-ink-faint tabular-nums">{run.steps.length} steps</span>}>
             {run.steps.length === 0 ? (
               <p className="text-sm text-ink-faint">Nenhum step gravado ainda.</p>
@@ -93,6 +99,11 @@ function RunDetailView({ run, stream }: { run: RunWithSteps; stream: StreamState
       </div>
     </>
   );
+}
+
+function PreviousRun({ id, agentName }: { id: number; agentName: string }) {
+  const previous = useRun(id);
+  return <ConversationThread previousId={id} previous={previous.data} loading={previous.isPending && previous.fetchStatus !== "idle"} agentName={agentName} />;
 }
 
 function CancelRunButton({ id }: { id: number }) {

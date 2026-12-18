@@ -41,8 +41,11 @@ export function mockFetch(respond: Responder) {
     if (url.pathname === "/api/health") return new Response("", { status: 200 });
     const request = { method: init?.method ?? "GET", body: parseBody(init) };
     const result = respond(url, request) ?? { status: 404, body: { message: "Não encontrado" } };
-    return new Response(result.body === undefined ? "" : JSON.stringify(result.body), {
-      status: result.status ?? 200,
+    const status = result.status ?? 200;
+    // 204/205/304 não podem ter corpo (o construtor de Response lança erro).
+    const bodyless = status === 204 || status === 205 || status === 304;
+    return new Response(bodyless || result.body === undefined ? null : JSON.stringify(result.body), {
+      status,
       headers: { "Content-Type": "application/json" },
     });
   });

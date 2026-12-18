@@ -6,7 +6,8 @@ import { GuardrailDetail } from "./GuardrailDetail";
 import { HandoffDetail } from "./HandoffDetail";
 import { LlmCallDetail } from "./LlmCallDetail";
 import { RoutingDetail } from "./RoutingDetail";
-import { ErrorDetail, InputDetail, MemoryDetail, OutputDetail, RetrievalDetail } from "./TextDetail";
+import { MemoryDetail, RetrievalDetail } from "./KnowledgeDetail";
+import { ErrorDetail, InputDetail, OutputDetail } from "./TextDetail";
 import { ToolCallDetail, ToolResultDetail } from "./ToolDetail";
 
 type DetailRenderers = { [K in StepKind]: ComponentType<{ payload: StepPayloads[K] }> };

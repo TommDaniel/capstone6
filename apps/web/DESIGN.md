@@ -103,6 +103,12 @@ Fase 2: `Dialog` (`<dialog>` nativo, entrada `animate-dialog-in`), `Field`/`Fiel
 (radios nativos), `Checkbox`, `TagInput` e o utilitário `field-control` (`index.css`) para todo input,
 select e textarea. Botão ganhou a variante `danger` (ember) para ações destrutivas. A confiança do JEV é
 uma barra de mel com o número ao lado (`meter`), nunca só a barra.
+Fase 3: `ScoreMeter` (similaridade de um trecho do RAG: barra de **sálvia** + número, `meter` de verdade) e
+`Highlighted` (termos da consulta em `<mark>` com fundo de mel 30%, comparação sem acento). Itens recém-criados
+(documento ingerido, fato lembrado) usam `animate-fresh` (acende em mel e apaga em 2,4 s; em reduced-motion some
+na hora, e o selo "novo"/o aviso de status continuam dizendo o que mudou). No documento, a célula de favo carrega
+o **número de trechos**; na memória, cada fato é uma célula pequena de sálvia. A conversa encadeada usa borda
+**tracejada** (o que veio antes, não é este run) ligada ao "Pedido" por um fio tracejado.
 Todo controle interativo tem: padrão, hover, foco visível (anel de mel 2px com offset), ativo,
 desabilitado e, quando aplica, carregando.
 

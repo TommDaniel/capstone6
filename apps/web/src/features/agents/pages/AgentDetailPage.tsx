@@ -11,6 +11,7 @@ import { TONE_CHIP } from "@/ui/tone";
 import type { Agent } from "@colmeia/contracts";
 import { AgentBadges } from "../components/AgentBadges";
 import { AgentInstructions, AgentLimits, AgentTools } from "../components/AgentDetail";
+import { AgentMemory } from "@/features/memory/components/AgentMemory";
 import { RunAgentLauncher } from "@/features/runs/components/RunAgentLauncher";
 import { useAgent } from "../hooks/useAgent";
 import { useSensitiveTools } from "../hooks/useCatalog";
@@ -78,7 +79,10 @@ function AgentDetailView({ agent }: { agent: Agent }) {
           <AgentInstructions instructions={agent.instructions} />
           <AgentTools tools={agent.tools} sensitiveTools={sensitiveTools} />
         </div>
-        <AgentLimits agent={agent} />
+        <div className="flex flex-col gap-4">
+          <AgentLimits agent={agent} />
+          <AgentMemory slug={agent.slug} agentName={agent.name} />
+        </div>
       </div>
     </>
   );

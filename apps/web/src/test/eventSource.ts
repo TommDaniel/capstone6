@@ -42,6 +42,7 @@ export class MockEventSource {
   }
 
   emit(type: string, data: unknown) {
+    if (this.readyState === MockEventSource.CLOSED) return; // como o real: conexão fechada não entrega nada
     const event = new MessageEvent<string>(type, { data: typeof data === "string" ? data : JSON.stringify(data) });
     for (const listener of this.listeners.get(type) ?? []) listener(event);
   }

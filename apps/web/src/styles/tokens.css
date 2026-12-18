@@ -113,6 +113,7 @@
   --animate-shimmer: shimmer 1.6s linear infinite;
   --animate-breathe: breathe 5s ease-in-out infinite;
   --animate-dialog-in: dialog-in var(--duration-base) var(--ease-out-expo);
+  --animate-fresh: fresh 2.4s var(--ease-out-expo) both;
 
   @keyframes cell-pulse {
     0%,
@@ -137,6 +138,15 @@
     from {
       opacity: 0;
       transform: translateY(8px) scale(0.985);
+    }
+  }
+  /* Item recém-criado (documento ingerido, fato lembrado): acende em mel e apaga. */
+  @keyframes fresh {
+    from {
+      background-color: color-mix(in oklch, var(--c-honey-fill) 18%, transparent);
+    }
+    to {
+      background-color: transparent;
     }
   }
   @keyframes breathe {
