@@ -41,7 +41,7 @@ sucesso + chain_to? ─► run do Revisor (trigger chain) entra na fila
 | `tools/` | `Tool` + `ToolRegistry` (8 tools) | **Command + Registry**: o loop não conhece nenhuma tool pelo nome; adicionar uma tool = um struct + uma linha no registro. O registro também valida as tools dos agentes no CRUD | cada tool tem `input_schema` (JSON Schema), `is_sensitive` e `execute`. Os argumentos são validados **no servidor** (`tools/schema.rs`) antes de executar |
 | `guardrails.rs` | `GuardrailChain` de entrada e de saída | **Chain of Responsibility**: regras independentes em sequência, cada uma passa, mascara ou bloqueia (ADR 0005) | entrada: `max_length`, `secrets` (bloqueia), `prompt_injection` (bloqueia), `pii` (mascara). Saída: `pii`, `secrets` (mascaram), `url_allowlist` (remove URLs fora da lista) |
 | `events.rs` | `EventBus` → `LedgerWriter` + `TracingLog` | **Observer**: o harness só anuncia; gravar no banco e logar são assinantes separados | o `LedgerWriter` numera os steps (`seq`) a partir do maior `seq` do run, então um run retomado por outro job continua a contagem |
-| `context.rs` | `ContextBuilder` | **Builder**: o pedido ao LLM é montado por partes testáveis | system = instruções do agente + regras da plataforma + time delegável (para o Maestro) + ganchos de fatos (memória hard) e trechos RAG (fase 3); depois a memória soft (as mensagens do próprio run) |
+| `context.rs` | `ContextBuilder` | **Builder**: o pedido ao LLM é montado por partes testáveis | system = instruções do agente + regras da plataforma + time delegável (para o Maestro) + fatos recuperados da memória hard e trechos RAG; depois a memória soft (as mensagens do próprio run) |
 | `conversation.rs` | reconstrói a conversa a partir dos steps | provar que o ledger é **completo**: retomar depois de um HITL usa só ele (ADR 0010) | `input` → user, `llm_call` → assistant (+tool_calls), `tool_result` → tool |
 | `handoff.rs` | `delegate_to_agent` e cadeia | multiagente: handoff síncrono (resultado do filho vira tool_result do pai) e cadeia para o Revisor | profundidade máxima 2; só agentes `is_delegable`; o filho tem `trigger=handoff` e `parent_run_id` |
 | `limits.rs` | tetos por run | limites explícitos (critério do professor) | `single_shot` ≤ 2 chamadas (a 2ª sem tools), `loop` ≤ `max_iterations` (teto 12), tokens de saída somados, tempo de parede, nº de tool calls; resultado de tool grande é truncado e marcado `truncated` |
@@ -57,7 +57,7 @@ sucesso + chain_to? ─► run do Revisor (trigger chain) entra na fila
 | `github_search_issues` | não | API de busca pública do GitHub (`GITHUB_TOKEN` opcional). Modo roteirizado: fixture |
 | `create_ticket` | **sim (HITL)** | grava em `tickets` só depois da aprovação humana |
 | `delegate_to_agent` | não | roteamento (`AgentRouter`) → run filho síncrono → resposta do filho |
-| `search_knowledge`, `remember_fact`, `recall_memory` | não | registradas, respondem `{"available": false, ...}` até a fase 3 |
+| `search_knowledge`, `remember_fact`, `recall_memory` | não | RAG (busca híbrida no pgvector, grava step `retrieval`) e memória hard por agente (PII mascarada antes de gravar, deduplicação). Ver ADR 0012 |
 
 ### Endpoints novos
 
@@ -70,7 +70,8 @@ fecha após `done`) · `POST /api/runs/{id}/cancel` (409 se já terminou) · `GE
 Sem chave nenhuma, o `ScriptedProvider` escolhe um cenário pelo agente + gatilho no texto e toca um
 "turno" por iteração (o turno é o número de respostas do assistente já na conversa, então a retomada
 depois de uma pausa continua no ponto certo). Gatilhos: `#calc`, `#ticket`, `#issues`, `#fetch`,
-`#loop-infinito`, `#delegar`, `#vazar-pii`, `#args-invalidos`. Injeção de prompt e segredos no texto
+`#loop-infinito`, `#delegar`, `#vazar-pii`, `#args-invalidos` e, da fase 3, `#rag`, `#lembrar`,
+`#recordar`, `#memoria`, `#continuar`, `#chamado-com-contato`. Injeção de prompt e segredos no texto
 são barrados antes de chegar ao "LLM". Com `LLM_PROVIDER=openrouter` e `OPENROUTER_API_KEY`, tudo
 passa a usar os modelos reais de cada agente e o JEV no roteamento.
 
@@ -126,7 +127,7 @@ docker run -p 8080:8080 -e APP_KEY=base64:... -e DATABASE_URL=postgres://... col
 ```
 
 Imagem *multi-stage*: o estágio `builder` (rust) compila o binário em release (migrations e seeders vão
-compilados dentro dele) e o estágio final (`debian:bookworm-slim`) leva só o binário, roda como usuário
+compilados dentro dele) e o estágio final (`debian:trixie-slim`, porque o ONNX Runtime do fastembed exige glibc ≥ 2.38) leva só o binário, roda como usuário
 não-root e expõe a 8080. O `docker-entrypoint.sh` roda `migrate --force` e `db:seed --force` antes de
 servir (use `SKIP_MIGRATIONS=1` para pular). No Compose, o serviço `worker` usa a mesma imagem com
 `queue:work --concurrency=4 --sleep=1` e `SKIP_MIGRATIONS=1` (quem migra é a `api`). Os cenários e fixtures

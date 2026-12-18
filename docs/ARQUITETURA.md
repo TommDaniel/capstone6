@@ -184,4 +184,4 @@ preços em [`adr/0008`](./adr/0008-openrouter-jev-multi-modelo.md).
 
 ## 8. Perguntas em aberto
 
-1. Endpoint exato de *decisões* do JEV via OpenRouter: confirmar na fase 1 (plano B: API da TypeSafe).
+1. Endpoint exato de *decisões* do JEV via OpenRouter: **ainda não confirmado**, porque depende da `OPENROUTER_API_KEY` (os testes nunca chamam o OpenRouter). O código já trata a falha: se o JEV não responder ou vier com confiança baixa, o roteamento cai para o LLM (`LlmRouter`). Plano B: API da TypeSafe.

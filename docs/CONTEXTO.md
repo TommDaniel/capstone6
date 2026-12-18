@@ -13,7 +13,7 @@ Não pode ser um chatbot que responde uma vez e acabou.
 | Critério do professor | Como a Colmeia atende (resumo) |
 |---|---|
 | Harness ponta a ponta, runs com I/O/status, loop com limite | Toda execução vira um **Run** no *ledger* (banco), com cada passo gravado; loop com `max_iterations` (teto rígido = 12) |
-| ≥2 tools reais com I/O estruturado | 6 tools com JSON Schema de entrada e saída (busca na base, buscar URL, calculadora, memória, ticket, issues do GitHub) |
+| ≥2 tools reais com I/O estruturado | 8 tools com JSON Schema de entrada (busca na base, lembrar fato, recuperar memória, buscar URL, calculadora, ticket, issues do GitHub, delegar) |
 | Memória soft + (hard ou RAG) | Soft = janela da conversa + resumo; Hard = fatos persistidos por agente; RAG = documentos ingeridos e buscados por similaridade |
 | ≥2 papéis, handoff/cadeia/orquestração | 4 agentes com papéis distintos; o **Maestro** orquestra e delega (handoff) e o **Revisor** é disparado em cadeia |
 | Guardrail ou HITL, limites explícitos | Guardrails de entrada e saída em cadeia + **aprovação humana** para tools sensíveis + limites de iteração, tokens e tempo |
@@ -71,7 +71,7 @@ agentes novos pelo painel. Esse modelo misto é uma decisão com trade-off docum
 
 - **Developer (usuário do painel):** cria agentes, dispara runs, aprova/nega ações sensíveis,
   ingere documentos, inspeciona o ledger.
-- **LLM (Claude):** decide o próximo passo dentro do harness. Ele nunca executa nada sozinho: só
+- **LLM (modelos via OpenRouter, um por agente):** decide o próximo passo dentro do harness. Ele nunca executa nada sozinho: só
   pede tools, e o harness decide se e como executar.
 - **Sistemas externos:** API do GitHub (leitura), sites na lista permitida (leitura), sistema de
   tickets (simulado no banco, para não criar efeitos reais durante a correção).
